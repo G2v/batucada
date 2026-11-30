@@ -1,7 +1,7 @@
-import { downloadFile, getFileContent, normalizeName } from './utils.js';
+import { downloadFile, getFileContent } from './interface_files.js';
+import { normalizeName } from './song-url.js';
 
 export default class InterfaceSavedSongs {
-	static #enabledButtons   = 'button:not(:disabled)';
 	static #validityMessages = Object.freeze({
 		empty:      'invalidEmpty',
 		duplicated: 'invalidDuplicated',
@@ -11,35 +11,37 @@ export default class InterfaceSavedSongs {
 	#song;
 	#savedSongs;
 	#navigation;
-	#shareParams;
 	#savedSongsDialog;
 	#savedSongsDate;
 	#songEditDialog;
 	#songEditForm;
 	#songEditButton;
+	#actionButtons;
 	#appMenuButton;
 
-	constructor({ parent, config, song, savedSongs, navigation }) {
+	constructor({ parent, song, savedSongs, navigation }) {
 		this.#ui          = parent;
 		this.#song        = song;
 		this.#savedSongs  = savedSongs;
 		this.#navigation  = navigation;
-		this.#shareParams = [config.setSearchParam, config.volumeSearchParam, config.tempoSearchParam, config.titleSearchParam];
 
-		const { selectors } = config;
+		this.#songEditDialog   = document.querySelector('#song-edit');
+		this.#songEditForm     = this.#songEditDialog.querySelector('form');
+		this.#actionButtons    = this.#songEditForm.querySelectorAll('button');
+		this.#songEditButton   = document.querySelector('[commandfor="song-edit"]');
+		this.#savedSongsDialog = document.querySelector('#saved-songs');
+		this.#savedSongsDate   = this.#savedSongsDialog.querySelector('time');
+		this.#appMenuButton    = document.querySelector('[commandfor="app-menu"]');
 
-		this.#songEditDialog   = document.querySelector(selectors.songEditDialog);
-		this.#songEditForm     = document.querySelector(selectors.songEditForm);
-		this.#songEditButton   = document.querySelector(selectors.songEditButton);
-		this.#savedSongsDialog = document.querySelector(selectors.savedSongsDialog);
-		this.#savedSongsDate   = document.querySelector(selectors.savedSongsDate);
-		this.#appMenuButton    = document.querySelector(selectors.appMenuButton);
+		const savedSongsDeleteDialog = this.#savedSongsDialog.querySelector('#saved-songs-delete');
+		const emptyListButton        = this.#ui.container.querySelector('#saved-song > button');
 
-		this.#savedSongsDialog.addEventListener('command',                                   (event) => this.#savedSongsDialogCommands(event));
-		this.#songEditDialog.addEventListener('submit',                                      (event) => this.#saveEdit(event));
-		this.#songEditDialog.addEventListener('command',                                     (event) => this.#openEdit(event));
-		this.#ui.savedSongsSelect.addEventListener('change',                                 (event) => this.#savedSongSelected(event));
-		document.querySelector(selectors.savedSongsDeleteDialog).addEventListener('command', (event) => this.#confirmDialogCommands(event));
+		this.#savedSongsDialog.addEventListener('command',   (event) => this.#savedSongsDialogCommands(event));
+		this.#songEditDialog.addEventListener('submit',      (event) => this.#saveEdit(event));
+		this.#songEditDialog.addEventListener('command',     (event) => this.#openEdit(event));
+		this.#ui.savedSongsSelect.addEventListener('change', (event) => this.#savedSongSelected(event));
+		savedSongsDeleteDialog.addEventListener('command',   (event) => this.#confirmDialogCommands(event));
+		emptyListButton.addEventListener('click',            () => this.#ui.dialogs.showToast(emptyListButton.dataset.message));
 	}
 
 	#savedSongSelected(event) {
@@ -82,11 +84,10 @@ export default class InterfaceSavedSongs {
 
 	async #saveEdit(event) {
 		const { dataset: messages, name: action } = event.submitter;
-		const actionButtons = this.#songEditForm.querySelectorAll(InterfaceSavedSongs.#enabledButtons);
 		try {
 			if (action === 'share') {
 				this.#songEditDialog.close();
-				const url = this.#shareUrl;
+				const url = this.#navigation.shareUrl;
 				if (navigator.share) {
 					try { await navigator.share({ url: url.toString() }); } catch {}
 				} else {
@@ -99,7 +100,7 @@ export default class InterfaceSavedSongs {
 			const name    = normalizeName(this.#songEditForm.elements.name.value);
 			const invalid = this.#savedSongs.validate(action, name);
 			if (invalid) return this.#reportNameValidity(invalid);
-			actionButtons.forEach(button => button.disabled = true);
+			this.#actionButtons.forEach(button => button.disabled = true);
 			this.#songEditDialog.close();
 			await this.#savedSongs.edit(action, name);
 			const cancel = this.#cancelEdit(messages, this.#songEditButton);
@@ -110,17 +111,8 @@ export default class InterfaceSavedSongs {
 			this.#ui.dialogs.showToast(messages.failure);
 		}
 		finally {
-			actionButtons.forEach(button => button.disabled = false);
+			this.#actionButtons.forEach(button => button.disabled = false);
 		}
-	}
-
-	get #shareUrl() {
-		const url     = new URL(location.origin + location.pathname);
-		const current = new URLSearchParams(location.search);
-		for (const key of this.#shareParams) {
-			if (current.has(key)) url.searchParams.set(key, current.get(key));
-		}
-		return url;
 	}
 
 	#reportNameValidity(status) {

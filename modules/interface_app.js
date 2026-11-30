@@ -13,17 +13,17 @@ export default class InterfaceApp {
 	constructor({ config, audio }) {
 		this.#audio              = audio;
 		this.#defaultPreferences = config.defaultPreferences;
-		const { selectors }      = config;
 
-		const preferencesForm = document.querySelector(selectors.preferencesForm);
-		this.#aboutUpdate     = document.querySelector(selectors.aboutUpdate);
+		const preferencesForm = document.querySelector('#preferences form');
+		const aboutDialog     = document.querySelector('#about');
+		this.#aboutUpdate     = aboutDialog.querySelector('#update');
 
-		Object.assign(document.querySelector(selectors.aboutContactLink), {
+		Object.assign(aboutDialog.querySelector('#contact a'), {
 			href:        `mailto:${about.email}`,
 			textContent: about.email,
 		});
-		document.querySelector(selectors.aboutVersionText).textContent = version;
-		document.querySelector(selectors.aboutDialog).addEventListener('command', (event) => this.#aboutCommands(event));
+		aboutDialog.querySelector('#version_number').textContent = version;
+		aboutDialog.addEventListener('command', (event) => this.#aboutCommands(event));
 
 		const saved = JSON.parse(localStorage.preferences ?? '{}');
 		for (const [name, value] of Object.entries(this.#defaultPreferences)) {

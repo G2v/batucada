@@ -5,12 +5,10 @@ export default class InterfaceDialogs {
 	#cancel      = null;
 	#returnFocus = null;
 
-	constructor({ config }) {
-		const { selectors } = config;
-
-		this.#toast             = document.querySelector(selectors.toast);
-		this.#toastMessage      = document.querySelector(selectors.toastMessage);
-		const toastCancelButton = document.querySelector(selectors.toastCancelButton);
+	constructor() {
+		this.#toast             = document.querySelector('#toast');
+		this.#toastMessage      = this.#toast.querySelector('p');
+		const toastCancelButton = this.#toast.querySelector('[name="cancel"]');
 
 		document.addEventListener('cancel',            (event) => InterfaceDialogs.#cancelModal(event), { capture: true });
 		document.addEventListener('toggle',            (event) => this.#setModal(event), { capture: true });

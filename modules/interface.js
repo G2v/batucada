@@ -1,24 +1,25 @@
 import { buildStyles, buildTracks, buildInstruments } from './interface_tracks.js';
 
 export class Interface {
-	static #movingClass = 'moving';
+	static #movingClass   = 'moving';
+	static #trashedClass  = 'trashed';
+	static #trackSelector = '.track';
 	static #modules = Object.freeze([
-		{ name: 'controls',    path: './interface_controls.js' },
-		{ name: 'dialogs',     path: './interface_dialogs.js' },
-		{ name: 'animation',   path: './interface_animation.js' },
-		{ name: 'savedSongs',  path: './interface_saved-songs.js' },
-		{ name: 'instruments', path: './interface_instruments.js' },
-		{ name: 'aria',        path: './interface_aria.js' },
-		{ name: 'swap',        path: './interface_swap.js' },
-		{ name: 'app',         path: './interface_app.js' },
+		{ name: 'app',           path: './interface_app.js' },
+		{ name: 'swap',          path: './interface_swap.js' },
+		{ name: 'aria',          path: './interface_aria.js' },
+		{ name: 'dialogs',       path: './interface_dialogs.js' },
+		{ name: 'controls',      path: './interface_controls.js' },
+		{ name: 'animation',     path: './interface_animation.js' },
+		{ name: 'savedSongs',    path: './interface_saved-songs.js' },
+		{ name: 'instruments',   path: './interface_instruments.js' },
+		{ name: 'trackSettings', path: './interface_track-settings.js' },
 	]);
 
 	#song;
 	#untitled;
-	#selectors;
 	#trackKeys;
 	#resolution;
-	#emptyStroke;
 
 	#appName     = document.title;
 	#nodes       = {};
@@ -27,11 +28,9 @@ export class Interface {
 
 	constructor(params) {
 		const { config, song, savedSongs } = params;
-		this.#song        = song;
-		this.#selectors   = config.selectors;
-		this.#resolution  = config.resolution;
-		this.#trackKeys   = Object.keys(config.defaultTrack);
-		this.#emptyStroke = config.emptyStroke;
+		this.#song       = song;
+		this.#resolution = config.resolution;
+		this.#trackKeys  = Object.keys(config.defaultTrack);
 
 		song.addEventListener('change',       ({ detail }) => this.#render(detail));
 		savedSongs.addEventListener('change', ({ detail }) => this.#savedSongsUpdated(detail));
@@ -52,9 +51,9 @@ export class Interface {
 				this.#renderVolume(id);
 			}
 			for (let index = start * stepsPerTrack; index < trackCount * stepsPerTrack; index++) {
-				if (sheet[index] !== this.#emptyStroke) this.#renderStep(index);
+				if (sheet[index] !== 0) this.#renderStep(index);
 			}
-			buildInstruments(config, nodes).catch(reportError);
+			buildInstruments(nodes).catch(reportError);
 			return fragment;
 		};
 
@@ -135,8 +134,8 @@ export class Interface {
 		this.#tempoValue.textContent = value;
 	}
 
-	get #songTitle()  { return this.#nodes.songTitle ??= document.querySelector(this.#selectors.songTitle); }
-	get #tempoValue() { return this.#nodes.tempoValue    ??= document.querySelector(this.#selectors.tempoValue); }
+	get #songTitle()  { return this.#nodes.songTitle  ??= this.container.querySelector('#titled'); }
+	get #tempoValue() { return this.#nodes.tempoValue ??= this.container.querySelector('#tempo span'); }
 
 	#savedSongsUpdated({ savedSongs, index }) {
 		if (savedSongs !== undefined) {
@@ -146,28 +145,39 @@ export class Interface {
 		if (index !== undefined) this.savedSongsSelect.selectedIndex = index;
 	}
 
-	getTrack(child)      { return child.closest(this.#selectors.track); }
+	getTrack(child)      { return child.closest(Interface.#trackSelector); }
 	getStepIndex(step)   { return this.#nodes.steps.indexOf(step); }
 	getTrackIndex(track) { return this.#nodes.tracks.indexOf(track); }
 
-	startViewTransition(callback, moving = null) {
+	startTrackTransition(callback, moving = null) {
 		moving?.classList.add(Interface.#movingClass);
 		document.startViewTransition({ update: callback, types: ['tracks'] })
 			.finished.finally(() => moving?.classList.remove(Interface.#movingClass));
+	}
+
+	trashTrack(id) {
+		if (this.#song.activeTracks.at(-1) !== id) {
+			this.startTrackTransition(() => this.#song.trashTrack(id));
+			return;
+		}
+		const track  = this.#nodes.tracks[id];
+		const target = track.nextElementSibling || track;
+		this.#song.trashTrack(id);
+		target.classList.add(Interface.#trashedClass);
+		Promise.allSettled(target.getAnimations().map(animation => animation.finished))
+			.then(() => target.classList.remove(Interface.#trashedClass));
 	}
 
 	get steps()            { return this.#nodes.steps; }
 	get tracks()           { return this.#nodes.tracks; }
 	get volumes()          { return this.#nodes.volumes; }
 	get instruments()      { return this.#nodes.instruments; }
-	get tempoSlider()      { return this.#nodes.tempoSlider      ??= document.querySelector(this.#selectors.tempoSlider); }
-	get savedSongsSelect() { return this.#nodes.savedSongsSelect ??= document.querySelector(this.#selectors.savedSongsSelect); }
-	get container()        { return this.#nodes.container        ??= document.querySelector(this.#selectors.container); }
-	get startButton()      { return this.#nodes.startButton      ??= document.querySelector(this.#selectors.startButton); }
-	get trackList()        { return this.#nodes.trackList        ??= document.querySelector(this.#selectors.trackList); }
-	get trackTemplate()    { return this.#nodes.trackTemplate    ??= document.querySelector(this.#selectors.trackTemplate).content.querySelector(this.#selectors.track); }
-	get untitled()         { return this.#untitled               ??= document.querySelector(this.#selectors.untitledLabel).textContent; }
+	get tempoSlider()      { return this.#nodes.tempoSlider      ??= this.container.querySelector('#tempo input'); }
+	get savedSongsSelect() { return this.#nodes.savedSongsSelect ??= this.container.querySelector('#saved-song select'); }
+	get container()        { return this.#nodes.container        ??= document.querySelector('main'); }
+	get trackList()        { return this.#nodes.trackList        ??= this.container.querySelector('tbody'); }
+	get trackTemplate()    { return this.#nodes.trackTemplate    ??= this.trackList.querySelector('template').content.querySelector(Interface.#trackSelector); }
+	get untitled()         { return this.#untitled               ??= this.container.querySelector('#untitled').textContent; }
 
-	get swap()             { return this.#instances.swap; }
 	get dialogs()          { return this.#instances.dialogs; }
 }

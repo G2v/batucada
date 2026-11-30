@@ -1,9 +1,10 @@
+import { libraryReady } from './instruments.js';
+
 export class Song extends EventTarget {
 	#trackKeys;
 	#resolution;
 	#tracksLength;
-	#emptyStroke;
-	#defaultGain;
+	#defaultVolume;
 	#defaultTempo;
 	#defaultTrack;
 
@@ -12,18 +13,17 @@ export class Song extends EventTarget {
 
 	constructor(config, initial) {
 		super();
-		this.#trackKeys    = Object.keys(config.defaultTrack);
-		this.#resolution   = config.resolution;
-		this.#tracksLength = config.tracksLength;
-		this.#emptyStroke  = config.emptyStroke;
-		this.#defaultGain  = config.defaultGain;
-		this.#defaultTempo = config.defaultTempo;
-		this.#defaultTrack = config.defaultTrack;
+		this.#trackKeys     = Object.keys(config.defaultTrack);
+		this.#resolution    = config.resolution;
+		this.#tracksLength  = config.tracksLength;
+		this.#defaultVolume = config.volume.default;
+		this.#defaultTempo  = config.tempo.default;
+		this.#defaultTrack  = config.defaultTrack;
 
 		const order = Array.from({ length: config.tracksLength }, (_, id) => id);
 		this.#state = { ...initial, order };
 
-		config.instrumentsLibraryReady.then(({ instruments }) => this.#setLibrary(instruments), () => {});
+		libraryReady.then(({ instruments }) => this.#setLibrary(instruments), () => {});
 	}
 
 	get tempo()   { return this.#state.tempo; }
@@ -122,13 +122,13 @@ export class Song extends EventTarget {
 		const end   = start + this.#resolution.track;
 		const steps = new Set();
 		for (let index = start; index < end; index++) {
-			if (sheet[index] !== this.#emptyStroke) steps.add(index);
+			if (sheet[index] !== 0) steps.add(index);
 		}
-		sheet.fill(this.#emptyStroke, start, end);
+		sheet.fill(0, start, end);
 		const changedTracks  = this.#trackKeys.some(key => tracks[id][key] !== this.#defaultTrack[key]) ? [id] : [];
-		const changedVolumes = volumes[id] !== this.#defaultGain ? [id] : [];
+		const changedVolumes = volumes[id] !== this.#defaultVolume ? [id] : [];
 		tracks[id]  = { ...this.#defaultTrack };
-		volumes[id] = this.#defaultGain;
+		volumes[id] = this.#defaultVolume;
 		order.splice(order.indexOf(id), 1);
 		order.push(id);
 		this.#commit({ tracks: new Set(changedTracks), steps, volumes: new Set(changedVolumes), order: true, moved: id, trashed: id });
@@ -139,7 +139,7 @@ export class Song extends EventTarget {
 			tempo:   this.#defaultTempo,
 			title:   '',
 			tracks:  Array.from({ length: this.#tracksLength }, () => ({ ...this.#defaultTrack })),
-			volumes: new Array(this.#tracksLength).fill(this.#defaultGain),
+			volumes: new Array(this.#tracksLength).fill(this.#defaultVolume),
 			sheet:   new Uint8Array(this.#tracksLength * this.#resolution.track),
 		};
 	}
@@ -161,11 +161,11 @@ export class Song extends EventTarget {
 		for (let local = 0; local < track; local++) {
 			const index = start + local;
 			const value = sheet[index];
-			if (value === this.#emptyStroke) continue;
+			if (value === 0) continue;
 			const outside = (local / bar | 0) >= bars
 				|| ((local % bar) / beat | 0) >= beats
 				|| local % beat >= perBeat;
-			const next = outside ? this.#emptyStroke : Math.min(value, max);
+			const next = outside ? 0 : Math.min(value, max);
 			if (next !== value) {
 				sheet[index] = next;
 				steps.add(index);

@@ -1,14 +1,13 @@
 import storage from '../config/storage.js';
-import { fetchFromCache, writeData, normalizeName } from './utils.js';
+import { readData, writeData } from './data.js';
+import { defaultSetValue, isValidSet, isValidTempo, normalizeName } from './song-url.js';
 
 export class SavedSongs extends EventTarget {
 	static #newNameActions = Object.freeze(['save', 'copy']);
 
 	#song;
-	#digits;
+	#config;
 	#current;
-	#separator;
-	#tempoRange;
 	#lastModified;
 	#index              = -1;
 	#savedSongs         = null;
@@ -18,10 +17,8 @@ export class SavedSongs extends EventTarget {
 	constructor({ config, song }) {
 		super();
 		this.#song              = song;
-		this.#digits            = config.formatDigits;
-		this.#separator         = config.trackFormatSeparator;
-		this.#tempoRange        = { min: config.tempoMin, max: config.tempoMax, step: config.tempoStep, default: config.defaultTempo };
-		this.#current           = { value: config.defaultSetValue, name: '' };
+		this.#config            = config;
+		this.#current           = { value: defaultSetValue, name: '' };
 
 		this.#load([]);
 
@@ -33,7 +30,7 @@ export class SavedSongs extends EventTarget {
 	}
 
 	at(index) {
-		return this.#savedSongs[index];
+		return this.#savedSongs?.at(index);
 	}
 
 	get lastModified() {
@@ -46,6 +43,13 @@ export class SavedSongs extends EventTarget {
 
 	has(name) {
 		return this.#savedSongs?.some(savedSong => savedSong.name === name) ?? false;
+	}
+
+	adjacentIndex(name, direction) {
+		const target = { name };
+		return direction > 0
+			? Math.max(0, this.#savedSongs?.findIndex(savedSong => SavedSongs.#byName(savedSong, target) > 0) ?? -1)
+			: this.#savedSongs?.findLastIndex(savedSong => SavedSongs.#byName(savedSong, target) < 0) ?? -1;
 	}
 
 	validate(action, name) {
@@ -78,7 +82,7 @@ export class SavedSongs extends EventTarget {
 				break;
 		}
 
-		if (isNewName) data.sort((a, b) => a.name.localeCompare(b.name));
+		if (isNewName) data.sort(SavedSongs.#byName);
 
 		await this.#saveData(data);
 		this.#lastAction = { data: currentData, title };
@@ -111,8 +115,8 @@ export class SavedSongs extends EventTarget {
 		for (const item of data) {
 			const originalName = typeof item?.name === 'string' ? normalizeName(item.name) : '';
 			const value        = item?.value;
-			const tempo        = this.#isValidTempo(item?.tempo) ? item.tempo : undefined;
-			if (!originalName || !this.#isValidValue(value)) continue;
+			const tempo        = isValidTempo(this.#config, item?.tempo) ? item.tempo : undefined;
+			if (!originalName || !isValidSet(value)) continue;
 			validCount++;
 			if (known.has(`${originalName}\n${value}`)) continue;
 
@@ -131,7 +135,7 @@ export class SavedSongs extends EventTarget {
 
 		if (validCount === 0) throw new Error();
 
-		newData.sort((a, b) => a.name.localeCompare(b.name));
+		newData.sort(SavedSongs.#byName);
 		await this.#saveData(newData);
 		this.#lastAction = { data: currentData };
 		this.#update({ savedSongs: newData });
@@ -139,7 +143,7 @@ export class SavedSongs extends EventTarget {
 	}
 
 	#load(fallback = null) {
-		return fetchFromCache(storage.songsFile, true, response => this.#read(response))
+		return readData(storage.songsFile, true, response => this.#read(response))
 			.catch(() => { if (fallback !== null) this.#update({ savedSongs: fallback }); });
 	}
 
@@ -189,16 +193,10 @@ export class SavedSongs extends EventTarget {
 	}
 
 	#savedSong(name, value, tempo) {
-		return tempo === undefined || tempo === this.#tempoRange.default ? { name, value } : { name, value, tempo };
+		return tempo === undefined || tempo === this.#config.tempo.default ? { name, value } : { name, value, tempo };
 	}
 
-	#isValidTempo(tempo) {
-		const { min, max, step } = this.#tempoRange;
-		return Number.isInteger(tempo) && tempo >= min && tempo <= max && (tempo - min) % step === 0;
-	}
-
-	#isValidValue(value) {
-		return typeof value === 'string' && value.length > 0
-			&& [...value].every(char => char === this.#separator || this.#digits.includes(char));
+	static #byName(a, b) {
+		return a.name.localeCompare(b.name);
 	}
 }

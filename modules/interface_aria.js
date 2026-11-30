@@ -1,3 +1,5 @@
+import { libraryReady } from './instruments.js';
+
 export default class InterfaceAria {
 	static #tokenPattern     = /{{(\w+)}}/g;
 	static #bpmToken         = 'bpm';
@@ -15,9 +17,8 @@ export default class InterfaceAria {
 	#song;
 	#names;
 	#resolution;
-	#emptyStroke;
 	#instruments;
-	#phraseNames;
+	#phraseLabels;
 	#defaultPhrase;
 	#defaultInstrument;
 	#volumeRatioPerCent;
@@ -33,26 +34,21 @@ export default class InterfaceAria {
 		this.#song              = song;
 		this.#names             = config.names;
 		this.#resolution        = config.resolution;
-		this.#emptyStroke       = config.emptyStroke;
+		this.#phraseLabels      = config.phraseLabels;
 		this.#defaultPhrase     = config.defaultTrack.phrase;
 		this.#defaultInstrument = config.defaultTrack.instrument;
-		this.#init(config);
+		this.#init();
 		song.addEventListener('change', ({ detail }) => this.#ready.then(() => this.#render(detail), () => {}));
 		this.#ui.trackList.addEventListener('keydown', (event) => this.#navigate(event));
 		this.#ui.trackList.addEventListener('focusin', (event) => this.#syncTabIndex(event));
 	}
 
-	#init({ selectors, instrumentsLibraryReady }) {
+	#init() {
 		const track      = this.#ui.trackTemplate;
 		const row        = track.querySelector(InterfaceAria.#scopeRowSelector);
-		const steps      = Array.from(track.querySelectorAll(selectors.stepButton));
-		const volume     = track.querySelector(selectors.volumeSlider);
-		const instrument = track.querySelector(selectors.instrumentSelect);
-
-		this.#phraseNames = Object.fromEntries(
-			Array.from(document.querySelector(selectors.phraseSelect).options, option => [option.value | 0, option.textContent])
-				.filter(([value]) => value !== this.#defaultPhrase)
-		);
+		const steps      = Array.from(track.querySelectorAll(`[name="${this.#names.step}"]`));
+		const volume     = track.querySelector(`[name="${this.#names.volume}"]`);
+		const instrument = track.querySelector(`[name="${this.#names.instrument}"]`);
 
 		this.#templates = {
 			rowLabel:        InterfaceAria.#readTemplate(row),
@@ -71,7 +67,7 @@ export default class InterfaceAria {
 			this.#sheetNodes[id] = container.querySelector(InterfaceAria.#toolbarSelector);
 		});
 
-		this.#ready = instrumentsLibraryReady.then(({ instruments }) => {
+		this.#ready = libraryReady.then(({ instruments }) => {
 			this.#instruments = Object.fromEntries(instruments.map(instrument => [instrument.id, instrument]));
 			const all = [...this.#song.tracks.keys()];
 			this.#render({ tempo: true, tracks: all, steps: [], volumes: all });
@@ -105,7 +101,7 @@ export default class InterfaceAria {
 		const instrument = tracks[stepIndex / this.#resolution.track | 0].instrument;
 		const step       = this.#ui.steps[stepIndex];
 		const template = this.#templates.stepLabels[stepIndex % this.#resolution.beat];
-		const isEmpty  = value === this.#emptyStroke;
+		const isEmpty  = value === 0;
 		const stroke   = isEmpty ? null : this.#strokeName(instrument, value);
 
 		step.ariaPressed = !isEmpty;
@@ -116,7 +112,7 @@ export default class InterfaceAria {
 
 	#labelTrack(trackIndex) {
 		const { instrument, phrase: phraseValue } = this.#song.tracks[trackIndex];
-		const phraseName    = this.#phraseNames[phraseValue];
+		const phraseName    = phraseValue === this.#defaultPhrase ? '' : this.#phraseLabels[phraseValue];
 		const hasInstrument = this.#hasInstrument(instrument);
 		const { empty, filled, phrase } = this.#templates.rowLabel;
 
@@ -132,7 +128,7 @@ export default class InterfaceAria {
 		const { sheet } = this.#song;
 		const offset = trackIndex * this.#resolution.track;
 		for (let index = offset; index < offset + this.#resolution.track; index++) {
-			if (sheet[index] !== this.#emptyStroke) this.#labelStep(index);
+			if (sheet[index] !== 0) this.#labelStep(index);
 		}
 	}
 

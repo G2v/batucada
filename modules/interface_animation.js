@@ -3,16 +3,16 @@ export default class InterfaceAnimation {
 	static #currentClass = 'current';
 
 	#ui;
+	#song;
 	#queueLimit;
-	#emptyStroke;
 	#running        = false;
 	#playedSteps    = new Map();
 	#animationQueue = new Map();
 
-	constructor({ parent, config, audio }) {
-		this.#ui          = parent;
-		this.#queueLimit  = config.resolution.beat * 3;
-		this.#emptyStroke = config.emptyStroke;
+	constructor({ parent, config, song, audio }) {
+		this.#ui         = parent;
+		this.#song       = song;
+		this.#queueLimit = config.resolution.beat * 3;
 
 		audio.addEventListener('animations', ({ detail }) => this.#start(detail));
 		audio.addEventListener('restart',    () => this.#clear());
@@ -59,7 +59,7 @@ export default class InterfaceAnimation {
 			steps[0]?.step?.classList.remove(InterfaceAnimation.#currentClass);
 		}
 		for (const played of this.#playedSteps.values()) {
-			this.#clearPlayed(played);
+			InterfaceAnimation.#clearPlayed(played);
 		}
 		this.#animationQueue.clear();
 		this.#playedSteps.clear();
@@ -95,12 +95,12 @@ export default class InterfaceAnimation {
 		for (let i = 0; i < nextIndex; i++) {
 			const { step, stepIndex, stroke } = steps[i];
 			step?.classList.remove(InterfaceAnimation.#currentClass);
-			if (step && stroke > this.#emptyStroke) {
+			if (step && stroke > 0) {
 				step.classList.add(InterfaceAnimation.#playedClass);
 				played.push(step);
 			}
 			// La case suivante revient en arrière : nouveau tour, les cases jouées sont effacées
-			if (steps[i + 1].stepIndex <= stepIndex) this.#clearPlayed(played);
+			if (steps[i + 1].stepIndex <= stepIndex) InterfaceAnimation.#clearPlayed(played);
 		}
 
 		if (steps[nextIndex].end) {
@@ -109,11 +109,11 @@ export default class InterfaceAnimation {
 		}
 
 		steps[nextIndex].step?.classList.add(InterfaceAnimation.#currentClass);
-		this.#ui.container.dataset.playing = this.#ui.tracks[trackIndex].dataset.phrase;
+		this.#ui.container.dataset.playing = this.#song.tracks[trackIndex].phrase;
 		steps.splice(0, nextIndex);
 	}
 
-	#clearPlayed(played) {
+	static #clearPlayed(played) {
 		for (const step of played) step.classList.remove(InterfaceAnimation.#playedClass);
 		played.length = 0;
 	}

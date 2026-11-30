@@ -1,4 +1,4 @@
-import { encodeSong, decodeSong, decodeTitle } from './song-url.js';
+import { encodeSong, decodeSong, decodeTitle, defaultSetValue, urlParams } from './song-url.js';
 
 export class Navigation {
 	#audio;
@@ -15,10 +15,10 @@ export class Navigation {
 		this.#searchParams    = new URLSearchParams(location.search);
 
 		history.scrollRestoration = 'manual';
-		this.#saveLastSequence();
+		Navigation.#saveLastSequence();
 		savedSongs.setCurrent(this.#current);
 
-		navigation.addEventListener('currententrychange', () => this.#saveLastSequence());
+		navigation.addEventListener('currententrychange', () => Navigation.#saveLastSequence());
 		navigation.addEventListener('navigate',           event => this.#handleNavigation(event));
 		song.addEventListener('change',                   ({ detail }) => this.#songChanged(detail));
 	}
@@ -27,20 +27,23 @@ export class Navigation {
 		const savedSong = this.#savedSongs.at(index);
 		if (!savedSong) return;
 		const { name, value, tempo } = savedSong;
-		const { setSearchParam, titleSearchParam, tempoSearchParam, volumeSearchParam, defaultSetValue } = this.#config;
-		this.#searchParams.set(setSearchParam, value || defaultSetValue);
-		this.#searchParams.set(titleSearchParam, name || '');
-		if (this.#isDraft(navigation.currentEntry) && this.#isSameSavedSong(this.#previousEntry)) {
-			navigation.back();
-			return;
-		}
-		if (tempo) this.#searchParams.set(tempoSearchParam, tempo);
-		else this.#searchParams.delete(tempoSearchParam);
-		this.#searchParams.delete(volumeSearchParam);
+		this.#searchParams.set(urlParams.set, value || defaultSetValue);
+		this.#searchParams.set(urlParams.title, name || '');
+		if (tempo) this.#searchParams.set(urlParams.tempo, tempo);
+		else this.#searchParams.delete(urlParams.tempo);
+		this.#searchParams.delete(urlParams.volume);
 		this.#navigate('decodeAll');
 	}
 
-	#saveLastSequence() {
+	get shareUrl() {
+		const url = new URL(location.pathname, location.origin);
+		for (const param of Object.values(urlParams)) {
+			if (this.#searchParams.has(param)) url.searchParams.set(param, this.#searchParams.get(param));
+		}
+		return url;
+	}
+
+	static #saveLastSequence() {
 		if (location.search) localStorage.lastSequence = location.search;
 		else delete localStorage.lastSequence;
 	}
@@ -74,7 +77,7 @@ export class Navigation {
 			downloadRequest) return;
 
 		const action = isTraverse ? 'decodeAll' : event.info?.action;
-		const sequenceChanged = action === 'decodeAll' && !this.#isSameSequence(destination);
+		const sequenceChanged = action === 'decodeAll' && !Navigation.#isSameSequence(destination);
 
 		event.intercept({
 			scroll: 'manual',
@@ -102,17 +105,14 @@ export class Navigation {
 	}
 
 	#reset() {
-		const { setSearchParam, titleSearchParam, tempoSearchParam, volumeSearchParam } = this.#config;
-		for (const param of [setSearchParam, titleSearchParam, tempoSearchParam, volumeSearchParam]) {
-			this.#searchParams.delete(param);
-		}
+		for (const param of Object.values(urlParams)) this.#searchParams.delete(param);
 		this.#navigate('reset');
 	}
 
 	#navigate(action, replace = false) {
 		const nextUrl   = this.#url;
 		const current   = navigation.currentEntry;
-		const previous  = this.#previousEntry;
+		const previous  = Navigation.#previousEntry;
 		const isDraft   = this.#isDraft(current);
 
 		if ((replace || !isDraft) && current?.url === nextUrl) return;
@@ -128,7 +128,7 @@ export class Navigation {
 					.then(() => this.#navigate(action, true), () => {});
 				return;
 			}
-			if (previous?.url === nextUrl) {
+			if (previous?.url === nextUrl || (action === 'decodeAll' && this.#isSameSavedSong(previous))) {
 				navigation.back();
 				return;
 			}
@@ -139,36 +139,33 @@ export class Navigation {
 
 	#isSameSavedSong(entry) {
 		const params = URL.parse(entry?.url)?.searchParams;
-		const { setSearchParam, titleSearchParam } = this.#config;
-		return !!params && [setSearchParam, titleSearchParam].every(key => params.get(key) === this.#searchParams.get(key));
+		return !!params && [urlParams.set, urlParams.title].every(key => params.get(key) === this.#searchParams.get(key));
 	}
 
-	#isSameSequence(destination) {
-		const { titleSearchParam } = this.#config;
-		const title = URL.parse(destination.url)?.searchParams.get(titleSearchParam);
-		return !!title && title === URL.parse(navigation.currentEntry?.url)?.searchParams.get(titleSearchParam);
+	static #isSameSequence(destination) {
+		const title = URL.parse(destination.url)?.searchParams.get(urlParams.title);
+		return !!title && title === URL.parse(navigation.currentEntry?.url)?.searchParams.get(urlParams.title);
 	}
 
-	#savedSongOf(searchParams) {
-		const { setSearchParam, defaultSetValue } = this.#config;
+	static #savedSongOf(searchParams) {
 		return {
-			value: searchParams.get(setSearchParam) || defaultSetValue,
-			name:  decodeTitle(this.#config, searchParams),
+			value: searchParams.get(urlParams.set) || defaultSetValue,
+			name:  decodeTitle(searchParams),
 		};
 	}
 
 	get #current() {
-		return this.#savedSongOf(this.#searchParams);
+		return Navigation.#savedSongOf(this.#searchParams);
 	}
 
 	#isDraft(entry) {
 		const searchParams = URL.parse(entry?.url)?.searchParams;
 		if (!searchParams) return false;
-		const savedSong = this.#savedSongOf(searchParams);
-		return savedSong.value !== this.#config.defaultSetValue && this.#savedSongs.indexOf(savedSong) === -1;
+		const savedSong = Navigation.#savedSongOf(searchParams);
+		return savedSong.value !== defaultSetValue && this.#savedSongs.indexOf(savedSong) === -1;
 	}
 
-	get #previousEntry() {
+	static get #previousEntry() {
 		return navigation.entries()[navigation.currentEntry?.index - 1];
 	}
 

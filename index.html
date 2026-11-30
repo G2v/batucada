@@ -31,15 +31,14 @@
 	--body-margin: 0px;
 	--main-margin: .7em;
 	--font-size: 4.92svw;
+	--step-gap: .3em;
+	--step-width: 1.1em;
+	--step-height: 1.65em;
 	--track-col-1-width: 2.7em;
 	--track-col-2-width: 5em;
 	--track-col-3-width: 11.9em;
 	--track-col-4-width: 0px;
-
 	--control-height: 2.5rem;
-	--step-width: 1.1em;
-	--step-height: 1.65em;
-	--step-gap: .3em;
 
 	@media (min-width: 520px) {
 		--grid-lines: 1;
@@ -55,23 +54,23 @@
 	--color-primary:   oklch(.51 .19 260);
 	--color-secondary: hsl(130 100% 50%);
 
-	--color-background-body:     light-dark(oklch(from var(--color-primary) .86 .016 h),     oklch(from var(--color-primary) 0 0 h));
-	--color-background-base:     light-dark(oklch(from var(--color-primary) 1 0 h),          oklch(from var(--color-primary) .26 .019 h));
-	--color-background-light:    light-dark(oklch(from var(--color-primary) .94 .007 h),     oklch(from var(--color-primary) .34 .028 h));
-	--color-background-strong:   light-dark(oklch(from var(--color-primary) .86 .016 h),     oklch(from var(--color-primary) .4 .034 h));
-	--color-text-main:           light-dark(oklch(from var(--color-primary) 0 0 h),          oklch(from var(--color-primary) .92 .009 h));
-	--color-text-faded:          light-dark(oklch(from var(--color-primary) .31 .024 h),     oklch(from var(--color-primary) .75 .029 h));
-	--color-text-muted:          light-dark(oklch(from var(--color-primary) .75 .029 h),     oklch(from var(--color-primary) .71 .035 h));
-	--color-stroke-set:          light-dark(oklch(from var(--color-primary) .51 c h),        oklch(from var(--color-primary) .64 c h));
-	--color-stroke-played:       oklch(from var(--color-primary) 1 0 h / .4);
-	--color-stroke-current:      light-dark(hsl(from var(--color-secondary) h 100% 25%),     hsl(from var(--color-secondary) h 100% 40%));
-	--color-step-current:        light-dark(hsl(from var(--color-secondary) h 30% 70%),      hsl(from var(--color-secondary) h 30% 40%));
-	--color-border-light:        light-dark(oklch(from var(--color-primary) .58 .052 h),     oklch(from var(--color-primary) .75 .029 h));
-	--color-border-strong:       light-dark(oklch(from var(--color-primary) .31 .024 h),     oklch(from var(--color-primary) 1 0 h));
-	--color-shadow-light:        light-dark(oklch(from var(--color-primary) .2 .034 h / .1), oklch(from var(--color-primary) .2 .034 h / .4));
-	--color-shadow-medium:       light-dark(oklch(from var(--color-primary) .2 .034 h / .2), oklch(from var(--color-primary) .2 .034 h / .6));
-	--color-shadow-strong:       oklch(from var(--color-primary) .2 .034 h / .4);
-	--color-invalid:             light-dark(hsl(0 100% 43%),                                 hsl(0 100% 60%));
+	--color-background-body:   light-dark(oklch(from var(--color-primary) .86 .016 h),     oklch(from var(--color-primary) 0 0 h));
+	--color-background-base:   light-dark(oklch(from var(--color-primary) 1 0 h),          oklch(from var(--color-primary) .26 .019 h));
+	--color-background-light:  light-dark(oklch(from var(--color-primary) .94 .007 h),     oklch(from var(--color-primary) .34 .028 h));
+	--color-background-strong: light-dark(oklch(from var(--color-primary) .86 .016 h),     oklch(from var(--color-primary) .4 .034 h));
+	--color-text-main:         light-dark(oklch(from var(--color-primary) 0 0 h),          oklch(from var(--color-primary) .92 .009 h));
+	--color-text-faded:        light-dark(oklch(from var(--color-primary) .31 .024 h),     oklch(from var(--color-primary) .75 .029 h));
+	--color-text-muted:        light-dark(oklch(from var(--color-primary) .75 .029 h),     oklch(from var(--color-primary) .71 .035 h));
+	--color-stroke-set:        light-dark(oklch(from var(--color-primary) .51 c h),        oklch(from var(--color-primary) .64 c h));
+	--color-stroke-played:     oklch(from var(--color-primary) 1 0 h / .4);
+	--color-stroke-current:    light-dark(hsl(from var(--color-secondary) h 100% 25%),     hsl(from var(--color-secondary) h 100% 40%));
+	--color-step-current:      light-dark(hsl(from var(--color-secondary) h 30% 70%),      hsl(from var(--color-secondary) h 30% 40%));
+	--color-border-light:      light-dark(oklch(from var(--color-primary) .58 .052 h),     oklch(from var(--color-primary) .75 .029 h));
+	--color-border-strong:     light-dark(oklch(from var(--color-primary) .31 .024 h),     oklch(from var(--color-primary) 1 0 h));
+	--color-shadow-light:      light-dark(oklch(from var(--color-primary) .2 .034 h / .1), oklch(from var(--color-primary) .2 .034 h / .4));
+	--color-shadow-medium:     light-dark(oklch(from var(--color-primary) .2 .034 h / .2), oklch(from var(--color-primary) .2 .034 h / .6));
+	--color-shadow-strong:     oklch(from var(--color-primary) .2 .034 h / .4);
+	--color-invalid:           light-dark(hsl(0 100% 43%),                                 hsl(0 100% 60%));
 
 	--icon-back:       url('data:image/svg+xml,<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="m27.5 20h-15m5 5l-5-5l5-5" fill="none" stroke-width="2" stroke="black" stroke-linecap="round"/></svg>');
 	--icon-menu:       url('data:image/svg+xml,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="m4 6h16m-16 6h16m-16 6h16" stroke-width="2" stroke="black" stroke-linecap="round"/></svg>');
@@ -93,10 +92,10 @@
 	--icon-phrase-7:   url('data:image/svg+xml,<svg viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg"><path d="m11.5 11h15c-5 5.5-8 11.5-8 20" fill="none" stroke="white" stroke-width="4" stroke-linecap="butt" stroke-linejoin="bevel"/></svg>');
 	--icon-phrase-8:   url('data:image/svg+xml,<svg viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg"><path d="m14 14c0-2.5 2.5-4.5 5.5-4.5 3 0 5.5 2 5.5 4.5 0 2.5-2.5 4.5-5.5 4.5-3 0-5.5-2-5.5-4.5zm-1 9.5c0-2.8 2.9-5 6.5-5 3.6 0 6.5 2.2 6.5 5 0 2.8-2.9 5-6.5 5-3.6 0-6.5-2.2-6.5-5z" fill="none" stroke="white" stroke-width="4" stroke-linecap="butt" stroke-linejoin="bevel"/></svg>');
 	--icon-settings:   url('data:image/svg+xml,<svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg"><path d="m10 10v6a4 4 0 1 0 .01 0m0 8v12M23 10v12a4 4 0 1 0 .01 0m0 8v6M36 10v8a4 4 0 1 0 .01 0m0 8v10" stroke-width="2" stroke="black" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>');
-	--icon-arrow-left: url('data:image/svg+xml,<svg viewBox="0 0 14 30" xmlns="http://www.w3.org/2000/svg"><path d="m7 10l6 5l-6 5" fill="none" stroke-width="1" stroke="black" stroke-linejoin="round" stroke-linecap="round"/></svg>');
-	--icon-arrow-down: url('data:image/svg+xml,<svg viewBox="0 0 14 30" xmlns="http://www.w3.org/2000/svg"><path d="m4 14l3 4 3 -4" fill="none" stroke-width="1" stroke="black" stroke-linejoin="round" stroke-linecap="round"/></svg>');
 	--icon-darkmode:   url('data:image/svg+xml,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="m12 2a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" stroke="black" stroke-width="2" fill="none"/></svg>');
 	--icon-lightmode:  url('data:image/svg+xml,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" stroke="black" stroke-width="2"><circle cx="12" cy="11" r="4"/><path d="M12 1v2m0 16v2M4.9 3.9l1.4 1.4m11.3 11.3 1.4 1.4M2 11h2m16 0h2M6.3 16.7l-1.4 1.4M19.1 3.9l-1.4 1.4" stroke-linecap="round"/></svg>');
+	--icon-arrow-left: url('data:image/svg+xml,<svg viewBox="0 0 14 30" xmlns="http://www.w3.org/2000/svg"><path d="m7 10l6 5l-6 5" fill="none" stroke-width="1" stroke="black" stroke-linejoin="round" stroke-linecap="round"/></svg>');
+	--icon-arrow-down: url('data:image/svg+xml,<svg viewBox="0 0 14 30" xmlns="http://www.w3.org/2000/svg"><path d="m4 14l3 4 3 -4" fill="none" stroke-width="1" stroke="black" stroke-linejoin="round" stroke-linecap="round"/></svg>');
 
 	scroll-padding-bottom: calc(var(--control-height) * var(--grid-lines) + (.7 * (var(--grid-lines) - 1) + 1.2) * var(--font-size));
 }
@@ -128,20 +127,6 @@ body {
 	grid-template-columns: minmax(0, 780px);
 	background: var(--color-background-body);
 
-	&[inert], .unsupported & { overflow: clip; }
-
-	&[inert]::after, .unsupported &::after {
-		inset: 0;
-		z-index: 3;
-		position: fixed;
-		text-align: center;
-		padding: 2em 1em 0;
-		content: attr(data-loading);
-		background: var(--color-background-body);
-	}
-
-	.unsupported &::after { content: attr(data-unsupported); }
-
 	h1, h2 {
 		margin: 0;
 		text-align: center;
@@ -158,6 +143,26 @@ body {
 		@media (min-width: 520px) { font-size: 1.2em; }
 	}
 }
+
+body[inert],
+.unsupported body {
+	overflow: clip;
+}
+
+body[inert]::after,
+.unsupported body::after {
+	inset: 0;
+	z-index: 3;
+	position: fixed;
+	text-align: center;
+	padding: 2em 1em 0;
+	content: attr(data-loading);
+	background: var(--color-background-body);
+}
+
+.unsupported body::after { content: attr(data-unsupported); }
+
+.unsupported body > * { display: none; }
 
 #tempo,
 select,
@@ -215,9 +220,7 @@ option {
 	padding: 0 .2em;
 	border-radius: 4px;
 	color: var(--color-text-main);
-
 	&::checkmark { display: none; }
-
 	&:checked { background: var(--color-background-light); }
 }
 
@@ -339,7 +342,6 @@ main {
 			text-indent: -10000px;
 			position-anchor: --title;
 			inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
-
 			&:not(:hover) { border-color: transparent; }
 		}
 	}
@@ -369,7 +371,7 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 	grid-template-rows: 1em var(--step-height) var(--step-gap) var(--step-height) 1fr;
 	grid-template-columns: var(--track-col-1-width) var(--track-col-2-width) var(--track-col-3-width) var(--track-col-4-width);
 
-	&.reseted { animation: reseted 250ms ease-out forwards; }
+	&.trashed { animation: trashed 250ms ease-out forwards; }
 
 	&:not([data-instrument="0"]) .instrument span { visibility: hidden; }
 
@@ -390,6 +392,7 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 	&[data-beats="6"] .beat:nth-child(n+7),
 	&[data-steps="3"] .grid [name="step"]:nth-child(n+3),
 	&[data-steps="4"] .grid [name="step"]:nth-child(n+4),
+	&[data-steps="5"] .grid [name="step"]:nth-child(n+5),
 	&[data-steps="6"] .grid [name="step"]:nth-child(n+6) {
 		display: none;
 	}
@@ -440,7 +443,7 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 
 	main[data-playing="0"] &:not([data-phrase="0"]) { --played: var(--color-stroke-played); }
 
-	&[data-steps="6"], &[data-steps="8"] {
+	&[data-steps="5"], &[data-steps="6"], &[data-steps="8"] {
 		.beat .grid { width: calc(7 * var(--step-width) + 6 * var(--step-gap)); }
 	}
 
@@ -593,7 +596,7 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 	}
 }
 
-@keyframes reseted {
+@keyframes trashed {
 	from {
 		opacity: 0;
 		transform: translateY(1em);
@@ -1270,7 +1273,49 @@ body > footer {
 			<button title="Gérer le morceau" command="show-modal" commandfor="song-edit">Gérer le morceau</button>
 		</header>
 		<table aria-labelledby="title">
-			<tbody></tbody>
+			<tbody>
+				<template>
+					<tr class="track" data-instrument="0" data-bars="1" data-beats="4" data-steps="4" data-phrase="0">
+						<td class="dropzone" aria-hidden="true"></td>
+						<th class="instrument" scope="row" draggable="true" aria-label="Piste sans instrument" data-template data-template-aria-label-empty="Piste sans instrument{{phrase}}" data-template-aria-label-filled="Piste {{instrument}}{{phrase}}" data-template-aria-label-phrase=", {{name}}">
+							<div class="handle" title="Déplacer" aria-hidden="true"></div>
+							<span aria-hidden="true">+ Instrument</span>
+							<select name="instrument" aria-label="Ajouter un instrument" data-template data-template-aria-label-empty="Ajouter un instrument" data-template-aria-label-filled="Modifier l'instrument" autocomplete="off">
+								<button aria-label="instrument">
+									<selectedcontent></selectedcontent>
+								</button>
+							</select>
+						</th>
+						<td class="settings">
+							<button class="icon" title="Gérer la piste" commandfor="track-settings" command="show-modal">Gérer la piste</button>
+						</td>
+						<td class="sheet">
+							<div role="toolbar" aria-label="Partition">
+								<span class="bar" role="group" aria-label="Mesure 1">
+									<span class="beat" role="group" aria-label="Temps 1">
+										<button name="step" value="0" tabindex="-1" aria-label="Subdivision 1" data-template data-template-aria-label-empty="Subdivision 1" data-template-aria-label-filled="Subdivision 1, {{stroke}}" aria-pressed="false"></button>
+										<span class="grid">
+											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 2" data-template data-template-aria-label-empty="Subdivision 2" data-template-aria-label-filled="Subdivision 2, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 3" data-template data-template-aria-label-empty="Subdivision 3" data-template-aria-label-filled="Subdivision 3, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 4" data-template data-template-aria-label-empty="Subdivision 4" data-template-aria-label-filled="Subdivision 4, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 5" data-template data-template-aria-label-empty="Subdivision 5" data-template-aria-label-filled="Subdivision 5, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 6" data-template data-template-aria-label-empty="Subdivision 6" data-template-aria-label-filled="Subdivision 6, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 7" data-template data-template-aria-label-empty="Subdivision 7" data-template-aria-label-filled="Subdivision 7, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 8" data-template data-template-aria-label-empty="Subdivision 8" data-template-aria-label-filled="Subdivision 8, {{stroke}}" aria-pressed="false"></button>
+										</span>
+									</span>
+								</span>
+							</div>
+						</td>
+						<td class="volume">
+							<label title="Volume">
+								<span class="icon">Volume</span>
+								<input name="volume" data-template aria-valuetext="50%" data-template-aria-valuetext="{{volume}}%" list="volume" type="range" value="30" min="0" max="60" autocomplete="off">
+							</label>
+						</td>
+					</tr>
+				</template>
+			</tbody>
 			<tfoot aria-hidden="true">
 				<tr><td class="dropzone"></td></tr>
 			</tfoot>
@@ -1305,47 +1350,6 @@ body > footer {
 	<datalist id="volume">
 		<option value="30"></option>
 	</datalist>
-	<template>
-		<tr class="track" data-instrument="0" data-bars="1" data-beats="4" data-steps="4" data-phrase="0">
-			<td class="dropzone" aria-hidden="true"></td>
-			<th class="instrument" scope="row" draggable="true" aria-label="Piste sans instrument" data-template data-template-aria-label-empty="Piste sans instrument{{phrase}}" data-template-aria-label-filled="Piste {{instrument}}{{phrase}}" data-template-aria-label-phrase=", {{name}}">
-				<div class="handle" title="Déplacer" aria-hidden="true"></div>
-				<span aria-hidden="true">+ Instrument</span>
-				<select name="instrument" aria-label="Ajouter un instrument" data-template data-template-aria-label-empty="Ajouter un instrument" data-template-aria-label-filled="Modifier l'instrument" autocomplete="off">
-					<button aria-label="instrument">
-						<selectedcontent></selectedcontent>
-					</button>
-				</select>
-			</th>
-			<td class="settings">
-				<button class="icon" title="Gérer la piste" commandfor="track-settings" command="show-modal">Gérer la piste</button>
-			</td>
-			<td class="sheet">
-				<div role="toolbar" aria-label="Partition">
-					<span class="bar" role="group" aria-label="Mesure 1">
-						<span class="beat" role="group" aria-label="Temps 1">
-							<button name="step" value="0" tabindex="-1" aria-label="Subdivision 1" data-template data-template-aria-label-empty="Subdivision 1" data-template-aria-label-filled="Subdivision 1, {{stroke}}" aria-pressed="false"></button>
-							<span class="grid">
-								<button name="step" value="0" tabindex="-1" aria-label="Subdivision 2" data-template data-template-aria-label-empty="Subdivision 2" data-template-aria-label-filled="Subdivision 2, {{stroke}}" aria-pressed="false"></button>
-								<button name="step" value="0" tabindex="-1" aria-label="Subdivision 3" data-template data-template-aria-label-empty="Subdivision 3" data-template-aria-label-filled="Subdivision 3, {{stroke}}" aria-pressed="false"></button>
-								<button name="step" value="0" tabindex="-1" aria-label="Subdivision 4" data-template data-template-aria-label-empty="Subdivision 4" data-template-aria-label-filled="Subdivision 4, {{stroke}}" aria-pressed="false"></button>
-								<button name="step" value="0" tabindex="-1" aria-label="Subdivision 5" data-template data-template-aria-label-empty="Subdivision 5" data-template-aria-label-filled="Subdivision 5, {{stroke}}" aria-pressed="false"></button>
-								<button name="step" value="0" tabindex="-1" aria-label="Subdivision 6" data-template data-template-aria-label-empty="Subdivision 6" data-template-aria-label-filled="Subdivision 6, {{stroke}}" aria-pressed="false"></button>
-								<button name="step" value="0" tabindex="-1" aria-label="Subdivision 7" data-template data-template-aria-label-empty="Subdivision 7" data-template-aria-label-filled="Subdivision 7, {{stroke}}" aria-pressed="false"></button>
-								<button name="step" value="0" tabindex="-1" aria-label="Subdivision 8" data-template data-template-aria-label-empty="Subdivision 8" data-template-aria-label-filled="Subdivision 8, {{stroke}}" aria-pressed="false"></button>
-							</span>
-						</span>
-					</span>
-				</div>
-			</td>
-			<td class="volume">
-				<label title="Volume">
-					<span class="icon">Volume</span>
-					<input name="volume" data-template aria-valuetext="50%" data-template-aria-valuetext="{{volume}}%" list="volume" type="range" value="30" min="0" max="60" autocomplete="off">
-				</label>
-			</td>
-		</tr>
-	</template>
 	<div id="toast" popover="manual" role="alert">
 		<p></p>
 		<button name="cancel" aria-label="Annuler cette action">Annuler</button>
@@ -1360,36 +1364,36 @@ body > footer {
 			<form id="track-settings-form" method="dialog" autocomplete="off">
 				<label>Mesures
 					<select name="bars">
-						<option value="1" selected>1</option>
-						<option value="2">2</option>
-						<option value="3">3</option>
-						<option value="4">4</option>
-						<option value="5">5</option>
-						<option value="6">6</option>
-						<option value="7">7</option>
-						<option value="8">8</option>
+						<option>1</option>
+						<option>2</option>
+						<option>3</option>
+						<option>4</option>
+						<option>5</option>
+						<option>6</option>
+						<option>7</option>
+						<option>8</option>
 					</select>
 				</label>
 				<label>Temps
 					<select name="beats">
-						<option value="2">2</option>
-						<option value="3">3</option>
-						<option value="4" selected>4</option>
-						<option value="5">5</option>
-						<option value="6">6</option>
+						<option>2</option>
+						<option>3</option>
+						<option>4</option>
+						<option>5</option>
+						<option>6</option>
 					</select>
 				</label>
 				<label>Subdivisions
 					<select name="steps">
-						<option value="3">3</option>
-						<option value="4" selected>4</option>
-						<option value="6">6</option>
-						<option value="8">8</option>
+						<option>3</option>
+						<option>4</option>
+						<option>6</option>
+						<option>8</option>
 					</select>
 				</label>
 				<label>Phrase
 					<select name="phrase">
-						<option value="0" selected>Tourne</option>
+						<option value="0">Tourne</option>
 						<option value="1">Intro 1</option>
 						<option value="2">Intro 2</option>
 						<option value="3">Intro 3</option>
@@ -1402,7 +1406,7 @@ body > footer {
 				</label>
 				<label>Position
 					<select name="position">
-						<option value="0">1</option>
+						<option>1</option>
 					</select>
 				</label>
 				<label>Supprimer
@@ -1430,18 +1434,18 @@ body > footer {
 				<button name="save"
 					data-success="Le morceau a été enregistré."
 					data-failure="⚠️ L'enregistrement a échoué."
-					data-cancel-success="L'opération a été annulée."
-					data-cancel-failure="⚠️ L'opération ne peut être annulée.">Enregistrer le morceau</button>
+					data-cancel-success="L'enregistrement a été annulé."
+					data-cancel-failure="⚠️ L'enregistrement ne peut être annulé.">Enregistrer le morceau</button>
 				<button name="copy" hidden
 					data-success="La copie a été enregistrée."
 					data-failure="⚠️ L'enregistrement a échoué."
-					data-cancel-success="L'opération a été annulée."
-					data-cancel-failure="⚠️ L'opération ne peut être annulée.">Enregistrer une copie</button>
+					data-cancel-success="L'enregistrement a été annulé."
+					data-cancel-failure="⚠️ L'enregistrement ne peut être annulé.">Enregistrer une copie</button>
 				<button name="delete" hidden formnovalidate
 					data-success="Le morceau a été supprimé."
 					data-failure="⚠️ La suppression a échoué."
-					data-cancel-success="L'opération a été annulée."
-					data-cancel-failure="⚠️ L'opération ne peut être annulée.">Supprimer le morceau</button>
+					data-cancel-success="Le morceau a été rétabli."
+					data-cancel-failure="⚠️ La suppression ne peut être annulée.">Supprimer le morceau</button>
 				<button name="share" formnovalidate
 					data-failure="Lien de partage copié dans le presse-papiers.">Partager le morceau</button>
 			</form>
@@ -1584,13 +1588,13 @@ body > footer {
 		</dialog>
 	</dialog>
 	<script type="module">
-		import { config }      from './modules/build-config.js';
-		import { decodeSong }  from './modules/song-url.js';
-		import { Song }        from './modules/song.js';
-		import { Audio }       from './modules/audio.js';
-		import { SavedSongs }  from './modules/saved-songs.js';
-		import { Navigation }  from './modules/navigation.js';
-		import { Interface }   from './modules/interface.js';
+		import { config }     from './modules/build-config.js';
+		import { decodeSong } from './modules/song-url.js';
+		import { Song }       from './modules/song.js';
+		import { Audio }      from './modules/audio.js';
+		import { SavedSongs } from './modules/saved-songs.js';
+		import { Navigation } from './modules/navigation.js';
+		import { Interface }  from './modules/interface.js';
 
 		const song       = new Song(config, decodeSong(config, new URLSearchParams(location.search)));
 		const audio      = new Audio({ config, song });

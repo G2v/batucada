@@ -1,33 +1,30 @@
-import storage from '../config/storage.js';
-import { fetchFromCache, downloadFile, getFileContent, writeAllData } from './utils.js';
+import { downloadFile, getFileContent } from './interface_files.js';
+import { maxStrokes, maxInstrumentId } from './song-url.js';
+import { libraryReady, readLibrarySounds, hasUserLibrary, writeUserLibrary, deleteUserLibrary } from './instruments.js';
 
 export default class InterfaceInstruments {
 	static #format = 1;
-	static #maxStrokes = 9;
-	static #maxInstruments = 60;
 
 	#ui;
 	#instrumentsDialog;
 	#instrumentsLibraryName;
 	#instrumentsRestoreButton;
 	#importConfirmDialog;
-	#instrumentsLibraryReady;
 	#pendingImport = null;
 
-	constructor({ parent, config }) {
-		this.#ui                      = parent;
-		this.#instrumentsLibraryReady = config.instrumentsLibraryReady;
+	constructor({ parent }) {
+		this.#ui = parent;
 
-		const { selectors } = config;
+		this.#instrumentsDialog        = document.querySelector('#instruments');
+		this.#instrumentsLibraryName   = this.#instrumentsDialog.querySelector('p span');
+		this.#instrumentsRestoreButton = this.#instrumentsDialog.querySelector('[commandfor="instruments-restore"]');
+		this.#importConfirmDialog      = this.#instrumentsDialog.querySelector('#instruments-import');
 
-		this.#instrumentsDialog        = document.querySelector(selectors.instrumentsDialog);
-		this.#instrumentsLibraryName   = document.querySelector(selectors.instrumentsLibraryName);
-		this.#instrumentsRestoreButton = document.querySelector(selectors.instrumentsRestoreButton);
-		this.#importConfirmDialog      = document.querySelector(selectors.importConfirmDialog);
+		const restoreConfirmDialog = this.#instrumentsDialog.querySelector('#instruments-restore');
 
-		this.#importConfirmDialog.addEventListener('command',                              (event) => this.#confirmImportCommand(event));
-		document.querySelector(selectors.restoreConfirmDialog).addEventListener('command', (event) => this.#confirmRestoreCommand(event));
-		this.#instrumentsDialog.addEventListener('command',                                (event) => this.#instrumentsDialogCommands(event));
+		this.#importConfirmDialog.addEventListener('command', (event) => this.#confirmImportCommand(event));
+		restoreConfirmDialog.addEventListener('command',      (event) => this.#confirmRestoreCommand(event));
+		this.#instrumentsDialog.addEventListener('command',   (event) => this.#instrumentsDialogCommands(event));
 	}
 
 	#instrumentsDialogCommands(event) {
@@ -40,11 +37,9 @@ export default class InterfaceInstruments {
 	}
 
 	async #updateLibraryName() {
-		const library = await this.#instrumentsLibraryReady;
+		const library = await libraryReady;
 		this.#instrumentsLibraryName.textContent = `${library.name} ${library.version}`;
-		const cache = await caches.open(storage.dataCache);
-		const response = await cache.match(storage.instrumentsMetadataFile);
-		this.#instrumentsRestoreButton.hidden = !response;
+		this.#instrumentsRestoreButton.hidden = !await hasUserLibrary();
 	}
 
 	#confirmImportCommand(event) {
@@ -60,9 +55,8 @@ export default class InterfaceInstruments {
 	}
 
 	async #instrumentsExport() {
-		const library = structuredClone(await this.#instrumentsLibraryReady);
-		const response = await fetchFromCache(storage.instrumentsSoundsFile);
-		const sounds = await response.json();
+		const library = structuredClone(await libraryReady);
+		const sounds = await readLibrarySounds();
 		library.instruments.shift();
 		library.instruments.forEach(instrument => {
 			const instrumentSounds = sounds[instrument.id];
@@ -74,11 +68,7 @@ export default class InterfaceInstruments {
 	}
 
 	#instrumentsRestore(messages) {
-		return this.#replaceLibrary(async () => {
-			const cache = await caches.open(storage.dataCache);
-			await cache.delete(storage.instrumentsSoundsFile);
-			await cache.delete(storage.instrumentsMetadataFile);
-		}, messages);
+		return this.#replaceLibrary(deleteUserLibrary, messages);
 	}
 
 	async #libraryCheck(messages) {
@@ -99,12 +89,12 @@ export default class InterfaceInstruments {
 			const validationPromises = data.instruments.flatMap((item, index) => {
 				if (!Number.isInteger(item.id))                                throw new Error(`Instrument ${index}: invalid id`);
 				if (item.id === 0)                                             throw new Error(`Instrument ${index}: id 0 is reserved`);
-				if (item.id > InterfaceInstruments.#maxInstruments)            throw new Error(`Instrument ${index}: id greater than ${InterfaceInstruments.#maxInstruments}`);
+				if (item.id > maxInstrumentId)                                 throw new Error(`Instrument ${index}: id greater than ${maxInstrumentId}`);
 				if (ids.has(item.id))                                          throw new Error(`Instrument ${index}: duplicated id`);
 				if (!item.name)                                                throw new Error(`Instrument ${index}: missing name`);
 				if ('pan' in item && !InterfaceInstruments.#isPan(item.pan))   throw new Error(`Instrument ${index}: pan must be a number between -1 and 1`);
 				if (!Array.isArray(item.strokes) || item.strokes.length === 0) throw new Error(`Instrument ${index}: invalid strokes`);
-				if (item.strokes.length > InterfaceInstruments.#maxStrokes)    throw new Error(`Instrument ${index}: more than ${InterfaceInstruments.#maxStrokes} strokes`);
+				if (item.strokes.length > maxStrokes)                          throw new Error(`Instrument ${index}: more than ${maxStrokes} strokes`);
 				ids.add(item.id);
 				return item.strokes.flatMap((stroke, i) => {
 					const fail = (message) => new Error(`Instrument ${index} → stroke ${i}: ${message}`);
@@ -125,10 +115,9 @@ export default class InterfaceInstruments {
 			data.instruments.forEach(instrument => {
 				instrument.strokes = instrument.strokes.map(({ sound, ...stroke }) => stroke);
 			});
-			const currentLibrary = await this.#instrumentsLibraryReady;
+			const currentLibrary = await libraryReady;
 			const defaultInstrument = structuredClone(currentLibrary.instruments[0]);
-			const response = await fetchFromCache(storage.instrumentsSoundsFile);
-			const currentSounds = await response.json();
+			const currentSounds = await readLibrarySounds();
 			data.instruments.unshift(defaultInstrument);
 			sounds[defaultInstrument.id] = currentSounds[defaultInstrument.id];
 			this.#pendingImport = { metadata: data, sounds };
@@ -143,11 +132,7 @@ export default class InterfaceInstruments {
 	}
 
 	#instrumentsImport(messages) {
-		const { sounds, metadata } = this.#pendingImport;
-		return this.#replaceLibrary(() => writeAllData({
-			[storage.instrumentsSoundsFile]:   sounds,
-			[storage.instrumentsMetadataFile]: metadata,
-		}), messages);
+		return this.#replaceLibrary(() => writeUserLibrary(this.#pendingImport), messages);
 	}
 
 	async #replaceLibrary(write, { failure }) {
@@ -176,7 +161,8 @@ export default class InterfaceInstruments {
 		return typeof value === 'number' && Math.abs(value) <= 1;
 	}
 
-	static #validateIcon(dataUrl) {
+	static async #validateIcon(dataUrl) {
+		if (!CSS.supports('mask-image', `url('${dataUrl}')`)) throw new Error('Invalid CSS url');
 		return new Promise((resolve, reject) => {
 			const img = new Image();
 			img.onload = () => resolve(img);

@@ -2,7 +2,6 @@ export default class InterfaceSwap {
 	static #swapClass     = 'swap';
 	static #overClass     = 'over';
 	static #trashClass    = 'trash';
-	static #resetedClass  = 'reseted';
 	static #dropzoneClass = 'dropzone';
 
 	#ui;
@@ -11,11 +10,11 @@ export default class InterfaceSwap {
 	#endDropZone;
 	#over = null;
 
-	constructor({ parent, config, song }) {
+	constructor({ parent, song }) {
 		this.#ui                = parent;
 		this.#song              = song;
-		this.#trashZone         = document.querySelector(config.selectors.trashZone);
-		this.#endDropZone       = document.querySelector(config.selectors.endDropZone);
+		this.#trashZone         = document.querySelector('#trash');
+		this.#endDropZone       = document.querySelector('tfoot .dropzone');
 
 		this.#ui.container.addEventListener('dragstart', (event) => this.#handleDragStart(event));
 		this.#ui.container.addEventListener('dragenter', (event) => this.#handleDragEnter(event));
@@ -69,13 +68,13 @@ export default class InterfaceSwap {
 
 		if (event.target === this.#endDropZone) this.#moveTrack(sourceIndex, null);
 		else if (targetTrack) this.#moveTrack(sourceIndex, this.#ui.getTrackIndex(targetTrack));
-		else this.trashTrack(sourceIndex);
+		else this.#ui.trashTrack(sourceIndex);
 	}
 
 	#moveTrack(sourceIndex, targetIndex) {
 		const { order } = this.#song;
 		if (sourceIndex === targetIndex || (order[order.indexOf(sourceIndex) + 1] ?? null) === targetIndex) return;
-		this.#ui.startViewTransition(() => this.#song.moveTrack(sourceIndex, targetIndex), this.#ui.tracks[sourceIndex]);
+		this.#ui.startTrackTransition(() => this.#song.moveTrack(sourceIndex, targetIndex), this.#ui.tracks[sourceIndex]);
 	}
 
 	#isDropZone(target) {
@@ -87,20 +86,5 @@ export default class InterfaceSwap {
 	#removeOver() {
 		this.#over?.classList.remove(InterfaceSwap.#overClass);
 		this.#over = null;
-	}
-
-	trashTrack(sourceIndex) {
-		const draggedTrack = this.#ui.tracks[sourceIndex];
-		if (this.#song.activeTracks.at(-1) === sourceIndex) {
-			const target = draggedTrack.nextElementSibling || draggedTrack;
-			this.#song.trashTrack(sourceIndex);
-			target.classList.remove(InterfaceSwap.#resetedClass);
-			requestAnimationFrame(() => {
-				target.classList.add(InterfaceSwap.#resetedClass);
-				target.addEventListener('animationend', () => target.classList.remove(InterfaceSwap.#resetedClass), { once: true });
-			});
-		} else {
-			this.#ui.startViewTransition(() => this.#song.trashTrack(sourceIndex));
-		}
 	}
 }
