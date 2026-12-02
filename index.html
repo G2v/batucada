@@ -105,9 +105,7 @@
 	--icon-arrow-down: url('data:image/svg+xml,<svg viewBox="0 0 14 30" xmlns="http://www.w3.org/2000/svg"><path d="m4 14l3 4 3 -4" fill="none" stroke-width="1" stroke="white" stroke-linejoin="round" stroke-linecap="round"/></svg>');
 }
 
-:root:has(#controls:focus-within) {
-	scroll-padding-bottom: 0;
-}
+:root:has(#controls:focus-within) { scroll-padding-bottom: 0; }
 
 html {
 	user-select: none;
@@ -120,7 +118,6 @@ body {
 	margin: 0 0 3.2em;
 	padding: var(--body-margin);
 	padding-bottom: 0;
-	overflow-anchor: none;
 	justify-content: center;
 	color: var(--color-text-main);
 	font: 400 var(--font-size)/1.4 sans-serif;
@@ -194,7 +191,6 @@ select {
 	appearance: base-select;
 	background-position: right center;
 	background-image: var(--icon-arrow-down);
-
 	&::picker-icon { display: none; }
 
 	&::picker(select) {
@@ -266,9 +262,7 @@ a { color: var(--color-stroke-set); }
 	color: var(--color-text-main);
 	background: var(--color-background-light);
 	box-shadow: 0 0 .5em var(--color-shadow-light);
-
 	:root.dark & { color-scheme: light; }
-
 	&:focus { top: .5em; }
 }
 
@@ -303,8 +297,7 @@ main {
 			line-height: 1.2;
 			text-wrap: balance;
 
-			#titled,
-			#untitled { anchor-name: --title; }
+			#titled, #untitled { anchor-name: --title; }
 
 			#titled::after,
 			#untitled::after {
@@ -314,10 +307,7 @@ main {
 				mask: var(--icon-unsaved) no-repeat left center / 1.6em;
 			}
 
-			#titled:empty,
-			#titled:not(:empty) + #untitled {
-				display: none;
-			}
+			#titled:empty, #titled:not(:empty) + #untitled { display: none; }
 		}
 
 		& > span {
@@ -325,15 +315,7 @@ main {
 			display: block;
 		}
 
-		#saved,
-		#unsaved {
-			transition: visibility 0s .5s;
-		}
-
-		#saved,
-		&:has(#titled:empty) #unsaved {
-			visibility: hidden;
-		}
+		#saved, &:has(#titled:empty) #unsaved { visibility: hidden; }
 
 		button {
 			z-index: 1;
@@ -351,7 +333,6 @@ table {
 	width: 100%;
 	margin: 0 0 1.8em;
 	border-spacing: 0;
-
 	td, th { padding: 0; }
 }
 
@@ -366,7 +347,6 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 .track {
 	display: grid;
 	position: relative;
-	contain: layout style;
 	reading-flow: grid-columns;
 	grid-template-rows: 1em var(--step-height) var(--step-gap) var(--step-height) 1fr;
 	grid-template-columns: var(--track-col-1-width) var(--track-col-2-width) var(--track-col-3-width) var(--track-col-4-width);
@@ -485,7 +465,6 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 			width: 2em;
 			height: 100%;
 			background: var(--color-background-base);
-
 			&::before { mask-image: var(--icon-settings); }
 		}
 	}
@@ -645,10 +624,7 @@ hr {
 		&:not(:focus-visible) { outline: none; }
 	}
 
-	button,
-	select {
-		height: var(--control-height);
-	}
+	button, select { height: var(--control-height); }
 
 	#start {
 		order: 2;
@@ -816,7 +792,6 @@ dialog {
 	.nested {
 		overflow: clip;
 		anchor-name: --nested;
-		anchor-scope: --nested;
 		position-anchor: --app-menu;
 		interpolate-size: allow-keywords;
 		height: calc(anchor-size(height) + 2px);
@@ -836,7 +811,6 @@ dialog {
 			&:open {
 				overflow: clip;
 				height: calc(anchor-size(height) + 2px);
-
 				button[value="back"] { transform: translateX(.5em); }
 			}
 		}
@@ -860,7 +834,6 @@ dialog {
 		min-width: 16em;
 		position-area: center;
 		position-anchor: --nested;
-
 		p + p { font-size: .9em; }
 	}
 
@@ -1293,15 +1266,15 @@ body > footer {
 							<div role="toolbar" aria-label="Partition">
 								<span class="bar" role="group" aria-label="Mesure 1">
 									<span class="beat" role="group" aria-label="Temps 1">
-										<button name="step" value="0" tabindex="-1" aria-label="Subdivision 1" data-template data-template-aria-label-empty="Subdivision 1" data-template-aria-label-filled="Subdivision 1, {{stroke}}" aria-pressed="false"></button>
+										<button name="step" value="0" aria-label="Subdivision 1" data-template data-template-aria-label-empty="Subdivision 1" data-template-aria-label-filled="Subdivision 1, {{stroke}}" aria-pressed="false"></button>
 										<span class="grid">
-											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 2" data-template data-template-aria-label-empty="Subdivision 2" data-template-aria-label-filled="Subdivision 2, {{stroke}}" aria-pressed="false"></button>
-											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 3" data-template data-template-aria-label-empty="Subdivision 3" data-template-aria-label-filled="Subdivision 3, {{stroke}}" aria-pressed="false"></button>
-											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 4" data-template data-template-aria-label-empty="Subdivision 4" data-template-aria-label-filled="Subdivision 4, {{stroke}}" aria-pressed="false"></button>
-											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 5" data-template data-template-aria-label-empty="Subdivision 5" data-template-aria-label-filled="Subdivision 5, {{stroke}}" aria-pressed="false"></button>
-											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 6" data-template data-template-aria-label-empty="Subdivision 6" data-template-aria-label-filled="Subdivision 6, {{stroke}}" aria-pressed="false"></button>
-											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 7" data-template data-template-aria-label-empty="Subdivision 7" data-template-aria-label-filled="Subdivision 7, {{stroke}}" aria-pressed="false"></button>
-											<button name="step" value="0" tabindex="-1" aria-label="Subdivision 8" data-template data-template-aria-label-empty="Subdivision 8" data-template-aria-label-filled="Subdivision 8, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 2" data-template data-template-aria-label-empty="Subdivision 2" data-template-aria-label-filled="Subdivision 2, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 3" data-template data-template-aria-label-empty="Subdivision 3" data-template-aria-label-filled="Subdivision 3, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 4" data-template data-template-aria-label-empty="Subdivision 4" data-template-aria-label-filled="Subdivision 4, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 5" data-template data-template-aria-label-empty="Subdivision 5" data-template-aria-label-filled="Subdivision 5, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 6" data-template data-template-aria-label-empty="Subdivision 6" data-template-aria-label-filled="Subdivision 6, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 7" data-template data-template-aria-label-empty="Subdivision 7" data-template-aria-label-filled="Subdivision 7, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 8" data-template data-template-aria-label-empty="Subdivision 8" data-template-aria-label-filled="Subdivision 8, {{stroke}}" aria-pressed="false"></button>
 										</span>
 									</span>
 								</span>
@@ -1596,10 +1569,10 @@ body > footer {
 		import { Navigation } from './modules/navigation.js';
 		import { Interface }  from './modules/interface.js';
 
-		const song       = new Song(config, decodeSong(config, new URLSearchParams(location.search)));
+		const song       = new Song(config, decodeSong(new URLSearchParams(location.search)));
 		const audio      = new Audio({ config, song });
 		const savedSongs = new SavedSongs({ config, song });
-		const navigation = new Navigation({ config, song, savedSongs, audio });
+		const navigation = new Navigation({ song, savedSongs, audio });
 
 		new Interface({ config, song, audio, savedSongs, navigation });
 	</script>

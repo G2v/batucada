@@ -33,7 +33,7 @@ export default class InterfaceTrackSettings {
 		dialog.addEventListener('command',              (event) => this.#showTrackSettings(event));
 	}
 
-		#showTrackSettings({ command, source }) {
+	#showTrackSettings({ command, source }) {
 		if (command !== 'show-modal') return;
 		const track       = this.#ui.getTrack(source);
 		const index       = this.#ui.getTrackIndex(track);
@@ -58,7 +58,7 @@ export default class InterfaceTrackSettings {
 		this.#toggleFields();
 	}
 
-		#setTrack() {
+	#setTrack() {
 		const trackIndex = this.#ui.getTrackIndex(this.#track);
 
 		if (this.#deleteCheckbox.checked) {
@@ -92,7 +92,7 @@ export default class InterfaceTrackSettings {
 		}, isMoved ? this.#track : null);
 	}
 
-		#toggleFields() {
+	#toggleFields() {
 		const disabled = this.#deleteCheckbox.checked;
 		for (const select of [this.#barsSelect, this.#beatsSelect, this.#stepsSelect, this.#phraseSelect, this.#positionSelect]) {
 			select.disabled = disabled;

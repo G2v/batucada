@@ -1,4 +1,5 @@
 import { downloadFile, getFileContent } from './interface_files.js';
+import { showToast } from './interface_toast.js';
 import { normalizeName } from './song-url.js';
 
 export default class InterfaceSavedSongs {
@@ -41,7 +42,7 @@ export default class InterfaceSavedSongs {
 		this.#songEditDialog.addEventListener('command',     (event) => this.#openEdit(event));
 		this.#ui.savedSongsSelect.addEventListener('change', (event) => this.#savedSongSelected(event));
 		savedSongsDeleteDialog.addEventListener('command',   (event) => this.#confirmDialogCommands(event));
-		emptyListButton.addEventListener('click',            () => this.#ui.dialogs.showToast(emptyListButton.dataset.message));
+		emptyListButton.addEventListener('click',            () => showToast(emptyListButton.dataset.message));
 	}
 
 	#savedSongSelected(event) {
@@ -59,7 +60,7 @@ export default class InterfaceSavedSongs {
 
 	#confirmDialogCommands(event) {
 		if (event.source.value !== 'delete') return;
-		this.#savedSongs.deleteAll().catch(() => this.#ui.dialogs.showToast(event.source.dataset.failure));
+		this.#savedSongs.deleteAll().catch(() => showToast(event.source.dataset.failure));
 	}
 
 	#openEdit({ command }) {
@@ -92,7 +93,7 @@ export default class InterfaceSavedSongs {
 					try { await navigator.share({ url: url.toString() }); } catch {}
 				} else {
 					await navigator.clipboard.writeText(url.toString());
-					this.#ui.dialogs.showToast(messages.failure);
+					showToast(messages.failure);
 				}
 				return;
 			}
@@ -104,11 +105,11 @@ export default class InterfaceSavedSongs {
 			this.#songEditDialog.close();
 			await this.#savedSongs.edit(action, name);
 			const cancel = this.#cancelEdit(messages, this.#songEditButton);
-			this.#ui.dialogs.showToast(messages.success, cancel);
+			showToast(messages.success, cancel);
 		}
 		catch {
 			if (this.#songEditDialog.open) this.#songEditDialog.close();
-			this.#ui.dialogs.showToast(messages.failure);
+			showToast(messages.failure);
 		}
 		finally {
 			this.#actionButtons.forEach(button => button.disabled = false);
@@ -152,10 +153,10 @@ export default class InterfaceSavedSongs {
 				: number === 1 ? messages.successOne
 				: messages.successOther.replace('{{number}}', number);
 			const cancel = number ? this.#cancelEdit(messages, this.#appMenuButton) : null;
-			this.#ui.dialogs.showToast(message, cancel);
+			showToast(message, cancel);
 		} catch (error) {
 			if (error.name === 'AbortError') return;
-			this.#ui.dialogs.showToast(messages.failure);
+			showToast(messages.failure);
 		}
 	}
 }

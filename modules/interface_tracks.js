@@ -1,29 +1,13 @@
+import { config }       from './build-config.js';
 import { libraryReady } from './instruments.js';
 
-function cloneSteps(node, count, parent) {
-	const label = node.ariaLabel.replace(/\s*\d+$/, '');
-	for (let index = 1; index < count; index++) {
-		const clone = node.cloneNode(true);
-		clone.ariaLabel = `${label} ${index + 1}`;
-		parent.appendChild(clone);
-	}
-}
-
-function cleanTemplates(root) {
-	for (const element of [root, ...root.querySelectorAll('[data-template]')]) {
-		for (const key in element.dataset) {
-			if (key.startsWith('template')) delete element.dataset[key];
-		}
-	}
-}
-
-export function buildStyles({ names }) {
+export function buildStyles() {
 	const stylesheet = new CSSStyleSheet();
 	document.adoptedStyleSheets = [...document.adoptedStyleSheets, stylesheet];
 
 	return libraryReady.then(({ instruments }) => {
 		const [first, ...rest] = instruments;
-		const step = `[name="${names.step}"]`;
+		const step = `[name="${config.names.step}"]`;
 		let rules  = `.track ${step}:not([value="0"])::before { mask-image: url('${first.strokes[0].icon}') }`;
 		for (const { id, strokes } of rest) {
 			rules += strokes.map(({ icon }, j) => `.track[data-instrument="${id}"] ${step}[value="${j + 1}"]::before { mask-image: url('${icon}') }`).join(' ');
@@ -34,33 +18,50 @@ export function buildStyles({ names }) {
 
 let masterTrack = null;
 
-function buildMasterTrack({ resolution }, template) {
-	const track     = template.cloneNode(true);
-	const firstBar  = track.querySelector('.bar');
-	const firstBeat = firstBar.querySelector('.beat');
-	cleanTemplates(firstBar);
-	cloneSteps(firstBeat, resolution.maxBeats, firstBar);
-	cloneSteps(firstBar, resolution.maxBars, firstBar.parentNode);
-	cleanTemplates(track);
+function buildMasterTrack(template) {
+	const { resolution, names } = config;
+	const track = template.cloneNode(true);
+	const extend = [
+		{ node: track.querySelector('.beat'), count: resolution.maxBeats },
+		{ node: track.querySelector('.bar'),  count: resolution.maxBars  },
+	];
+
+	for (const element of [track, ...track.querySelectorAll('[data-template]')]) {
+		for (const key in element.dataset) {
+			if (key.startsWith('template')) delete element.dataset[key];
+		}
+	}
+
+	for (const { node, count } of extend) {
+		const parent = node.parentNode;
+		const label = node.ariaLabel.replace(/\s*\d+$/, '');
+		for (let index = 1; index < count; index++) {
+			const clone = node.cloneNode(true);
+			clone.ariaLabel = `${label} ${index + 1}`;
+			parent.appendChild(clone);
+		}
+	}
+
+	const steps = track.querySelectorAll(`[name="${names.step}"]`);
+	steps.forEach((step, index) => { step.tabIndex = index ? -1 : 0; });
+
 	return track;
 }
 
-export function buildTracks(config, template, start = 0, end = config.tracksLength) {
+export function buildTracks(template, start = 0, end = config.tracksLength) {
 	const { names } = config;
 
-	masterTrack ??= buildMasterTrack(config, template);
+	masterTrack ??= buildMasterTrack(template);
 
 	const nodes = { tracks: [], instruments: [], volumes: [], steps: [] };
 	const fragment = new DocumentFragment();
 
 	for (let count = end - start; count > 0; count--) {
-		const track  = masterTrack.cloneNode(true);
-		const steps  = track.querySelectorAll(`[name="${names.step}"]`);
-		steps[0].tabIndex = 0;
+		const track = masterTrack.cloneNode(true);
 		nodes.tracks.push(track);
 		nodes.instruments.push(track.querySelector(`[name="${names.instrument}"]`));
 		nodes.volumes.push(track.querySelector(`[name="${names.volume}"]`));
-		nodes.steps.push(...steps);
+		nodes.steps.push(...track.querySelectorAll(`[name="${names.step}"]`));
 		fragment.appendChild(track);
 	}
 

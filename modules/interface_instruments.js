@@ -1,20 +1,18 @@
 import { downloadFile, getFileContent } from './interface_files.js';
+import { showToast } from './interface_toast.js';
 import { maxStrokes, maxInstrumentId } from './song-url.js';
 import { libraryReady, readLibrarySounds, hasUserLibrary, writeUserLibrary, deleteUserLibrary } from './instruments.js';
 
 export default class InterfaceInstruments {
 	static #format = 1;
 
-	#ui;
 	#instrumentsDialog;
 	#instrumentsLibraryName;
 	#instrumentsRestoreButton;
 	#importConfirmDialog;
 	#pendingImport = null;
 
-	constructor({ parent }) {
-		this.#ui = parent;
-
+	constructor() {
 		this.#instrumentsDialog        = document.querySelector('#instruments');
 		this.#instrumentsLibraryName   = this.#instrumentsDialog.querySelector('p span');
 		this.#instrumentsRestoreButton = this.#instrumentsDialog.querySelector('[commandfor="instruments-restore"]');
@@ -127,7 +125,7 @@ export default class InterfaceInstruments {
 			if (error.name === 'AbortError') return;
 			console.error(error);
 			this.#instrumentsDialog.close();
-			this.#ui.dialogs.showToast(messages.failure);
+			showToast(messages.failure);
 		}
 	}
 
@@ -140,7 +138,7 @@ export default class InterfaceInstruments {
 			await write();
 		}
 		catch {
-			this.#ui.dialogs.showToast(failure);
+			showToast(failure);
 			return;
 		}
 		document.body.inert = true;

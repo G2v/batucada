@@ -1,3 +1,5 @@
+import { config } from './build-config.js';
+
 export const urlParams = Object.freeze({
 	set:    'set',
 	volume: 'vol',
@@ -14,7 +16,7 @@ export const defaultSetValue = formatDigits[0];
 export const maxStrokes      = trackFormatAllocation.base;
 export const maxInstrumentId = formatDigits.length - 1;
 
-export function encodeSong(config, { values, song, searchParams }) {
+export function encodeSong({ values, song, searchParams }) {
 	const urlMap = {
 		tempo:   urlParams.tempo,
 		title:   urlParams.title,
@@ -24,8 +26,8 @@ export function encodeSong(config, { values, song, searchParams }) {
 	};
 
 	const encoders = {
-		[urlParams.set]:    () => encodeSet(config, song),
-		[urlParams.volume]: () => encodeVolumes(config, song),
+		[urlParams.set]:    () => encodeSet(song),
+		[urlParams.volume]: () => encodeVolumes(song),
 		[urlParams.tempo]:  () => song.tempo === config.tempo.default ? '' : `${song.tempo}`,
 		[urlParams.title]:  () => song.title,
 	};
@@ -42,18 +44,18 @@ export function encodeSong(config, { values, song, searchParams }) {
 	return changed ? params : null;
 }
 
-export function decodeSong(config, searchParams, order = Array.from({ length: config.tracksLength }, (_, id) => id)) {
+export function decodeSong(searchParams, order = Array.from({ length: config.tracksLength }, (_, id) => id)) {
 	const { tracksLength, resolution } = config;
 	const param = (key, fallback) => searchParams.get(key) ?? fallback;
 	const song  = {
-		tempo:   decodeTempo(config, param(urlParams.tempo, config.tempo.default)),
+		tempo:   decodeTempo(param(urlParams.tempo, config.tempo.default)),
 		title:   decodeTitle(searchParams),
 		tracks:  [],
 		volumes: [],
 		sheet:   new Uint8Array(tracksLength * resolution.track),
 	};
-	decodeSet(config, order, param(urlParams.set, defaultSetValue), song);
-	decodeVolumes(config, order, param(urlParams.volume, ''), song);
+	decodeSet(order, param(urlParams.set, defaultSetValue), song);
+	decodeVolumes(order, param(urlParams.volume, ''), song);
 	return song;
 }
 
@@ -70,17 +72,17 @@ export function isValidSet(value) {
 		&& [...value].every(char => char === trackFormatSeparator || formatDigits.includes(char));
 }
 
-export function isValidTempo(config, tempo) {
-	return decodeTempo(config, tempo) === tempo;
+export function isValidTempo(tempo) {
+	return decodeTempo(tempo) === tempo;
 }
 
-function encodeSet(config, { tracks, sheet, order }) {
+function encodeSet({ tracks, sheet, order }) {
 	const emptyValue   = defaultSetValue.repeat(trackHeaderLength);
 	const encodedParts = [];
 
 	for (const id of order) {
 		const start   = id * config.resolution.track;
-		const encoded = encodeTrack(config, tracks[id], sheet.subarray(start, start + config.resolution.track));
+		const encoded = encodeTrack(tracks[id], sheet.subarray(start, start + config.resolution.track));
 		if (encoded === emptyValue) break;
 		encodedParts.push(encoded);
 	}
@@ -88,7 +90,7 @@ function encodeSet(config, { tracks, sheet, order }) {
 	return encodedParts.join(trackFormatSeparator);
 }
 
-function decodeSet(config, order, encodedValues, song) {
+function decodeSet(order, encodedValues, song) {
 	const {
 		defaultTrack, barsValues, beatsValues, stepsValues, phraseValues,
 		tracksLength, resolution: { bar, beat, track: trackSize },
@@ -124,9 +126,9 @@ function decodeSet(config, order, encodedValues, song) {
 	}
 }
 
-function encodeTrack(config, track, trackSheet) {
+function encodeTrack(track, trackSheet) {
 	const { steps: defaultSteps, beats: defaultBeats, bars: defaultBars, phrase: defaultPhrase } = config.defaultTrack;
-	const strokes = readStrokes(config, track, trackSheet);
+	const strokes = readStrokes(track, trackSheet);
 	const base    = Math.max(1, ...strokes) + 1;
 
 	const params = {
@@ -144,7 +146,8 @@ function encodeTrack(config, track, trackSheet) {
 		+ encodeSheet(strokes, base, formatDigits);
 }
 
-function readStrokes({ resolution: { bar, beat } }, track, trackSheet) {
+function readStrokes(track, trackSheet) {
+	const { bar, beat } = config.resolution;
 	const strokes = [];
 	for (let barIndex = 0; barIndex < track.bars; barIndex++) {
 		const barOffset = barIndex * bar;
@@ -167,12 +170,12 @@ function encodeSheet(strokes, base, digits) {
 	return toDigits(number, digits);
 }
 
-function encodeVolumes({ volume }, { volumes, order }) {
-	const defaultVolume = formatDigits[volume.default];
+function encodeVolumes({ volumes, order }) {
+	const defaultVolume = formatDigits[config.volume.default];
 	return order.map(id => formatDigits[volumes[id]]).join('').replace(new RegExp(`${defaultVolume}+$`), '');
 }
 
-function decodeVolumes(config, order, encodedValues, song) {
+function decodeVolumes(order, encodedValues, song) {
 	const { tracksLength, volume } = config;
 	const defaultVolume = formatDigits[volume.default];
 	for (let index = 0; index < tracksLength; index++) {
@@ -182,7 +185,8 @@ function decodeVolumes(config, order, encodedValues, song) {
 	}
 }
 
-function decodeTempo({ tempo: { default: defaultTempo, min, max, step } }, value) {
+function decodeTempo(value) {
+	const { default: defaultTempo, min, max, step } = config.tempo;
 	const tempo = Number(value);
 	if (!Number.isFinite(tempo)) return defaultTempo;
 	const snapped = min + Math.round((tempo - min) / step) * step;

@@ -3,14 +3,12 @@ import { encodeSong, decodeSong, decodeTitle, defaultSetValue, urlParams } from 
 export class Navigation {
 	#audio;
 	#song;
-	#config;
 	#savedSongs;
 	#searchParams;
 
-	constructor({ config, song, savedSongs, audio }) {
+	constructor({ song, savedSongs, audio }) {
 		this.#audio           = audio;
 		this.#song            = song;
-		this.#config          = config;
 		this.#savedSongs      = savedSongs;
 		this.#searchParams    = new URLSearchParams(location.search);
 
@@ -86,7 +84,7 @@ export class Navigation {
 				if (!event.info?.keepState) {
 					this.#searchParams = url.searchParams;
 					if (action === 'reset' || action === 'decodeAll') {
-						if (action === 'decodeAll') this.#song.load(decodeSong(this.#config, this.#searchParams, this.#song.order));
+						if (action === 'decodeAll') this.#song.load(decodeSong(this.#searchParams, this.#song.order));
 						if (sequenceChanged) this.#audio.restart();
 						if (sequenceChanged || action === 'reset') requestAnimationFrame(() => window.scrollTo(0, 0));
 					}
@@ -98,7 +96,7 @@ export class Navigation {
 
 	#encodeURL(values) {
 		const replace = Object.keys(values).every(key => key === 'tempo' || key === 'volumes');
-		const searchParams = encodeSong(this.#config, { searchParams: this.#searchParams, song: this.#song, values });
+		const searchParams = encodeSong({ searchParams: this.#searchParams, song: this.#song, values });
 		if (!searchParams) return;
 		this.#searchParams = searchParams;
 		this.#navigate('encoded', replace);

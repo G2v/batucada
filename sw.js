@@ -26,6 +26,7 @@ const assets = [
 	'./modules/interface_instruments.js',
 	'./modules/interface_saved-songs.js',
 	'./modules/interface_swap.js',
+	'./modules/interface_toast.js',
 	'./modules/interface_track-settings.js',
 	'./modules/interface_tracks.js',
 	'./modules/navigation.js',

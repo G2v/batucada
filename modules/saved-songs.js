@@ -115,7 +115,7 @@ export class SavedSongs extends EventTarget {
 		for (const item of data) {
 			const originalName = typeof item?.name === 'string' ? normalizeName(item.name) : '';
 			const value        = item?.value;
-			const tempo        = isValidTempo(this.#config, item?.tempo) ? item.tempo : undefined;
+			const tempo        = isValidTempo(item?.tempo) ? item.tempo : undefined;
 			if (!originalName || !isValidSet(value)) continue;
 			validCount++;
 			if (known.has(`${originalName}\n${value}`)) continue;

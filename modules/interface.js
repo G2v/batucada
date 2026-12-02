@@ -5,15 +5,15 @@ export class Interface {
 	static #trashedClass  = 'trashed';
 	static #trackSelector = '.track';
 	static #modules = Object.freeze([
-		{ name: 'app',           path: './interface_app.js' },
-		{ name: 'swap',          path: './interface_swap.js' },
-		{ name: 'aria',          path: './interface_aria.js' },
-		{ name: 'dialogs',       path: './interface_dialogs.js' },
-		{ name: 'controls',      path: './interface_controls.js' },
-		{ name: 'animation',     path: './interface_animation.js' },
-		{ name: 'savedSongs',    path: './interface_saved-songs.js' },
-		{ name: 'instruments',   path: './interface_instruments.js' },
-		{ name: 'trackSettings', path: './interface_track-settings.js' },
+		'./interface_app.js',
+		'./interface_swap.js',
+		'./interface_aria.js',
+		'./interface_dialogs.js',
+		'./interface_controls.js',
+		'./interface_animation.js',
+		'./interface_saved-songs.js',
+		'./interface_instruments.js',
+		'./interface_track-settings.js',
 	]);
 
 	#song;
@@ -23,7 +23,6 @@ export class Interface {
 
 	#appName     = document.title;
 	#nodes       = {};
-	#instances   = {};
 	#tracksReady = Promise.withResolvers();
 
 	constructor(params) {
@@ -39,9 +38,9 @@ export class Interface {
 		this.#loadModules(params);
 	}
 
-	#build({ config, audio }) {
+	#build({ audio }) {
 		const addTracks = (start, end) => {
-			const { nodes, fragment } = buildTracks(config, this.trackTemplate, start, end);
+			const { nodes, fragment } = buildTracks(this.trackTemplate, start, end);
 			for (const [key, list] of Object.entries(nodes)) (this.#nodes[key] ??= []).push(...list);
 			const { sheet }     = this.#song;
 			const trackCount    = this.#nodes.tracks.length;
@@ -57,7 +56,7 @@ export class Interface {
 			return fragment;
 		};
 
-		buildStyles(config).catch(reportError);
+		buildStyles().catch(reportError);
 
 		this.#tempo = this.#song.tempo;
 		this.#title = this.#song.title;
@@ -81,11 +80,10 @@ export class Interface {
 	}
 
 	#loadModules(params) {
-		Interface.#modules.forEach(({ name, path }) => {
-			Promise.all([import(path), this.#tracksReady.promise]).then(([module]) => {
-				this.#instances[name] = new module.default({ ...params, parent: this });
-			});
-		});
+		for (const path of Interface.#modules) {
+			Promise.all([import(path), this.#tracksReady.promise])
+				.then(([module]) => new module.default({ ...params, parent: this }));
+		}
 	}
 
 	#render({ tempo, title, tracks, steps, volumes, moved }) {
@@ -178,6 +176,4 @@ export class Interface {
 	get trackList()        { return this.#nodes.trackList        ??= this.container.querySelector('tbody'); }
 	get trackTemplate()    { return this.#nodes.trackTemplate    ??= this.trackList.querySelector('template').content.querySelector(Interface.#trackSelector); }
 	get untitled()         { return this.#untitled               ??= this.container.querySelector('#untitled').textContent; }
-
-	get dialogs()          { return this.#instances.dialogs; }
 }
