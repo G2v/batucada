@@ -143,8 +143,9 @@ export class Interface {
 
 	#savedSongsUpdated({ savedSongs, index }) {
 		if (savedSongs !== undefined) {
+			const draftOption = this.#draftOption;
 			this.savedSongsSelect.options.length = 0;
-			this.savedSongsSelect.append(...savedSongs.map(({ name }) => new Option(name || this.untitled)));
+			this.savedSongsSelect.append(...savedSongs.map(({ name }) => new Option(name || this.untitled)), draftOption);
 		}
 		if (index !== undefined) this.#savedSongIndex = index;
 		this.#renderSavedSong();
@@ -153,16 +154,14 @@ export class Interface {
 	#renderSavedSong() {
 		const { title } = this.#song;
 		if (this.#savedSongIndex === -1 && this.#savedSongs.has(title)) {
-			this.#draftOption.text = this.savedSongsSelect.dataset.draft.replace('{{title}}', title);
-			this.savedSongsSelect.append(this.#draftOption);
+			this.#draftOption.text = this.#draftOption.dataset.text.replace('{{title}}', title);
 			this.#draftOption.selected = true;
 		} else {
-			this.#draftOption.remove();
 			this.savedSongsSelect.selectedIndex = this.#savedSongIndex;
 		}
 	}
 
-	get #draftOption() { return this.#nodes.draftOption ??= Object.assign(new Option(), { hidden: true, disabled: true }); }
+	get #draftOption() { return this.#nodes.draftOption ??= this.savedSongsSelect.querySelector('option[disabled]'); }
 
 	getTrack(child)      { return child.closest(Interface.#trackSelector); }
 	getStepIndex(step)   { return this.#nodes.steps.indexOf(step); }

@@ -661,8 +661,8 @@ hr {
 			background-image: var(--icon-arrow-down);
 		}
 
-		select:not(:has(option)),
-		select:has(option) + button {
+		select:not(:has(option:not(:disabled))),
+		select:has(option:not(:disabled)) + button {
 			display: none;
 		}
 	}
@@ -1336,10 +1336,11 @@ body > footer {
 		<section id="controls" aria-label="Boutons de contrôle">
 			<div id="saved-song">
 				<span id="saved-song_label" aria-hidden="true">Morceaux enregistrés</span>
-				<select aria-labelledby="saved-song_label" data-draft="{{title}} (modifié)">
+				<select aria-labelledby="saved-song_label">
 					<button aria-label="Morceau">
 						<selectedcontent></selectedcontent>
 					</button>
+					<option hidden disabled data-text="Modifié : {{title}}"></option>
 				</select>
 				<button aria-labelledby="saved-song_label" data-message="Aucun morceau n'est enregistré."></button>
 			</div>
