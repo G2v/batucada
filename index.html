@@ -106,7 +106,6 @@
 :root.dark {
 	color-scheme: dark;
 	--icon-arrow-down: url('data:image/svg+xml,<svg viewBox="0 0 14 30" xmlns="http://www.w3.org/2000/svg"><path d="m4 14l3 4 3 -4" fill="none" stroke-width="1" stroke="white" stroke-linejoin="round" stroke-linecap="round"/></svg>');
-	--icon-edit:       url('data:image/svg+xml,<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg"><path d="m31 31l-1.5-5.5-13-13-4 4 13 13zm-11.5-15.5l-4 4" stroke-width="1.7" stroke="white" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>');
 }
 
 :root:has(#controls:focus-within) { scroll-padding-bottom: 0; }
@@ -668,8 +667,15 @@ hr {
 		}
 
 		#saved-song_draft {
-			padding-left: 1.6em;
-			background: var(--icon-edit) no-repeat left center / 1.6em;
+			padding-left: 0;
+
+			&::before {
+				content: '';
+				padding-left: 1.6em;
+				background-color: currentColor;
+				mask: var(--icon-edit) no-repeat left center / 1.6em;
+			}
+
 			&:empty { display: none; }
 		}
 
