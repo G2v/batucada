@@ -2,6 +2,7 @@ import { libraryReady, readLibrarySounds } from './instruments.js';
 
 export class Audio extends EventTarget {
 	static #detuneRange  = 10;
+	static #fadeOut      = 0.05;
 	static #decodeBase64 = Uint8Array.fromBase64
 		? (base64) => Uint8Array.fromBase64(base64)
 		: (base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
@@ -52,9 +53,9 @@ export class Audio extends EventTarget {
 	restart() {
 		this.#startTime = performance.now();
 		if (this.#playing) {
-			const unmutedAt = this.#muteSchedulesNotes();
+			this.#muteSchedulesNotes();
 			this.#worker.postMessage({ action: 'stop' });
-			this.#startWorker(unmutedAt);
+			this.#startWorker(this.#audioContext.currentTime + Audio.#fadeOut);
 		}
 		this.dispatchEvent(new Event('restart'));
 	}
@@ -280,18 +281,16 @@ export class Audio extends EventTarget {
 
 	#muteSchedulesNotes() {
 		if (!this.#audioContext) return;
-		const fadeOut = 0.05;
 		const now = this.#audioContext.currentTime;
+		const end = now + Audio.#fadeOut;
 		this.#masterGain.gain.cancelScheduledValues(now);
 		this.#masterGain.gain.setValueAtTime(this.#masterGain.gain.value, now);
-		this.#masterGain.gain.linearRampToValueAtTime(0, now + fadeOut);
+		this.#masterGain.gain.linearRampToValueAtTime(0, end);
 		for (const source of this.#activeSources) {
-			try { source.stop(now + fadeOut) } catch {}
+			try { source.stop(end) } catch {}
 		}
 		this.#activeSources.clear();
-		this.#masterGain.gain.setValueAtTime(0, now + fadeOut + 0.01);
-		this.#masterGain.gain.linearRampToValueAtTime(1, now + fadeOut + 0.02);
-		return now + fadeOut + 0.02;
+		this.#masterGain.gain.setValueAtTime(1, end);
 	}
 
 	static async #fetchInstrumentSounds() {
