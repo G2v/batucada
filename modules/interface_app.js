@@ -41,7 +41,9 @@ export default class InterfaceApp {
 		navigator.serviceWorker.addEventListener('controllerchange', () => {
 			if (hadController || this.#updateRequested) location.reload();
 		});
-		this.#registration = await navigator.serviceWorker.register('./sw.js', { type: 'module', updateViaCache: 'none' });
+		const scope = new URL('./', location.href);
+		scope.pathname = scope.pathname.replace(/\/{2,}/g, '/');
+		this.#registration = await navigator.serviceWorker.register(new URL('sw.js', scope), { scope: scope.href, type: 'module', updateViaCache: 'none' });
 	}
 
 	get #hasUpdate() {

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Batucada Sequencer</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
 <meta name="theme-color" content="#1f252e">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
 {
-	if (location.pathname.includes('//')) history.replaceState(null, '', location.pathname.replace(/\/{2,}/g, '/') + location.search + location.hash);
-
 	const colorSchemeQuery = matchMedia('(prefers-color-scheme: dark)');
 	window.applyTheme = () => {
 		const colorScheme = colorSchemeQuery.matches ? 'dark' : 'light';
@@ -23,8 +23,6 @@
 	if (!location.search && localStorage.lastSequence) history.replaceState(null, '', localStorage.lastSequence);
 }
 </script>
-<link rel="manifest" href="manifest.json"/>
-<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
 <style>
 :root {
 	color-scheme: light;
