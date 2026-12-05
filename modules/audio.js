@@ -24,6 +24,7 @@ export class Audio extends EventTarget {
 	#hiddenTimer      = null;
 	#instruments      = {};
 	#activeSources    = new Set();
+	#origin           = null;
 	#panByInstrument  = {};
 
 	constructor({ config, song }) {
@@ -50,7 +51,10 @@ export class Audio extends EventTarget {
 
 	restart() {
 		this.#startTime = performance.now();
-		this.#worker.postMessage({ action: 'restart' });
+		if (this.#playing) {
+			this.#worker.postMessage({ action: 'stop' });
+			this.#startWorker(this.#muteSchedulesNotes());
+		}
 		this.dispatchEvent(new Event('restart'));
 	}
 
@@ -165,14 +169,20 @@ export class Audio extends EventTarget {
 		this.#instruments = Object.fromEntries(entries);
 	}
 
-	#handleWorkerMessage({ action, payload }) {
+	#handleWorkerMessage({ action, payload, origin }) {
+		if (origin !== this.#origin) return;
 		if (action === 'ticks') this.#playTicks(payload);
 		else if (action === 'stop') this.#stopAudio();
 	}
 
+	#startWorker(time) {
+		this.#origin = time;
+		this.#worker.postMessage({ action: 'start', payload: time });
+	}
+
 	async play() {
 		await this.#startAudio();
-		this.#worker.postMessage({ action: 'start', payload: this.#audioContext.currentTime });
+		this.#startWorker(this.#audioContext.currentTime);
 		this.#playing   = true;
 		this.#startTime = performance.now();
 		this.dispatchEvent(new Event('play'));
@@ -280,6 +290,7 @@ export class Audio extends EventTarget {
 		this.#activeSources.clear();
 		this.#masterGain.gain.setValueAtTime(0, now + fadeOut + 0.01);
 		this.#masterGain.gain.linearRampToValueAtTime(1, now + fadeOut + 0.02);
+		return now + fadeOut + 0.02;
 	}
 
 	static async #fetchInstrumentSounds() {

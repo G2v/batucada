@@ -9,6 +9,7 @@ let sheet           = new Uint8Array(0);
 let beatCounter     = 0;
 let phraseCounter   = 0;
 let workerSyncDelta = 0;
+let origin          = null;
 
 self.onmessage = ({ data: { action, payload } }) => {
 	switch (action) {
@@ -16,21 +17,17 @@ self.onmessage = ({ data: { action, payload } }) => {
 		case 'song':    ({ tracks, tempo, sheet } = payload); break;
 		case 'start':   start(payload); break;
 		case 'stop':    stop(); break;
-		case 'restart': restart(); break;
 	}
 };
 
 function start(time) {
 	if (timer !== null) return;
 	const startTime = time + startDelay;
-	restart();
-	workerSyncDelta = (startTime * 1000) - performance.now();
-	scheduler(startTime);
-}
-
-function restart() {
+	origin = time;
 	beatCounter = 0;
 	phraseCounter = 1;
+	workerSyncDelta = (startTime * 1000) - performance.now();
+	scheduler(startTime);
 }
 
 function stop() {
@@ -41,7 +38,7 @@ function stop() {
 function scheduler(nextTickTime) {
 	if (!updatePhrase()) {
 		timer = null;
-		return self.postMessage({ action: 'stop' });
+		return self.postMessage({ action: 'stop', origin });
 	}
 
 	let noteCount = 0;
@@ -70,7 +67,7 @@ function scheduler(nextTickTime) {
 	}
 
 	const ticks = ticksBuffer.subarray(0, noteCount * 5);
-	self.postMessage({ action: 'ticks', payload: ticks }, [ticks.buffer]);
+	self.postMessage({ action: 'ticks', payload: ticks, origin }, [ticks.buffer]);
 	beatCounter++;
 	scheduleNext(nextTickTime + secondsPerBeat);
 }
