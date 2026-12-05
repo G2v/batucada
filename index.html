@@ -1225,6 +1225,45 @@ body > footer {
 	}
 }
 
+@media print {
+	:root, :root.dark {
+		color-scheme: light;
+		--main-margin: 0px;
+		--track-col-1-width: 7.1em;
+		--track-col-2-width: 0px;
+		--track-col-4-width: 0px;
+	}
+
+	body {
+		background: none;
+		grid-template-columns: none;
+	}
+
+	main {
+		display: table;
+		box-shadow: none;
+	}
+
+	main > header {
+		display: table-header-group;
+		break-inside: avoid;
+	}
+
+	#title { padding-bottom: 1em; }
+
+	[commandfor="song-edit"],
+	[commandfor="track-settings"],
+	hr, #controls, body > footer,
+	#title :is(#titled, #untitled)::after {
+		display: none;
+	}
+
+	.track {
+		break-inside: avoid;
+		print-color-adjust: exact;
+		&[data-instrument="0"], .volume { display: none; }
+	}
+}
 </style>
 </head>
 <body 
