@@ -274,23 +274,21 @@ export class Audio extends EventTarget {
 		const detune = (Math.random() * 2 - 1) * Audio.#detuneRange;
 		const sound  = new AudioBufferSourceNode(this.#audioContext, { buffer, detune });
 		sound.connect(this.#gainNodes[gainIndex]);
+		sound.start(time);
 		this.#activeSources.add(sound);
 		sound.addEventListener('ended', () => this.#activeSources.delete(sound), { once: true });
-		sound.start(time);
 	}
 
 	#muteSchedulesNotes() {
 		if (!this.#audioContext) return;
+		const { gain } = this.#masterGain;
 		const now = this.#audioContext.currentTime;
 		const end = now + Audio.#fadeOut;
-		this.#masterGain.gain.cancelScheduledValues(now);
-		this.#masterGain.gain.setValueAtTime(this.#masterGain.gain.value, now);
-		this.#masterGain.gain.linearRampToValueAtTime(0, end);
-		for (const source of this.#activeSources) {
-			try { source.stop(end) } catch {}
-		}
-		this.#activeSources.clear();
-		this.#masterGain.gain.setValueAtTime(1, end);
+		gain.cancelScheduledValues(now);
+		gain.setValueAtTime(gain.value, now);
+		gain.linearRampToValueAtTime(0, end);
+		gain.setValueAtTime(1, end);
+		for (const source of this.#activeSources) source.stop(end);
 	}
 
 	static async #fetchInstrumentSounds() {
