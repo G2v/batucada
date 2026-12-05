@@ -22,10 +22,9 @@ export class Interface {
 	#resolution;
 	#savedSongs;
 
-	#appName        = document.title;
-	#nodes          = {};
-	#tracksReady    = Promise.withResolvers();
-	#savedSongIndex = -1;
+	#appName     = document.title;
+	#nodes       = {};
+	#tracksReady = Promise.withResolvers();
 
 	constructor(params) {
 		const { config, song, savedSongs } = params;
@@ -138,30 +137,29 @@ export class Interface {
 		this.#tempoValue.textContent = value;
 	}
 
-	get #songTitle()  { return this.#nodes.songTitle  ??= this.container.querySelector('#titled'); }
-	get #tempoValue() { return this.#nodes.tempoValue ??= this.container.querySelector('#tempo span'); }
+	get #songTitle()   { return this.#nodes.songTitle   ??= this.container.querySelector('#titled'); }
+	get #tempoValue()  { return this.#nodes.tempoValue  ??= this.container.querySelector('#tempo span'); }
+	get #draftOption() { return this.#nodes.draftOption ??= this.savedSongsSelect.querySelector('option[disabled]'); }
 
-	#savedSongsUpdated({ savedSongs, index }) {
+	#savedSongsUpdated({ savedSongs }) {
 		if (savedSongs !== undefined) {
 			const draftOption = this.#draftOption;
 			this.savedSongsSelect.options.length = 0;
 			this.savedSongsSelect.append(...savedSongs.map(({ name }) => new Option(name || this.untitled)), draftOption);
 		}
-		if (index !== undefined) this.#savedSongIndex = index;
 		this.#renderSavedSong();
 	}
 
 	#renderSavedSong() {
 		const { title } = this.#song;
-		if (this.#savedSongIndex === -1 && this.#savedSongs.has(title)) {
+		const { index } = this.#savedSongs;
+		if (index === -1 && this.#savedSongs.has(title)) {
 			this.#draftOption.text = this.#draftOption.dataset.text.replace('{{title}}', title);
 			this.#draftOption.selected = true;
 		} else {
-			this.savedSongsSelect.selectedIndex = this.#savedSongIndex;
+			this.savedSongsSelect.selectedIndex = index;
 		}
 	}
-
-	get #draftOption() { return this.#nodes.draftOption ??= this.savedSongsSelect.querySelector('option[disabled]'); }
 
 	getTrack(child)      { return child.closest(Interface.#trackSelector); }
 	getStepIndex(step)   { return this.#nodes.steps.indexOf(step); }

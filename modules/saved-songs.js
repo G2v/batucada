@@ -37,6 +37,10 @@ export class SavedSongs extends EventTarget {
 		return this.#lastModified;
 	}
 
+	get index() {
+		return this.#index;
+	}
+
 	indexOf({ value, name }) {
 		return name ? this.#savedSongs?.findIndex(savedSong => savedSong.value === value && savedSong.name === name) ?? -1 : -1;
 	}
