@@ -1,1 +1,1 @@
-export default '1.02.11.23'
+export default '1.02.11.24'
