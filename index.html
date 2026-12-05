@@ -286,7 +286,7 @@ main {
 	header {
 		padding: .3em 1.2em;
 
-		main:has(#saved-song option:checked:not(:disabled)) & {
+		main:has(#saved-song option:checked) & {
 			#titled::after,
 			#untitled::after {
 				mask-image: var(--icon-saved);
@@ -643,7 +643,9 @@ hr {
 		flex: 1.4;
 		display: grid;
 
-		#saved-song_label {
+		#saved-song_label,
+		#saved-song_draft {
+			min-width: 0;
 			overflow: clip;
 			grid-area: 1 / 1;
 			align-self: center;
@@ -665,15 +667,16 @@ hr {
 			background-image: var(--icon-arrow-down);
 		}
 
-		select:has(option:checked:disabled) {
+		#saved-song_draft {
 			padding-left: 1.6em;
-			background-size: 1.6em, auto;
-			background-position: left center, right center;
-			background-image: var(--icon-edit), var(--icon-arrow-down);
+			background: var(--icon-edit) no-repeat left center / 1.6em;
+			&:empty { display: none; }
 		}
 
-		select:not(:has(option:not(:disabled))),
-		select:has(option:not(:disabled)) + button {
+		&:has(#saved-song_draft:not(:empty)) #saved-song_label { visibility: hidden; }
+
+		select:not(:has(option)),
+		select:has(option) + button {
 			display: none;
 		}
 	}
@@ -1347,11 +1350,11 @@ body > footer {
 		<section id="controls" aria-label="Boutons de contrôle">
 			<div id="saved-song">
 				<span id="saved-song_label" aria-hidden="true">Morceaux enregistrés</span>
+				<span id="saved-song_draft" aria-hidden="true"></span>
 				<select aria-labelledby="saved-song_label" aria-describedby="song-status">
 					<button aria-label="Morceau">
 						<selectedcontent></selectedcontent>
 					</button>
-					<option hidden disabled></option>
 				</select>
 				<button aria-labelledby="saved-song_label" data-message="Aucun morceau n'est enregistré."></button>
 			</div>

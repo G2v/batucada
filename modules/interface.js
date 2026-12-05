@@ -137,15 +137,14 @@ export class Interface {
 		this.#tempoValue.textContent = value;
 	}
 
-	get #songTitle()   { return this.#nodes.songTitle   ??= this.container.querySelector('#titled'); }
-	get #tempoValue()  { return this.#nodes.tempoValue  ??= this.container.querySelector('#tempo span'); }
-	get #draftOption() { return this.#nodes.draftOption ??= this.savedSongsSelect.querySelector('option[disabled]'); }
+	get #songTitle()  { return this.#nodes.songTitle  ??= this.container.querySelector('#titled'); }
+	get #tempoValue() { return this.#nodes.tempoValue ??= this.container.querySelector('#tempo span'); }
+	get #draftTitle() { return this.#nodes.draftTitle ??= this.container.querySelector('#saved-song_draft'); }
 
 	#savedSongsUpdated({ savedSongs }) {
 		if (savedSongs !== undefined) {
-			const draftOption = this.#draftOption;
 			this.savedSongsSelect.options.length = 0;
-			this.savedSongsSelect.append(...savedSongs.map(({ name }) => new Option(name || this.untitled)), draftOption);
+			this.savedSongsSelect.append(...savedSongs.map(({ name }) => new Option(name || this.untitled)));
 		}
 		this.#renderSavedSong();
 	}
@@ -153,12 +152,8 @@ export class Interface {
 	#renderSavedSong() {
 		const { title } = this.#song;
 		const { index } = this.#savedSongs;
-		if (index === -1 && this.#savedSongs.has(title)) {
-			this.#draftOption.text = title;
-			this.#draftOption.selected = true;
-		} else {
-			this.savedSongsSelect.selectedIndex = index;
-		}
+		this.savedSongsSelect.selectedIndex = index;
+		this.#draftTitle.textContent = index === -1 && this.#savedSongs.has(title) ? title : '';
 	}
 
 	getTrack(child)      { return child.closest(Interface.#trackSelector); }
