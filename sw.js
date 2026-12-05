@@ -69,10 +69,6 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
 	if (event.request.method !== 'GET') return;
 	const canonical = new URL(event.request.url);
-	if (event.request.mode === 'navigate' && canonical.pathname.includes('//')) {
-		canonical.pathname = canonical.pathname.replace(/\/{2,}/g, '/');
-		return event.respondWith(Response.redirect(canonical.href));
-	}
 	canonical.search = '';
 	event.respondWith(
 		caches.match(event.request, { ignoreSearch: true, cacheName: appCache }).then(cached => {

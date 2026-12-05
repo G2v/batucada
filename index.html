@@ -9,6 +9,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
 {
+	if (location.pathname.includes('//')) history.replaceState(null, '', location.pathname.replace(/\/{2,}/g, '/') + location.search + location.hash);
+
 	const colorSchemeQuery = matchMedia('(prefers-color-scheme: dark)');
 	window.applyTheme = () => {
 		const colorScheme = colorSchemeQuery.matches ? 'dark' : 'light';
