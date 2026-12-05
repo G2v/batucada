@@ -282,7 +282,7 @@ main {
 	header {
 		padding: .3em 1.2em;
 
-		main:has(#saved-song option:checked) & {
+		main:has(#saved-song option:checked:not(:disabled)) & {
 			#titled::after,
 			#untitled::after {
 				mask-image: var(--icon-saved);
@@ -1336,7 +1336,7 @@ body > footer {
 		<section id="controls" aria-label="Boutons de contrôle">
 			<div id="saved-song">
 				<span id="saved-song_label" aria-hidden="true">Morceaux enregistrés</span>
-				<select aria-labelledby="saved-song_label">
+				<select aria-labelledby="saved-song_label" data-draft="{{title}} (modifié)">
 					<button aria-label="Morceau">
 						<selectedcontent></selectedcontent>
 					</button>

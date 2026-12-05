@@ -20,14 +20,17 @@ export class Interface {
 	#untitled;
 	#trackKeys;
 	#resolution;
+	#savedSongs;
 
-	#appName     = document.title;
-	#nodes       = {};
-	#tracksReady = Promise.withResolvers();
+	#appName        = document.title;
+	#nodes          = {};
+	#tracksReady    = Promise.withResolvers();
+	#savedSongIndex = -1;
 
 	constructor(params) {
 		const { config, song, savedSongs } = params;
 		this.#song       = song;
+		this.#savedSongs = savedSongs;
 		this.#resolution = config.resolution;
 		this.#trackKeys  = Object.keys(config.defaultTrack);
 
@@ -88,7 +91,10 @@ export class Interface {
 
 	#render({ tempo, title, tracks, steps, volumes, moved }) {
 		if (tempo) this.#tempo = this.#song.tempo;
-		if (title) this.#title = this.#song.title;
+		if (title) {
+			this.#title = this.#song.title;
+			this.#renderSavedSong();
+		}
 		tracks.forEach(id => this.#renderTrack(id));
 		steps.forEach(index => this.#renderStep(index));
 		volumes.forEach(id => this.#renderVolume(id));
@@ -140,8 +146,23 @@ export class Interface {
 			this.savedSongsSelect.options.length = 0;
 			this.savedSongsSelect.append(...savedSongs.map(({ name }) => new Option(name || this.untitled)));
 		}
-		if (index !== undefined) this.savedSongsSelect.selectedIndex = index;
+		if (index !== undefined) this.#savedSongIndex = index;
+		this.#renderSavedSong();
 	}
+
+	#renderSavedSong() {
+		const { title } = this.#song;
+		if (this.#savedSongIndex === -1 && this.#savedSongs.has(title)) {
+			this.#draftOption.text = this.savedSongsSelect.dataset.draft.replace('{{title}}', title);
+			this.savedSongsSelect.append(this.#draftOption);
+			this.#draftOption.selected = true;
+		} else {
+			this.#draftOption.remove();
+			this.savedSongsSelect.selectedIndex = this.#savedSongIndex;
+		}
+	}
+
+	get #draftOption() { return this.#nodes.draftOption ??= Object.assign(new Option(), { hidden: true, disabled: true }); }
 
 	getTrack(child)      { return child.closest(Interface.#trackSelector); }
 	getStepIndex(step)   { return this.#nodes.steps.indexOf(step); }
