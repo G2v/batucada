@@ -1301,7 +1301,7 @@ body > footer {
 				if (tracks) document.documentElement.style.setProperty('--tracks-count', tracks);
 			}
 			</script>
-			<span role="status" id="song-status"><span id="saved">Morceau enregistré</span><span id="unsaved">Morceau non enregistré</span></span>
+			<span role="status"><span id="saved">Morceau enregistré</span><span id="unsaved">Morceau non enregistré</span></span>
 			<button title="Gérer le morceau" command="show-modal" commandfor="song-edit">Gérer le morceau</button>
 		</header>
 		<table aria-labelledby="title">
@@ -1357,7 +1357,7 @@ body > footer {
 			<div id="saved-song">
 				<span id="saved-song_label" aria-hidden="true">Morceaux enregistrés</span>
 				<span id="saved-song_draft" aria-hidden="true"></span>
-				<select aria-labelledby="saved-song_label" aria-describedby="song-status">
+				<select aria-labelledby="saved-song_label">
 					<button aria-label="Morceau">
 						<selectedcontent></selectedcontent>
 					</button>
