@@ -62,7 +62,6 @@ export class Interface {
 
 		this.#tempo = this.#song.tempo;
 		this.#title = this.#song.title;
-		this.#renderSavedSong();
 
 		const activeCount = this.#song.activeTracks.length;
 		let firstCount = 0;
@@ -130,6 +129,7 @@ export class Interface {
 
 	set #title(value) {
 		this.#songTitle.textContent = value;
+		document.title = `${value || this.untitled} - ${this.#appName}`;
 	}
 
 	set #tempo(value) {
@@ -153,14 +153,12 @@ export class Interface {
 	#renderSavedSong() {
 		const { title } = this.#song;
 		const { index } = this.#savedSongs;
-		const isDraft = index === -1 && this.#savedSongs.has(title);
-		if (isDraft) {
-			this.#draftOption.text = this.#draftOption.dataset.text.replace('{{title}}', title);
+		if (index === -1 && this.#savedSongs.has(title)) {
+			this.#draftOption.text = title;
 			this.#draftOption.selected = true;
 		} else {
 			this.savedSongsSelect.selectedIndex = index;
 		}
-		document.title = `${isDraft ? this.#draftOption.text : title || this.untitled} - ${this.#appName}`;
 	}
 
 	getTrack(child)      { return child.closest(Interface.#trackSelector); }
