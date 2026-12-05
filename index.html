@@ -61,7 +61,8 @@
 	--color-background-light:  light-dark(oklch(from var(--color-primary) .94 .007 h),     oklch(from var(--color-primary) .34 .028 h));
 	--color-background-strong: light-dark(oklch(from var(--color-primary) .86 .016 h),     oklch(from var(--color-primary) .4 .034 h));
 	--color-text-main:         light-dark(oklch(from var(--color-primary) 0 0 h),          oklch(from var(--color-primary) .92 .009 h));
-	--color-text-faded:        light-dark(oklch(from var(--color-primary) 0 0 h / .7),     oklch(from var(--color-primary) .92 .009 h / .7));
+	--color-text-faded:        light-dark(oklch(from var(--color-primary) 0 0 h / .6),     oklch(from var(--color-primary) .92 .009 h / .7));
+	--color-text-faded-body:   light-dark(oklch(from var(--color-primary) 0 0 h / .7),     oklch(from var(--color-primary) .92 .009 h / .7));
 	--color-stroke-set:        light-dark(oklch(from var(--color-primary) .51 c h),        oklch(from var(--color-primary) .64 c h));
 	--color-stroke-played:     oklch(from var(--color-primary) 1 0 h / .4);
 	--color-stroke-current:    light-dark(hsl(from var(--color-secondary) h 100% 25%),     hsl(from var(--color-secondary) h 100% 40%));
@@ -1163,7 +1164,7 @@ body > footer {
 		font-size: .8em;
 		padding: 0 .3em;
 		align-items: center;
-		color: var(--color-text-faded);
+		color: var(--color-text-faded-body);
 
 		&::before {
 			width: 1em;
