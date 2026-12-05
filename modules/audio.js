@@ -52,8 +52,9 @@ export class Audio extends EventTarget {
 	restart() {
 		this.#startTime = performance.now();
 		if (this.#playing) {
+			const unmutedAt = this.#muteSchedulesNotes();
 			this.#worker.postMessage({ action: 'stop' });
-			this.#startWorker(this.#muteSchedulesNotes());
+			this.#startWorker(unmutedAt);
 		}
 		this.dispatchEvent(new Event('restart'));
 	}
