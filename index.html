@@ -658,6 +658,7 @@ hr {
 		button {
 			min-width: 9em;
 			grid-area: 1 / 1;
+			position: relative;
 			text-overflow: ellipsis;
 		}
 
@@ -675,7 +676,6 @@ hr {
 			&::before {
 				content: '';
 				padding-left: 1.3em;
-				pointer-events: none;
 				background-color: currentColor;
 				mask: var(--icon-edit) no-repeat left center / 1.6em;
 			}
