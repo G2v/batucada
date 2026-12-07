@@ -20,6 +20,7 @@ export class Interface {
 	#untitled;
 	#trackKeys;
 	#resolution;
+	#savedSongs;
 
 	#appName     = document.title;
 	#nodes       = {};
@@ -28,6 +29,7 @@ export class Interface {
 	constructor(params) {
 		const { config, song, savedSongs } = params;
 		this.#song       = song;
+		this.#savedSongs = savedSongs;
 		this.#resolution = config.resolution;
 		this.#trackKeys  = Object.keys(config.defaultTrack);
 
@@ -88,7 +90,10 @@ export class Interface {
 
 	#render({ tempo, title, tracks, steps, volumes, moved }) {
 		if (tempo) this.#tempo = this.#song.tempo;
-		if (title) this.#title = this.#song.title;
+		if (title) {
+			this.#title = this.#song.title;
+			this.#renderSavedSong();
+		}
 		tracks.forEach(id => this.#renderTrack(id));
 		steps.forEach(index => this.#renderStep(index));
 		volumes.forEach(id => this.#renderVolume(id));
@@ -134,13 +139,21 @@ export class Interface {
 
 	get #songTitle()  { return this.#nodes.songTitle  ??= this.container.querySelector('#titled'); }
 	get #tempoValue() { return this.#nodes.tempoValue ??= this.container.querySelector('#tempo span'); }
+	get #draftTitle() { return this.#nodes.draftTitle ??= this.container.querySelector('#saved-song_draft'); }
 
-	#savedSongsUpdated({ savedSongs, index }) {
+	#savedSongsUpdated({ savedSongs }) {
 		if (savedSongs !== undefined) {
 			this.savedSongsSelect.options.length = 0;
 			this.savedSongsSelect.append(...savedSongs.map(({ name }) => new Option(name || this.untitled)));
 		}
-		if (index !== undefined) this.savedSongsSelect.selectedIndex = index;
+		this.#renderSavedSong();
+	}
+
+	#renderSavedSong() {
+		const { title } = this.#song;
+		const { index } = this.#savedSongs;
+		this.savedSongsSelect.selectedIndex = index;
+		this.#draftTitle.textContent = index === -1 && this.#savedSongs.has(title) ? title : '';
 	}
 
 	getTrack(child)      { return child.closest(Interface.#trackSelector); }

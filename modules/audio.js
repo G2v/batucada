@@ -2,6 +2,7 @@ import { libraryReady, readLibrarySounds } from './instruments.js';
 
 export class Audio extends EventTarget {
 	static #detuneRange  = 10;
+	static #fadeOut      = 0.05;
 	static #decodeBase64 = Uint8Array.fromBase64
 		? (base64) => Uint8Array.fromBase64(base64)
 		: (base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
@@ -24,6 +25,7 @@ export class Audio extends EventTarget {
 	#hiddenTimer      = null;
 	#instruments      = {};
 	#activeSources    = new Set();
+	#origin           = null;
 	#panByInstrument  = {};
 
 	constructor({ config, song }) {
@@ -50,7 +52,11 @@ export class Audio extends EventTarget {
 
 	restart() {
 		this.#startTime = performance.now();
-		this.#worker.postMessage({ action: 'restart' });
+		if (this.#playing) {
+			this.#muteSchedulesNotes();
+			this.#worker.postMessage({ action: 'stop' });
+			this.#startWorker(this.#audioContext.currentTime + Audio.#fadeOut);
+		}
 		this.dispatchEvent(new Event('restart'));
 	}
 
@@ -165,14 +171,20 @@ export class Audio extends EventTarget {
 		this.#instruments = Object.fromEntries(entries);
 	}
 
-	#handleWorkerMessage({ action, payload }) {
+	#handleWorkerMessage({ action, payload, origin }) {
+		if (origin !== this.#origin) return;
 		if (action === 'ticks') this.#playTicks(payload);
 		else if (action === 'stop') this.#stopAudio();
 	}
 
+	#startWorker(time) {
+		this.#origin = time;
+		this.#worker.postMessage({ action: 'start', payload: time });
+	}
+
 	async play() {
 		await this.#startAudio();
-		this.#worker.postMessage({ action: 'start', payload: this.#audioContext.currentTime });
+		this.#startWorker(this.#audioContext.currentTime);
 		this.#playing   = true;
 		this.#startTime = performance.now();
 		this.dispatchEvent(new Event('play'));
@@ -262,24 +274,21 @@ export class Audio extends EventTarget {
 		const detune = (Math.random() * 2 - 1) * Audio.#detuneRange;
 		const sound  = new AudioBufferSourceNode(this.#audioContext, { buffer, detune });
 		sound.connect(this.#gainNodes[gainIndex]);
+		sound.start(time);
 		this.#activeSources.add(sound);
 		sound.addEventListener('ended', () => this.#activeSources.delete(sound), { once: true });
-		sound.start(time);
 	}
 
 	#muteSchedulesNotes() {
 		if (!this.#audioContext) return;
-		const fadeOut = 0.05;
+		const { gain } = this.#masterGain;
 		const now = this.#audioContext.currentTime;
-		this.#masterGain.gain.cancelScheduledValues(now);
-		this.#masterGain.gain.setValueAtTime(this.#masterGain.gain.value, now);
-		this.#masterGain.gain.linearRampToValueAtTime(0, now + fadeOut);
-		for (const source of this.#activeSources) {
-			try { source.stop(now + fadeOut) } catch {}
-		}
-		this.#activeSources.clear();
-		this.#masterGain.gain.setValueAtTime(0, now + fadeOut + 0.01);
-		this.#masterGain.gain.linearRampToValueAtTime(1, now + fadeOut + 0.02);
+		const end = now + Audio.#fadeOut;
+		gain.cancelScheduledValues(now);
+		gain.setValueAtTime(gain.value, now);
+		gain.linearRampToValueAtTime(0, end);
+		gain.setValueAtTime(1, end);
+		for (const source of this.#activeSources) source.stop(end);
 	}
 
 	static async #fetchInstrumentSounds() {

@@ -9,6 +9,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
 {
+	if (location.pathname.includes('//')) history.replaceState(null, '', location.pathname.replace(/\/{2,}/g, '/') + location.search + location.hash);
+
 	const colorSchemeQuery = matchMedia('(prefers-color-scheme: dark)');
 	window.applyTheme = () => {
 		const colorScheme = colorSchemeQuery.matches ? 'dark' : 'light';
@@ -59,12 +61,12 @@
 	--color-background-light:  light-dark(oklch(from var(--color-primary) .94 .007 h),     oklch(from var(--color-primary) .34 .028 h));
 	--color-background-strong: light-dark(oklch(from var(--color-primary) .86 .016 h),     oklch(from var(--color-primary) .4 .034 h));
 	--color-text-main:         light-dark(oklch(from var(--color-primary) 0 0 h),          oklch(from var(--color-primary) .92 .009 h));
-	--color-text-faded:        light-dark(oklch(from var(--color-primary) .31 .024 h),     oklch(from var(--color-primary) .75 .029 h));
-	--color-text-muted:        light-dark(oklch(from var(--color-primary) .75 .029 h),     oklch(from var(--color-primary) .71 .035 h));
+	--color-text-faded:        light-dark(oklch(from var(--color-primary) 0 0 h / .6),     oklch(from var(--color-primary) .92 .009 h / .7));
+	--color-text-faded-body:   light-dark(oklch(from var(--color-primary) 0 0 h / .7),     oklch(from var(--color-primary) .92 .009 h / .7));
 	--color-stroke-set:        light-dark(oklch(from var(--color-primary) .51 c h),        oklch(from var(--color-primary) .64 c h));
-	--color-stroke-played:     oklch(from var(--color-primary) 1 0 h / .4);
-	--color-stroke-current:    light-dark(hsl(from var(--color-secondary) h 100% 25%),     hsl(from var(--color-secondary) h 100% 40%));
-	--color-step-current:      light-dark(hsl(from var(--color-secondary) h 30% 70%),      hsl(from var(--color-secondary) h 30% 40%));
+	--color-stroke-played:     light-dark(oklch(from var(--color-primary) 1 0 h / .3),     oklch(from var(--color-primary) .26 .019 h / .4));
+	--color-stroke-current:    light-dark(hsl(from var(--color-secondary) h 100% 25%),     hsl(from var(--color-secondary) h 100% 30%));
+	--color-step-current:      light-dark(hsl(from var(--color-secondary) h 30% 50%),      hsl(from var(--color-secondary) h 30% 40%));
 	--color-border-light:      light-dark(oklch(from var(--color-primary) .58 .052 h),     oklch(from var(--color-primary) .75 .029 h));
 	--color-border-strong:     light-dark(oklch(from var(--color-primary) .31 .024 h),     oklch(from var(--color-primary) 1 0 h));
 	--color-shadow-light:      light-dark(oklch(from var(--color-primary) .2 .034 h / .1), oklch(from var(--color-primary) .2 .034 h / .4));
@@ -79,6 +81,7 @@
 	--icon-close:      url('data:image/svg+xml,<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="m15 15l10 10m0-10l-10 10" stroke-width="2" stroke="black" stroke-linecap="round"/></svg>');
 	--icon-saved:      url('data:image/svg+xml,<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg"><path d="m13.5 33v-19q0-3 3-3h10q3 0 3 3v19l-8-7z" stroke-width="1.7" stroke="black" stroke-linejoin="round" stroke-linecap="round"/></svg>');
 	--icon-unsaved:    url('data:image/svg+xml,<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg"><path d="m13.5 33v-19q0-3 3-3h5m4 0h8m-4 -4v8m0 4.5v13.5l-8-7l-8 7" stroke-width="1.7" stroke="black" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>');
+	--icon-edit:       url('data:image/svg+xml,<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg"><path d="m17.5 32.8l-.7-5.7 7.1-17 5.2 2.2-7.1 17zm4.7-18.7l5.3 2.1" stroke-width="1.7" stroke="black" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>');
 	--icon-trash:      url('data:image/svg+xml,<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="m12 12l1.5 16a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2l1.5-16m1.5-.5h-21m8 0v-2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2m1.7 6l-.6 9m-3.6 0v-9m-4.2 0l.6 9" stroke-width="1.3" stroke="black" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>');
 	--icon-handle:     url('data:image/svg+xml,<svg viewBox="0 0 02 10" xmlns="http://www.w3.org/2000/svg"><path d="m1 .5v9" stroke-width="1" stroke="black" stroke-linecap="round"/></svg>');
 	--icon-volume:     url('data:image/svg+xml,<svg viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg"><path d="m4 13h4l7-7v24l-7-7h-4a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z" stroke="black" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>');
@@ -543,6 +546,7 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 				mask-repeat: no-repeat;
 				background-color: white;
 				mask-image: linear-gradient(#0000, #0000);
+				background-image: linear-gradient(oklch(from var(--played) l c h / calc(alpha / 2)) 0 0);
 			}
 		}
 
@@ -639,7 +643,9 @@ hr {
 		flex: 1.4;
 		display: grid;
 
-		#saved-song_label {
+		#saved-song_label,
+		#saved-song_draft {
+			min-width: 0;
 			overflow: clip;
 			grid-area: 1 / 1;
 			align-self: center;
@@ -652,6 +658,7 @@ hr {
 		button {
 			min-width: 9em;
 			grid-area: 1 / 1;
+			position: relative;
 			text-overflow: ellipsis;
 		}
 
@@ -660,6 +667,23 @@ hr {
 			background-position: right center;
 			background-image: var(--icon-arrow-down);
 		}
+
+		#saved-song_draft {
+			padding-left: 0;
+			font-style: italic;
+			color: var(--color-text-faded);
+
+			&::before {
+				content: '';
+				padding-left: 1.3em;
+				background-color: currentColor;
+				mask: var(--icon-edit) no-repeat left center / 1.6em;
+			}
+
+			&:empty { display: none; }
+		}
+
+		&:has(#saved-song_draft:not(:empty)) #saved-song_label { visibility: hidden; }
 
 		select:not(:has(option)),
 		select:has(option) + button {
@@ -1141,7 +1165,7 @@ body > footer {
 		font-size: .8em;
 		padding: 0 .3em;
 		align-items: center;
-		color: var(--color-text-faded);
+		color: var(--color-text-faded-body);
 
 		&::before {
 			width: 1em;
@@ -1197,7 +1221,7 @@ body > footer {
 		mask-position: center;
 		mask-repeat: no-repeat;
 		mask-image: var(--icon-handle);
-		background: var(--color-text-muted);
+		background: var(--color-text-faded);
 	}
 
 	th:active .handle { cursor: grabbing; }
@@ -1225,6 +1249,45 @@ body > footer {
 	}
 }
 
+@media print {
+	:root, :root.dark {
+		color-scheme: light;
+		--main-margin: 0px;
+		--track-col-1-width: 7.1em;
+		--track-col-2-width: 0px;
+		--track-col-4-width: 0px;
+	}
+
+	body {
+		background: none;
+		grid-template-columns: none;
+	}
+
+	main {
+		display: table;
+		box-shadow: none;
+	}
+
+	main > header {
+		display: table-header-group;
+		break-inside: avoid;
+	}
+
+	#title { padding-bottom: 1em; }
+
+	[commandfor="song-edit"],
+	[commandfor="track-settings"],
+	hr, #controls, body > footer,
+	#title :is(#titled, #untitled)::after {
+		display: none;
+	}
+
+	.track {
+		break-inside: avoid;
+		print-color-adjust: exact;
+		&[data-instrument="0"], .volume { display: none; }
+	}
+}
 </style>
 </head>
 <body 
@@ -1297,6 +1360,7 @@ body > footer {
 		<section id="controls" aria-label="Boutons de contrôle">
 			<div id="saved-song">
 				<span id="saved-song_label" aria-hidden="true">Morceaux enregistrés</span>
+				<span id="saved-song_draft" aria-hidden="true"></span>
 				<select aria-labelledby="saved-song_label">
 					<button aria-label="Morceau">
 						<selectedcontent></selectedcontent>
