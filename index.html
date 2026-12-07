@@ -65,7 +65,6 @@
 	--color-text-faded-body:   light-dark(oklch(from var(--color-primary) 0 0 h / .7),     oklch(from var(--color-primary) .92 .009 h / .7));
 	--color-stroke-set:        light-dark(oklch(from var(--color-primary) .51 c h),        oklch(from var(--color-primary) .64 c h));
 	--color-stroke-played:     light-dark(oklch(from var(--color-primary) 1 0 h / .3),     oklch(from var(--color-primary) .26 .019 h / .4));
-	--color-symbol-played:     light-dark(oklch(from var(--color-primary) 1 0 h / .3),     oklch(from var(--color-primary) .26 .019 h / .2));
 	--color-stroke-current:    light-dark(hsl(from var(--color-secondary) h 100% 25%),     hsl(from var(--color-secondary) h 100% 30%));
 	--color-step-current:      light-dark(hsl(from var(--color-secondary) h 30% 50%),      hsl(from var(--color-secondary) h 30% 40%));
 	--color-border-light:      light-dark(oklch(from var(--color-primary) .58 .052 h),     oklch(from var(--color-primary) .75 .029 h));
@@ -425,10 +424,7 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 	&[data-phrase="7"] .instrument::after { background-image: var(--icon-phrase-7); }
 	&[data-phrase="8"] .instrument::after { background-image: var(--icon-phrase-8); }
 
-	main[data-playing="0"] &:not([data-phrase="0"]) {
-		--played: var(--color-stroke-played);
-		--played-symbol: var(--color-symbol-played);
-	}
+	main[data-playing="0"] &:not([data-phrase="0"]) { --played: var(--color-stroke-played); }
 
 	&[data-steps="5"], &[data-steps="6"], &[data-steps="8"] {
 		.beat .grid { width: calc(7 * var(--step-width) + 6 * var(--step-gap)); }
@@ -525,10 +521,7 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 		> [name="step"].current { outline-color: var(--color-stroke-current); }
 	}
 
-	[name="step"].played {
-		--played: var(--color-stroke-played);
-		--played-symbol: var(--color-symbol-played);
-	}
+	[name="step"].played { --played: var(--color-stroke-played); }
 
 	[name="step"] {
 		padding: 0;
@@ -553,7 +546,7 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 				mask-repeat: no-repeat;
 				background-color: white;
 				mask-image: linear-gradient(#0000, #0000);
-				background-image: linear-gradient(var(--played-symbol), var(--played-symbol));
+				background-image: linear-gradient(oklch(from var(--played) l c h / calc(alpha / 2)) 0 0);
 			}
 		}
 
