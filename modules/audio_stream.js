@@ -1,25 +1,29 @@
-export class AudioStream extends Audio {
-	constructor() {
-		super();
-		this.loop   = true;
-		this.volume = 0.001;
-	}
+export class AudioStream extends EventTarget {
+	#element = null;
 
 	play() {
-		this.src ||= AudioStream.#createUrl();
-		return super.play().catch(() => {});
+		this.#element ??= this.#create();
+		this.#element.play().catch(() => {});
 	}
 
 	stop() {
-		this.pause();
-		this.currentTime = 0;
+		if (!this.#element) return;
+		this.#element.pause();
+		this.#element.currentTime = 0;
 	}
 
 	release() {
-		if (!this.src) return;
-		URL.revokeObjectURL(this.src);
-		this.removeAttribute('src');
-		this.load();
+		if (!this.#element) return;
+		URL.revokeObjectURL(this.#element.src);
+		this.#element.removeAttribute('src');
+		this.#element.load();
+		this.#element = null;
+	}
+
+	#create() {
+		const element = Object.assign(new Audio(AudioStream.#createUrl()), { loop: true, volume: 0.001 });
+		for (const type of ['pause', 'play']) element.addEventListener(type, () => this.dispatchEvent(new Event(type)));
+		return element;
 	}
 
 	static #createUrl() {
