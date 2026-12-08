@@ -152,7 +152,7 @@ export class Audio extends EventTarget {
 	#ensureAudioStream() {
 		if (!this.#audioStream) {
 			this.#audioStream = Audio.#createAudioStream();
-			this.#audioStream.addEventListener('pause', () => { if (this.#playing) this.stop(); });
+			this.#audioStream.addEventListener('pause', () => this.#playing && this.stop());
 		}
 		return this.#audioStream;
 	}
