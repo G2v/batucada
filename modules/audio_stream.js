@@ -1,12 +1,5 @@
-export class AudioStream {
+export class AudioStream extends EventTarget {
 	#element = null;
-	#onPause;
-	#onPlay;
-
-	constructor({ onPause, onPlay }) {
-		this.#onPause = onPause;
-		this.#onPlay  = onPlay;
-	}
 
 	play() {
 		this.#element ??= this.#create();
@@ -29,8 +22,7 @@ export class AudioStream {
 
 	#create() {
 		const element = Object.assign(new Audio(AudioStream.#createUrl()), { loop: true, volume: 0.001 });
-		element.addEventListener('pause', this.#onPause);
-		element.addEventListener('play',  this.#onPlay);
+		for (const type of ['pause', 'play']) element.addEventListener(type, () => this.dispatchEvent(new Event(type)));
 		return element;
 	}
 

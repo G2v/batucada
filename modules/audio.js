@@ -27,10 +27,7 @@ export class Audio extends EventTarget {
 	#activeSources    = new Set();
 	#origin           = null;
 	#panByInstrument  = {};
-	#audioStream      = new AudioStream({
-		onPause: () => this.#playing && this.stop(),
-		onPlay:  () => this.#playing || this.play(),
-	});
+	#audioStream      = new AudioStream();
 
 	constructor({ config, song }) {
 		super();
@@ -43,6 +40,8 @@ export class Audio extends EventTarget {
 
 		document.addEventListener('visibilitychange', () => this.#handleVisibilityChange());
 		document.addEventListener('freeze',           () => this.#playing && this.#stopHiddenPlay());
+		this.#audioStream.addEventListener('pause',    () => this.#playing && this.stop());
+		this.#audioStream.addEventListener('play',     () => this.#playing || this.play());
 
 		this.#worker           = new Worker(new URL('./audio_worker.js', import.meta.url));
 		this.#worker.onmessage = (event) => this.#handleWorkerMessage(event.data);
