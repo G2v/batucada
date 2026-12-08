@@ -1,4 +1,5 @@
 import { libraryReady, readLibrarySounds } from './instruments.js';
+import { AudioStream } from './audio_stream.js';
 
 export class Audio extends EventTarget {
 	static #detuneRange  = 10;
@@ -14,7 +15,6 @@ export class Audio extends EventTarget {
 	#gainNodes;
 	#masterGain;
 	#preferences;
-	#audioStream;
 	#audioContext;
 	#volumeToGain;
 	#trackResolution;
@@ -27,6 +27,10 @@ export class Audio extends EventTarget {
 	#activeSources    = new Set();
 	#origin           = null;
 	#panByInstrument  = {};
+	#audioStream      = new AudioStream({
+		onPause: () => this.#playing && this.stop(),
+		onPlay:  () => this.#playing || this.play(),
+	});
 
 	constructor({ config, song }) {
 		super();
@@ -89,8 +93,8 @@ export class Audio extends EventTarget {
 		const oldPreferences = this.#preferences;
 		this.#preferences = { ...this.#preferences, ...values };
 		if (this.#preferences.audio !== oldPreferences.audio) this.#updatePans();
-		if (!this.#preferences.hiddenPlayDuration) this.#releaseAudioStream();
-		else if (this.#playing) this.#ensureAudioStream().play().catch(() => {});
+		if (!this.#preferences.hiddenPlayDuration) this.#audioStream.release();
+		else if (this.#playing) this.#audioStream.play();
 	}
 
 	#songChanged({ tempo, tracks, steps, volumes, reset }) {
@@ -149,23 +153,6 @@ export class Audio extends EventTarget {
 		await this.#decodeInstrumentSounds(await this.#sounds);
 	}
 
-	#ensureAudioStream() {
-		if (!this.#audioStream) {
-			this.#audioStream = Audio.#createAudioStream();
-			this.#audioStream.addEventListener('pause', () => this.#playing && this.stop());
-			this.#audioStream.addEventListener('play',  () => this.#playing || this.play());
-		}
-		return this.#audioStream;
-	}
-
-	#releaseAudioStream() {
-		if (!this.#audioStream) return;
-		URL.revokeObjectURL(this.#audioStream.src);
-		this.#audioStream.removeAttribute('src');
-		this.#audioStream.load();
-		this.#audioStream = null;
-	}
-
 	async #decodeInstrumentSounds(sounds) {
 		const entries = await Promise.all(
 			sounds.map(async ([id, buffers]) => [
@@ -194,7 +181,7 @@ export class Audio extends EventTarget {
 		this.#startTime = performance.now();
 		this.dispatchEvent(new Event('play'));
 		this.#handleVisibilityChange();
-		if (this.#preferences.hiddenPlayDuration) this.#ensureAudioStream().play().catch(() => {});
+		if (this.#preferences.hiddenPlayDuration) this.#audioStream.play();
 	}
 
 	#startAudio() {
@@ -215,10 +202,7 @@ export class Audio extends EventTarget {
 		this.#playing = false;
 		clearTimeout(this.#hiddenTimer);
 		this.#hiddenTimer = null;
-		if (this.#audioStream) {
-			this.#audioStream.pause();
-			this.#audioStream.currentTime = 0;
-		}
+		this.#audioStream.stop();
 		this.dispatchEvent(new Event('stop'));
 	}
 
@@ -315,30 +299,5 @@ export class Audio extends EventTarget {
 			for (let i = 0; i < length; i++) data[i] += channel[i] / count;
 		}
 		return mono;
-	}
-
-	static #createAudioStream() {
-		const sampleRate = 8000;
-		const length     = sampleRate * 10;
-		const buffer     = new ArrayBuffer(44 + length * 2);
-		const view       = new DataView(buffer);
-		const samples    = new Int16Array(buffer, 44);
-		const period     = sampleRate / 20;
-		for (const [offset, tag] of [[0, 'RIFF'], [8, 'WAVE'], [12, 'fmt '], [36, 'data']]) {
-			for (let i = 0; i < 4; i++) view.setUint8(offset + i, tag.charCodeAt(i));
-		}
-		view.setUint32(4,  36 + length * 2, true);
-		view.setUint32(16, 16, true);
-		view.setUint16(20, 1, true);
-		view.setUint16(22, 1, true);
-		view.setUint32(24, sampleRate, true);
-		view.setUint32(28, sampleRate * 2, true);
-		view.setUint16(32, 2, true);
-		view.setUint16(34, 16, true);
-		view.setUint32(40, length * 2, true);
-		for (let i = 0; i < period; i++) samples[i] = Math.sin(2 * Math.PI * i / period) * 1000;
-		for (let i = period; i < length; i += period) samples.copyWithin(i, 0, period);
-		const url = URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
-		return Object.assign(new window.Audio(url), { loop: true, volume: 0.001 });
 	}
 }

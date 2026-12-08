@@ -12,6 +12,7 @@ const assets = [
 	'./config/about.js',
 	'./config/storage.js',
 	'./modules/audio.js',
+	'./modules/audio_stream.js',
 	'./modules/audio_worker.js',
 	'./modules/build-config.js',
 	'./modules/data.js',
