@@ -38,7 +38,7 @@ export class Audio extends EventTarget {
 
 		if (navigator.audioSession) navigator.audioSession.type = 'playback';
 
-		document.addEventListener('visibilitychange', () => this.#handleVisibilityChange());
+		document.addEventListener('visibilitychange', () => this.#resetHiddenTimer());
 		document.addEventListener('freeze',           () => this.#playing && this.#stopHiddenPlay());
 		this.#audioStream.addEventListener('pause',    () => this.#playing && this.stop());
 		this.#audioStream.addEventListener('play',     () => this.#playing || this.play());
@@ -55,6 +55,7 @@ export class Audio extends EventTarget {
 
 	restart() {
 		this.#startTime = performance.now();
+		this.#resetHiddenTimer();
 		if (this.#playing) {
 			this.#muteSchedulesNotes();
 			this.#worker.postMessage({ action: 'stop' });
@@ -179,7 +180,7 @@ export class Audio extends EventTarget {
 		this.#playing   = true;
 		this.#startTime = performance.now();
 		this.dispatchEvent(new Event('play'));
-		this.#handleVisibilityChange();
+		this.#resetHiddenTimer();
 		if (this.#preferences.hiddenPlayDuration) this.#audioStream.play();
 	}
 
@@ -238,7 +239,7 @@ export class Audio extends EventTarget {
 		return performance.now() - (currentTime - baseLatency - outputLatency) * 1000;
 	}
 
-	#handleVisibilityChange() {
+	#resetHiddenTimer() {
 		clearTimeout(this.#hiddenTimer);
 		this.#hiddenTimer = null;
 		if (this.#playing && document.hidden) this.#hiddenTimer = setTimeout(() => this.#stopHiddenPlay(), this.#preferences.hiddenPlayDuration * 1000);
