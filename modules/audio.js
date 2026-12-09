@@ -39,8 +39,8 @@ export class Audio extends EventTarget {
 		if (navigator.audioSession) navigator.audioSession.type = 'playback';
 
 		document.addEventListener('visibilitychange', () => this.#resetHiddenTimer());
-		document.addEventListener('freeze',           () => this.#playing && this.stop());
-		this.#audioStream.addEventListener('pause',    () => this.#playing && this.stop());
+		document.addEventListener('freeze',           () => this.stop());
+		this.#audioStream.addEventListener('pause',    () => this.stop());
 		this.#audioStream.addEventListener('play',     () => this.#playing || this.play());
 
 		this.#worker           = new Worker(new URL('./audio_worker.js', import.meta.url));
@@ -192,7 +192,7 @@ export class Audio extends EventTarget {
 	}
 
 	stop() {
-		if (!this.#audioContext) return;
+		if (!this.#playing) return;
 		this.#worker.postMessage({ action: 'stop' });
 		this.#muteSchedulesNotes();
 		this.#stopAudio();
