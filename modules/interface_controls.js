@@ -68,6 +68,7 @@ export default class InterfaceControls {
 
 	#openAdjacentSong(direction) {
 		this.#navigation.openSavedSong(this.#savedSongs.adjacentIndex(this.#song.title, direction));
+		this.#audio.play();
 	}
 
 	#handleClick(event) {
