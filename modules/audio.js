@@ -22,7 +22,7 @@ export class Audio extends EventTarget {
 	#playing          = false;
 	#startTime        = 0;
 	#audioReady       = null;
-	#hiddenTimer      = null;
+	#hiddenSince      = null;
 	#instruments      = {};
 	#activeSources    = new Set();
 	#origin           = null;
@@ -38,7 +38,7 @@ export class Audio extends EventTarget {
 
 		if (navigator.audioSession) navigator.audioSession.type = 'playback';
 
-		document.addEventListener('visibilitychange', () => this.#resetHiddenTimer());
+		document.addEventListener('visibilitychange', () => this.#resetHiddenTime());
 		document.addEventListener('freeze',           () => this.stop());
 		this.#audioStream.addEventListener('pause',    () => this.stop());
 		this.#audioStream.addEventListener('play',     () => this.play());
@@ -55,7 +55,7 @@ export class Audio extends EventTarget {
 
 	restart() {
 		this.#startTime = performance.now();
-		this.#resetHiddenTimer();
+		this.#resetHiddenTime();
 		if (this.#playing) {
 			this.#muteSchedulesNotes();
 			this.#worker.postMessage({ action: 'stop' });
@@ -181,7 +181,7 @@ export class Audio extends EventTarget {
 		this.#playing   = true;
 		this.#startTime = performance.now();
 		this.dispatchEvent(new Event('play'));
-		this.#resetHiddenTimer();
+		this.#resetHiddenTime();
 		if (this.#preferences.hiddenPlayDuration) this.#audioStream.play();
 	}
 
@@ -201,8 +201,7 @@ export class Audio extends EventTarget {
 
 	#stopAudio() {
 		this.#playing = false;
-		clearTimeout(this.#hiddenTimer);
-		this.#hiddenTimer = null;
+		this.#hiddenSince = null;
 		this.#audioStream.pause();
 		this.dispatchEvent(new Event('stop'));
 		this.#suspendIfSilent();
@@ -214,6 +213,7 @@ export class Audio extends EventTarget {
 
 	#playTicks(ticks) {
 		if (!this.#playing) return;
+		if (this.#hiddenSince !== null && this.#audioContext.currentTime - this.#hiddenSince >= this.#preferences.hiddenPlayDuration) return this.stop();
 		const animations = new Map();
 		const timeDelta = this.#audibleTimeDelta();
 
@@ -245,14 +245,12 @@ export class Audio extends EventTarget {
 		return performance.now() - (currentTime - baseLatency - outputLatency) * 1000;
 	}
 
-	#resetHiddenTimer() {
-		clearTimeout(this.#hiddenTimer);
-		this.#hiddenTimer = null;
-		if (this.#playing && document.hidden) this.#hiddenTimer = setTimeout(() => this.stop(), this.#preferences.hiddenPlayDuration * 1000);
+	#resetHiddenTime() {
+		this.#hiddenSince = this.#playing && document.hidden ? this.#audioContext.currentTime : null;
 	}
 
 	#handleAudioStateChange() {
-		if (this.#audioContext.state !== 'running' && this.#hiddenTimer !== null) {
+		if (this.#audioContext.state !== 'running' && this.#hiddenSince !== null) {
 			this.stop();
 		}
 	}
