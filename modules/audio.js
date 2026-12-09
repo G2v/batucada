@@ -197,7 +197,6 @@ export class Audio extends EventTarget {
 		this.#worker.postMessage({ action: 'stop' });
 		this.#muteSchedulesNotes();
 		this.#stopAudio();
-		if (document.hidden) setTimeout(() => this.#playing || this.#audioContext.suspend(), Audio.#fadeOut * 1000);
 	}
 
 	#stopAudio() {
@@ -206,6 +205,11 @@ export class Audio extends EventTarget {
 		this.#hiddenTimer = null;
 		this.#audioStream.pause();
 		this.dispatchEvent(new Event('stop'));
+		this.#suspendIfSilent();
+	}
+
+	#suspendIfSilent() {
+		if (!this.#playing && !this.#activeSources.size && document.hidden) this.#audioContext.suspend();
 	}
 
 	#playTicks(ticks) {
@@ -262,11 +266,14 @@ export class Audio extends EventTarget {
 		sound.connect(this.#gainNodes[gainIndex]);
 		sound.start(time);
 		this.#activeSources.add(sound);
-		sound.addEventListener('ended', () => this.#activeSources.delete(sound), { once: true });
+		sound.addEventListener('ended', () => {
+			this.#activeSources.delete(sound);
+			this.#suspendIfSilent();
+		}, { once: true });
 	}
 
 	#muteSchedulesNotes() {
-		if (!this.#audioContext) return;
+		if (!this.#activeSources.size) return;
 		const { gain } = this.#masterGain;
 		const now = this.#audioContext.currentTime;
 		const end = now + Audio.#fadeOut;
