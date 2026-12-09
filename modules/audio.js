@@ -41,7 +41,7 @@ export class Audio extends EventTarget {
 		document.addEventListener('visibilitychange', () => this.#resetHiddenTimer());
 		document.addEventListener('freeze',           () => this.stop());
 		this.#audioStream.addEventListener('pause',    () => this.stop());
-		this.#audioStream.addEventListener('play',     () => this.#playing || this.play());
+		this.#audioStream.addEventListener('play',     () => this.play());
 
 		this.#worker           = new Worker(new URL('./audio_worker.js', import.meta.url));
 		this.#worker.onmessage = (event) => this.#handleWorkerMessage(event.data);
@@ -176,6 +176,7 @@ export class Audio extends EventTarget {
 
 	async play() {
 		await this.#startAudio();
+		if (this.#playing) return;
 		this.#startWorker(this.#audioContext.currentTime);
 		this.#playing   = true;
 		this.#startTime = performance.now();
