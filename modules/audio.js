@@ -201,7 +201,7 @@ export class Audio extends EventTarget {
 		this.#playing = false;
 		clearTimeout(this.#hiddenTimer);
 		this.#hiddenTimer = null;
-		this.#audioStream.stop();
+		this.#audioStream.pause();
 		this.dispatchEvent(new Event('stop'));
 	}
 

@@ -10,11 +10,6 @@ export class AudioStream extends Audio {
 		return super.play().catch(() => {});
 	}
 
-	stop() {
-		this.pause();
-		this.currentTime = 0;
-	}
-
 	release() {
 		if (!this.src) return;
 		URL.revokeObjectURL(this.src);
