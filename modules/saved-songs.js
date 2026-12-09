@@ -10,7 +10,7 @@ export class SavedSongs extends EventTarget {
 	#current;
 	#lastModified;
 	#index              = -1;
-	#savedSongs         = null;
+	#savedSongs         = [];
 	#lastAction         = null;
 	#persistRequested   = false;
 
@@ -30,7 +30,7 @@ export class SavedSongs extends EventTarget {
 	}
 
 	at(index) {
-		return this.#savedSongs?.at(index);
+		return this.#savedSongs.at(index);
 	}
 
 	get lastModified() {
@@ -42,18 +42,18 @@ export class SavedSongs extends EventTarget {
 	}
 
 	indexOf({ value, name }) {
-		return name ? this.#savedSongs?.findIndex(savedSong => savedSong.value === value && savedSong.name === name) ?? -1 : -1;
+		return name ? this.#savedSongs.findIndex(savedSong => savedSong.value === value && savedSong.name === name) : -1;
 	}
 
 	has(name) {
-		return this.#savedSongs?.some(savedSong => savedSong.name === name) ?? false;
+		return this.#savedSongs.some(savedSong => savedSong.name === name);
 	}
 
 	adjacentIndex(name, direction) {
 		const target = { name };
 		return direction > 0
-			? Math.max(0, this.#savedSongs?.findIndex(savedSong => SavedSongs.#byName(savedSong, target) > 0) ?? -1)
-			: this.#savedSongs?.findLastIndex(savedSong => SavedSongs.#byName(savedSong, target) < 0) ?? -1;
+			? Math.max(0, this.#savedSongs.findIndex(savedSong => SavedSongs.#byName(savedSong, target) > 0))
+			: this.#savedSongs.findLastIndex(savedSong => SavedSongs.#byName(savedSong, target) < 0);
 	}
 
 	validate(action, name) {
