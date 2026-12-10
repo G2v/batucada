@@ -27,7 +27,7 @@ function start(time) {
 	origin = time;
 	beatCounter = 0;
 	phraseCounter = 1;
-	workerSyncDelta = (startTime * 1000) - performance.now();
+	workerSyncDelta = (time * 1000) - performance.now();
 	scheduler(startTime);
 }
 

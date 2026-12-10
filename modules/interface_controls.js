@@ -55,8 +55,8 @@ export default class InterfaceControls {
 			],
 		});
 		navigator.mediaSession.setPositionState({ duration: 0 });
-		navigator.mediaSession.setActionHandler('play',          () => this.#start(true));
-		navigator.mediaSession.setActionHandler('pause',         () => this.#start(false));
+		navigator.mediaSession.setActionHandler('play',          () => this.#audio.play());
+		navigator.mediaSession.setActionHandler('pause',         () => this.#audio.stop());
 		navigator.mediaSession.setActionHandler('previoustrack', () => this.#previousTrack());
 		navigator.mediaSession.setActionHandler('nexttrack',     () => this.#openAdjacentSong(1));
 	}
@@ -80,7 +80,8 @@ export default class InterfaceControls {
 			this.#song.reset();
 		}
 		else if (target === this.#startButton) {
-			this.#start();
+			if (this.#audio.playing) this.#audio.stop();
+			else this.#audio.play();
 		}
 		else if (target === this.#themeButton) {
 			InterfaceControls.#changeTheme();
@@ -123,11 +124,6 @@ export default class InterfaceControls {
 		const index      = this.#ui.getTrackIndex(this.#ui.getTrack(target));
 		const instrument = Number(target.value);
 		this.#ui.startTrackTransition(() => this.#song.setTrack(index, { instrument }));
-	}
-
-	#start(state = !this.#audio.playing) {
-		if (state) this.#audio.play();
-		else this.#audio.stop();
 	}
 
 	#playbackChanged(playing) {

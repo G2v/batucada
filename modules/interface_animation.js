@@ -56,7 +56,7 @@ export default class InterfaceAnimation {
 
 	#clear() {
 		for (const steps of this.#animationQueue.values()) {
-			steps[0]?.step?.classList.remove(InterfaceAnimation.#currentClass);
+			steps[0].step?.classList.remove(InterfaceAnimation.#currentClass);
 		}
 		for (const played of this.#playedSteps.values()) {
 			InterfaceAnimation.#clearPlayed(played);

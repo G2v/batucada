@@ -79,7 +79,7 @@ self.addEventListener('fetch', event => {
 				.then(response => {
 					if (response.ok) {
 						const responseClone = response.clone();
-						caches.open(appCache).then(cache => cache.put(canonical.href, responseClone));
+						event.waitUntil(caches.open(appCache).then(cache => cache.put(canonical.href, responseClone)));
 					}
 					return response;
 				})

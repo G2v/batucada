@@ -96,25 +96,24 @@ function decodeSet(order, encodedValues, song) {
 		tracksLength, resolution: { bar, beat, track: trackSize },
 	} = config;
 
-	const allocationKeys = Object.keys(trackFormatAllocation);
-	const values         = encodedValues.split(trackFormatSeparator);
+	const values = encodedValues.split(trackFormatSeparator);
 
 	for (let i = 0; i < tracksLength; i++) {
 		const id     = order[i];
 		const data   = (values[i] || '').padEnd(trackHeaderLength, defaultSetValue);
-		const packed = unpack(fromDigits(data.slice(1, trackHeaderLength), formatDigits), trackFormatAllocation, allocationKeys);
+		const packed = unpack(Number(toBigInt(data.slice(1, trackHeaderLength))), trackFormatAllocation);
 		const base   = BigInt(packed.base + 2);
 		const track  = {
 			bars:       fromCode(packed.bars,   barsValues,   defaultTrack.bars),
 			beats:      fromCode(packed.beats,  beatsValues,  defaultTrack.beats),
 			steps:      fromCode(packed.steps,  stepsValues,  defaultTrack.steps),
 			phrase:     fromCode(packed.phrase, phraseValues, defaultTrack.phrase),
-			instrument: fromDigits(data.slice(0, 1), formatDigits),
+			instrument: Number(toBigInt(data.slice(0, 1))),
 		};
 		song.tracks[id] = track;
 
 		const start     = id * trackSize;
-		let sheetNumber = toBigInt(data.slice(trackHeaderLength), formatDigits);
+		let sheetNumber = toBigInt(data.slice(trackHeaderLength));
 		for (let barIndex = 0; barIndex < track.bars && sheetNumber > 0n; barIndex++) {
 			for (let beatIndex = 0; beatIndex < track.beats && sheetNumber > 0n; beatIndex++) {
 				for (let stepIndex = 0; stepIndex < track.steps && sheetNumber > 0n; stepIndex++) {
@@ -142,8 +141,8 @@ function encodeTrack(track, trackSheet) {
 	const packed = BigInt(pack(params, trackFormatAllocation));
 
 	return formatDigits[track.instrument]
-		+ toDigits(packed, formatDigits).padStart(trackHeaderLength - 1, formatDigits[0])
-		+ encodeSheet(strokes, base, formatDigits);
+		+ toDigits(packed).padStart(trackHeaderLength - 1, formatDigits[0])
+		+ encodeSheet(strokes, base);
 }
 
 function readStrokes(track, trackSheet) {
@@ -161,13 +160,13 @@ function readStrokes(track, trackSheet) {
 	return strokes;
 }
 
-function encodeSheet(strokes, base, digits) {
+function encodeSheet(strokes, base) {
 	const bigBase = BigInt(base);
 	let number = 0n;
 	for (let index = strokes.length - 1; index >= 0; index--) {
 		number = number * bigBase + BigInt(strokes[index]);
 	}
-	return toDigits(number, digits);
+	return toDigits(number);
 }
 
 function encodeVolumes({ volumes, order }) {
@@ -210,9 +209,9 @@ function pack(values, allocation) {
 	return packed;
 }
 
-function unpack(value, allocation, keys) {
+function unpack(value, allocation) {
 	const result = {};
-	for (const key of keys) {
+	for (const key of Object.keys(allocation)) {
 		const base = allocation[key];
 		result[key] = value % base;
 		value = (value / base) | 0;
@@ -220,25 +219,19 @@ function unpack(value, allocation, keys) {
 	return result;
 }
 
-function toDigits(number, digits) {
-	const base = BigInt(digits.length);
+function toDigits(number) {
+	const base = BigInt(formatDigits.length);
 	let result = '';
 	while (number > 0n) {
-		result = digits[Number(number % base)] + result;
+		result = formatDigits[Number(number % base)] + result;
 		number /= base;
 	}
 	return result;
 }
 
-function fromDigits(string, digits) {
-	let number = 0;
-	for (const char of string) number = number * digits.length + digits.indexOf(char);
-	return Math.max(number, 0);
-}
-
-function toBigInt(string, digits) {
-	const base = BigInt(digits.length);
+function toBigInt(string) {
+	const base = BigInt(formatDigits.length);
 	let number = 0n;
-	for (const char of string) number = number * base + BigInt(digits.indexOf(char));
+	for (const char of string) number = number * base + BigInt(formatDigits.indexOf(char));
 	return number > 0n ? number : 0n;
 }

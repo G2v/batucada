@@ -98,7 +98,7 @@ export class SavedSongs extends EventTarget {
 		const { data, title } = this.#lastAction;
 		this.#lastAction = null;
 		await this.#saveData(data);
-		this.#update({ savedSongs: data, title: title ?? null });
+		this.#update({ savedSongs: data, title });
 	}
 
 	async deleteAll() {
