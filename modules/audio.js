@@ -64,10 +64,6 @@ export class Audio extends EventTarget {
 		this.dispatchEvent(new Event('restart'));
 	}
 
-	unlock() {
-		this.#startAudio();
-	}
-
 	prepare() {
 		const task = () => this.#ensureAudio();
 		if (globalThis.scheduler?.postTask) scheduler.postTask(task, { priority: 'background' }).catch(reportError);
@@ -75,7 +71,7 @@ export class Audio extends EventTarget {
 	}
 
 	async preview(index, stroke) {
-		await this.#startAudio();
+		await this.startAudio();
 		if (!this.#preferences.strokePreview || this.#playing || stroke === 0) return;
 		const id = index / this.#trackResolution | 0;
 		this.#playNote(this.#song.tracks[id].instrument, id, stroke);
@@ -175,7 +171,7 @@ export class Audio extends EventTarget {
 	}
 
 	async play() {
-		await this.#startAudio();
+		await this.startAudio();
 		if (this.#playing) return;
 		this.#startWorker(this.#audioContext.currentTime);
 		this.#playing   = true;
@@ -185,11 +181,9 @@ export class Audio extends EventTarget {
 		if (this.#preferences.hiddenPlayDuration) this.#audioStream.play();
 	}
 
-	#startAudio() {
+	async startAudio() {
 		this.#ensureAudio();
-		return this.#audioContext.state !== 'running'
-			? this.#audioContext.resume()
-			: Promise.resolve();
+		if (this.#audioContext.state !== 'running') await this.#audioContext.resume();
 	}
 
 	stop() {

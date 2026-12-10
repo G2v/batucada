@@ -32,7 +32,7 @@ export default class InterfaceControls {
 		this.#startButton     = this.#controlsSection.querySelector('#start');
 
 		document.addEventListener('click',            (event) => this.#handleClick(event));
-		document.addEventListener('click',            () => this.#audio.unlock(), { once: true });
+		document.addEventListener('click',            () => this.#audio.startAudio(), { once: true });
 		document.addEventListener('visibilitychange', () => this.#wakeLockRequest());
 		audio.addEventListener('play',                () => this.#playbackChanged(true));
 		audio.addEventListener('stop',                () => this.#playbackChanged(false));
