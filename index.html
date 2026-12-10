@@ -826,7 +826,7 @@ dialog {
 
 		& :is(h2, .icon[value="back"]), & > div > :last-child {
 			transition: translate .1s ease-out;
-			@starting-style { translate: .5em 0; }
+			@starting-style { translate: calc(var(--font-size) / 2) 0; }
 		}
 
 		&:open {
