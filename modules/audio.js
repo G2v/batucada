@@ -1,12 +1,9 @@
-import { libraryReady, readLibrarySounds } from './instruments.js';
+import { libraryReady, readLibraryBuffers } from './instruments.js';
 import { AudioStream } from './audio_stream.js';
 
 export class Audio extends EventTarget {
 	static #detuneRange  = 10;
 	static #fadeOut      = 0.05;
-	static #decodeBase64 = Uint8Array.fromBase64
-		? (base64) => Uint8Array.fromBase64(base64)
-		: (base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
 
 	#song;
 	#worker;
@@ -24,6 +21,7 @@ export class Audio extends EventTarget {
 	#startTime       = 0;
 	#audioReady      = null;
 	#hiddenSince     = null;
+	#playRequest     = null;
 	#instruments     = {};
 	#audioStream     = new AudioStream();
 	#activeSources   = new Set();
@@ -50,7 +48,7 @@ export class Audio extends EventTarget {
 		song.addEventListener('change', ({ detail }) => this.#songChanged(detail));
 
 		this.#loadInstrumentsLibrary().catch(() => {});
-		this.#sounds = Audio.#fetchInstrumentSounds();
+		this.#sounds = readLibraryBuffers();
 	}
 
 	restart() {
@@ -168,8 +166,9 @@ export class Audio extends EventTarget {
 	}
 
 	async play() {
+		const request = this.#playRequest = {};
 		await this.startAudio();
-		if (this.#playing) return;
+		if (this.#playing || this.#playRequest !== request) return;
 		this.#startWorker(this.#audioContext.currentTime);
 		this.#playing   = true;
 		this.#startTime = performance.now();
@@ -184,6 +183,7 @@ export class Audio extends EventTarget {
 	}
 
 	stop() {
+		this.#playRequest = null;
 		if (!this.#playing) return;
 		this.#worker.postMessage({ action: 'stop' });
 		this.#muteSchedulesNotes();
@@ -270,15 +270,6 @@ export class Audio extends EventTarget {
 		gain.linearRampToValueAtTime(0, end);
 		gain.setValueAtTime(1, end);
 		for (const source of this.#activeSources) source.stop(end);
-	}
-
-	static async #fetchInstrumentSounds() {
-		const json = await readLibrarySounds();
-		return Object.entries(json).map(([id, sounds]) => [id, sounds.map(Audio.#dataURIToBuffer)]);
-	}
-
-	static #dataURIToBuffer(dataURI) {
-		return Audio.#decodeBase64(dataURI.slice(dataURI.indexOf(',') + 1)).buffer;
 	}
 
 	static #toMono(buffer) {

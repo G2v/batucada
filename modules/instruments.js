@@ -1,6 +1,10 @@
 import storage from '../config/storage.js';
 import { readData, writeAllData } from './data.js';
 
+const decodeBase64 = Uint8Array.fromBase64
+	? (base64) => Uint8Array.fromBase64(base64)
+	: (base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+
 const url     = new URL(storage.instrumentsMetadataFile, location.href).href;
 const network = fetch(url);
 const custom  = caches?.match(url, { cacheName: storage.dataCache }).catch(() => null);
@@ -21,6 +25,15 @@ libraryReady.catch(() => {});
 export async function readLibrarySounds() {
 	const response = await readData(storage.instrumentsSoundsFile);
 	return response.json();
+}
+
+export async function readLibraryBuffers() {
+	const json = await readLibrarySounds();
+	return Object.entries(json).map(([id, sounds]) => [id, sounds.map(dataURIToBuffer)]);
+}
+
+function dataURIToBuffer(dataURI) {
+	return decodeBase64(dataURI.slice(dataURI.indexOf(',') + 1)).buffer;
 }
 
 export async function hasUserLibrary() {

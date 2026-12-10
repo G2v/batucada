@@ -72,6 +72,10 @@ export function isValidSet(value) {
 		&& [...value].every(char => char === trackFormatSeparator || formatDigits.includes(char));
 }
 
+export function isValidSavedSong(item) {
+	return typeof item?.name === 'string' && normalizeName(item.name) !== '' && isValidSet(item.value);
+}
+
 export function isValidTempo(tempo) {
 	return decodeTempo(tempo) === tempo;
 }

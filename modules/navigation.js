@@ -25,8 +25,8 @@ export class Navigation {
 		const savedSong = this.#savedSongs.at(index);
 		if (!savedSong) return;
 		const { name, value, tempo } = savedSong;
-		this.#searchParams.set(urlParams.set, value || defaultSetValue);
-		this.#searchParams.set(urlParams.title, name || '');
+		this.#searchParams.set(urlParams.set, value);
+		this.#searchParams.set(urlParams.title, name);
 		if (tempo) this.#searchParams.set(urlParams.tempo, tempo);
 		else this.#searchParams.delete(urlParams.tempo);
 		this.#searchParams.delete(urlParams.volume);

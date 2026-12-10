@@ -144,7 +144,7 @@ export class Interface {
 	#savedSongsUpdated({ savedSongs }) {
 		if (savedSongs !== undefined) {
 			this.savedSongsSelect.options.length = 0;
-			this.savedSongsSelect.append(...savedSongs.map(({ name }) => new Option(name || this.untitled)));
+			this.savedSongsSelect.append(...savedSongs.map(({ name }) => new Option(name)));
 		}
 		this.#renderSavedSong();
 	}
