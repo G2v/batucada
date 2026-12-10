@@ -824,7 +824,7 @@ dialog {
 			background: transparent;
 		}
 
-		& > div { transition: translate .25s ease-out; }
+		& > div { transition: translate .2s ease-out; }
 
 		@media (prefers-reduced-motion: reduce) {
 			& > div { transition: none; }
@@ -837,18 +837,8 @@ dialog {
 
 		@starting-style {
 			&:open {
-				opacity: 1;
 				overflow: clip;
 				height: calc(anchor-size(height) + 2px);
-				& > div { translate: 100% 0; }
-			}
-		}
-
-		@supports (overlay: auto) {
-			transition: height .1s ease, overflow 0s allow-discrete .1s, opacity .25s, display .25s allow-discrete, overlay .25s allow-discrete;
-
-			&:not(:open) {
-				opacity: 0;
 				& > div { translate: 100% 0; }
 			}
 		}
