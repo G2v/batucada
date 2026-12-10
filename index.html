@@ -824,22 +824,16 @@ dialog {
 			background: transparent;
 		}
 
-		& > div { transition: translate .2s ease-out; }
-
-		@media (prefers-reduced-motion: reduce) {
-			& > div { transition: none; }
-		}
-
 		&:open {
+			overflow: auto;
 			height: min-content;
-			overflow: hidden auto;
 		}
 
 		@starting-style {
 			&:open {
 				overflow: clip;
 				height: calc(anchor-size(height) + 2px);
-				& > div { translate: 100% 0; }
+				button[value="back"] { transform: translateX(.5em); }
 			}
 		}
 
@@ -875,7 +869,9 @@ dialog {
 		border-radius: 50%;
 		position: absolute;
 		outline-offset: -.4em;
+		transform: translateX(0);
 		color: var(--color-text-faded);
+		transition: transform .1s ease-out;
 
 		&[value="back"] {
 			left: 0;
