@@ -824,6 +824,8 @@ dialog {
 			background: transparent;
 		}
 
+		:is(h2, .icon[value="back"], & > div > :last-child) { transition: translate .1s ease-out; }
+
 		&:open {
 			overflow: auto;
 			height: min-content;
@@ -833,7 +835,7 @@ dialog {
 			&:open {
 				overflow: clip;
 				height: calc(anchor-size(height) + 2px);
-				button[value="back"] { transform: translateX(.5em); }
+				:is(h2, .icon[value="back"], & > div > :last-child) { translate: .5em 0; }
 			}
 		}
 
@@ -869,9 +871,7 @@ dialog {
 		border-radius: 50%;
 		position: absolute;
 		outline-offset: -.4em;
-		transform: translateX(0);
 		color: var(--color-text-faded);
-		transition: transform .1s ease-out;
 
 		&[value="back"] {
 			left: 0;
