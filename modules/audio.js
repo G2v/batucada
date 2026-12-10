@@ -214,6 +214,7 @@ export class Audio extends EventTarget {
 	#playTicks(ticks) {
 		if (!this.#playing) return;
 		if (this.#hiddenSince !== null && this.#audioContext.currentTime - this.#hiddenSince >= this.#preferences.hiddenPlayDuration) return this.stop();
+		this.#worker.postMessage({ action: 'sync', payload: this.#audioContext.currentTime });
 		const animations = new Map();
 		const timeDelta = this.#audibleTimeDelta();
 
@@ -250,9 +251,7 @@ export class Audio extends EventTarget {
 	}
 
 	#handleAudioStateChange() {
-		if (this.#audioContext.state !== 'running' && this.#hiddenSince !== null) {
-			this.stop();
-		}
+		if (this.#audioContext.state !== 'running') this.stop();
 	}
 
 	#playNote(instrument, gainIndex, stroke, time = this.#audioContext.currentTime) {

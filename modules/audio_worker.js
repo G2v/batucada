@@ -1,5 +1,5 @@
 const lookAhead   = 0.15;
-const startDelay  = 0.01;
+const startDelay  = 0.05;
 
 let config          = null;
 let timer           = null;
@@ -17,6 +17,7 @@ self.onmessage = ({ data: { action, payload } }) => {
 		case 'song':    ({ tracks, tempo, sheet } = payload); break;
 		case 'start':   start(payload); break;
 		case 'stop':    stop(); break;
+		case 'sync':    workerSyncDelta = (payload * 1000) - performance.now(); break;
 	}
 };
 
