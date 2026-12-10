@@ -4,6 +4,9 @@ import { AudioStream } from './audio_stream.js';
 export class Audio extends EventTarget {
 	static #detuneRange  = 10;
 	static #fadeOut      = 0.05;
+	static #decodeBase64 = Uint8Array.fromBase64
+		? (base64) => Uint8Array.fromBase64(base64)
+		: (base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
 
 	#song;
 	#worker;
@@ -275,7 +278,7 @@ export class Audio extends EventTarget {
 	}
 
 	static #dataURIToBuffer(dataURI) {
-		return Uint8Array.fromBase64(dataURI.slice(dataURI.indexOf(',') + 1)).buffer;
+		return Audio.#decodeBase64(dataURI.slice(dataURI.indexOf(',') + 1)).buffer;
 	}
 
 	static #toMono(buffer) {

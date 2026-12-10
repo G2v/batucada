@@ -20,7 +20,7 @@
 	applyTheme();
 	colorSchemeQuery.addEventListener('change', applyTheme);
 
-	if (!('navigation' in window && 'commandForElement' in HTMLButtonElement.prototype && 'fromBase64' in Uint8Array)) document.documentElement.classList.add('unsupported');
+	if (!('navigation' in window && 'commandForElement' in HTMLButtonElement.prototype)) document.documentElement.classList.add('unsupported');
 
 	if (!location.search && localStorage.lastSequence) history.replaceState(null, '', localStorage.lastSequence);
 }
