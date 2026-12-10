@@ -37,16 +37,24 @@ export default class InterfaceSavedSongs {
 		const savedSongsDeleteDialog = this.#savedSongsDialog.querySelector('#saved-songs-delete');
 		const emptyListButton        = this.#ui.container.querySelector('#saved-song > button');
 
-		this.#savedSongsDialog.addEventListener('command',   (event) => this.#savedSongsDialogCommands(event));
-		this.#songEditDialog.addEventListener('submit',      (event) => this.#saveEdit(event));
-		this.#songEditDialog.addEventListener('command',     (event) => this.#openEdit(event));
-		this.#ui.savedSongsSelect.addEventListener('change', (event) => this.#savedSongSelected(event));
-		savedSongsDeleteDialog.addEventListener('command',   (event) => this.#confirmDialogCommands(event));
-		emptyListButton.addEventListener('click',            () => showToast(emptyListButton.dataset.message));
+		this.#savedSongsDialog.addEventListener('command',    (event) => this.#savedSongsDialogCommands(event));
+		this.#songEditDialog.addEventListener('submit',       (event) => this.#saveEdit(event));
+		this.#songEditDialog.addEventListener('command',      (event) => this.#openEdit(event));
+		this.#ui.savedSongsSelect.addEventListener('change',  (event) => this.#savedSongSelected(event));
+		this.#ui.savedSongsSelect.addEventListener('focusin', (event) => this.#focusDraftOrigin(event));
+		savedSongsDeleteDialog.addEventListener('command',    (event) => this.#confirmDialogCommands(event));
+		emptyListButton.addEventListener('click',             () => showToast(emptyListButton.dataset.message));
 	}
 
 	#savedSongSelected(event) {
 		this.#navigation.openSavedSong(event.target.selectedIndex);
+	}
+
+	#focusDraftOrigin({ target, relatedTarget }) {
+		const select = this.#ui.savedSongsSelect;
+		if (select.selectedIndex !== -1 || !(target instanceof HTMLOptionElement) || relatedTarget instanceof HTMLOptionElement) return;
+		const { title } = this.#song;
+		[...select.options].find(option => option.text === title)?.focus();
 	}
 
 	#savedSongsDialogCommands(event) {
