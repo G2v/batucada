@@ -1,23 +1,24 @@
 const lookAhead   = 0.15;
 const startDelay  = 0.05;
 
-let config          = null;
 let timer           = null;
 let tempo           = null;
-let tracks          = [];
 let sheet           = new Uint8Array(0);
+let config          = null;
+let tracks          = [];
+let origin          = null;
 let beatCounter     = 0;
 let phraseCounter   = 0;
 let workerSyncDelta = 0;
-let origin          = null;
+
 
 self.onmessage = ({ data: { action, payload } }) => {
 	switch (action) {
-		case 'config':  config = payload; break;
-		case 'song':    ({ tracks, tempo, sheet } = payload); break;
-		case 'start':   start(payload); break;
-		case 'stop':    stop(); break;
-		case 'sync':    workerSyncDelta = (payload * 1000) - performance.now(); break;
+		case 'config': config = payload; break;
+		case 'song':   ({ tracks, tempo, sheet } = payload); break;
+		case 'start':  start(payload); break;
+		case 'stop':   stop(); break;
+		case 'sync':   workerSyncDelta = (payload * 1000) - performance.now(); break;
 	}
 };
 
@@ -44,7 +45,7 @@ function scheduler(nextTickTime) {
 
 	let noteCount = 0;
 	const secondsPerBeat = 60 / tempo;
-	const ticksBuffer = new Float64Array(tracks.length * config.resolution.beat * 5);
+	const beatBuffer = new Float64Array(tracks.length * config.resolution.beat * 5);
 
 	for (const { id, instrument, bars, beats, steps, phrase } of tracks) {
 		const totalBeats = bars * beats;
@@ -58,17 +59,17 @@ function scheduler(nextTickTime) {
 		for (let stepOffset = 0; stepOffset < steps; stepOffset++) {
 			const stepIndex = beatOffset + stepOffset;
 			const offset = noteCount * 5;
-			ticksBuffer[offset]     = nextTickTime + (stepOffset * secondsPerStep);
-			ticksBuffer[offset + 1] = sheet[stepIndex];
-			ticksBuffer[offset + 2] = instrument;
-			ticksBuffer[offset + 3] = id;
-			ticksBuffer[offset + 4] = stepIndex;
+			beatBuffer[offset]     = nextTickTime + (stepOffset * secondsPerStep);
+			beatBuffer[offset + 1] = sheet[stepIndex];
+			beatBuffer[offset + 2] = instrument;
+			beatBuffer[offset + 3] = id;
+			beatBuffer[offset + 4] = stepIndex;
 			noteCount++;
 		}
 	}
 
-	const ticks = ticksBuffer.subarray(0, noteCount * 5);
-	self.postMessage({ action: 'ticks', payload: ticks, origin }, [ticks.buffer]);
+	const beat = beatBuffer.subarray(0, noteCount * 5);
+	self.postMessage({ action: 'beat', payload: beat, origin }, [beat.buffer]);
 	beatCounter++;
 	scheduleNext(nextTickTime + secondsPerBeat);
 }

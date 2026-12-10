@@ -16,15 +16,15 @@ export class Audio extends EventTarget {
 	#volumeToGain;
 	#trackResolution;
 
-	#playing          = false;
-	#startTime        = 0;
-	#audioReady       = null;
-	#hiddenSince      = null;
-	#instruments      = {};
-	#activeSources    = new Set();
-	#origin           = null;
-	#panByInstrument  = {};
-	#audioStream      = new AudioStream();
+	#origin          = null;
+	#playing         = false;
+	#startTime       = 0;
+	#audioReady      = null;
+	#hiddenSince     = null;
+	#instruments     = {};
+	#audioStream     = new AudioStream();
+	#activeSources   = new Set();
+	#panByInstrument = {};
 
 	constructor({ config, song }) {
 		super();
@@ -37,8 +37,8 @@ export class Audio extends EventTarget {
 
 		document.addEventListener('visibilitychange', () => this.#resetHiddenTime());
 		document.addEventListener('freeze',           () => this.stop());
-		this.#audioStream.addEventListener('pause',    () => this.stop());
-		this.#audioStream.addEventListener('play',     () => this.play());
+		this.#audioStream.addEventListener('pause',   () => this.stop());
+		this.#audioStream.addEventListener('play',    () => this.play());
 
 		this.#worker           = new Worker(new URL('./audio_worker.js', import.meta.url));
 		this.#worker.onmessage = (event) => this.#handleWorkerMessage(event.data);
@@ -130,10 +130,8 @@ export class Audio extends EventTarget {
 	async #initAudio() {
 		this.#audioContext = new AudioContext({ latencyHint: 'playback' });
 		this.#audioContext.addEventListener('statechange', () => this.#handleAudioStateChange());
-
 		this.#masterGain = new GainNode(this.#audioContext);
 		this.#masterGain.connect(this.#audioContext.destination);
-
 		const tracks = this.#song.tracks;
 		this.#panNodes = tracks.map(() => new StereoPannerNode(this.#audioContext));
 		this.#updatePans();
@@ -142,7 +140,6 @@ export class Audio extends EventTarget {
 			gainNode.connect(this.#panNodes[id]).connect(this.#masterGain);
 			return gainNode;
 		});
-
 		await this.#decodeInstrumentSounds(await this.#sounds);
 	}
 
@@ -158,7 +155,7 @@ export class Audio extends EventTarget {
 
 	#handleWorkerMessage({ action, payload, origin }) {
 		if (origin !== this.#origin) return;
-		if (action === 'ticks') this.#playTicks(payload);
+		if (action === 'beat') this.#playBeat(payload);
 		else if (action === 'stop') this.#stopAudio();
 	}
 
@@ -202,19 +199,19 @@ export class Audio extends EventTarget {
 		if (!this.#playing && !this.#activeSources.size && document.hidden) this.#audioContext.suspend();
 	}
 
-	#playTicks(ticks) {
+	#playBeat(beat) {
 		if (!this.#playing) return;
 		if (this.#hiddenSince !== null && this.#audioContext.currentTime - this.#hiddenSince >= this.#preferences.hiddenPlayDuration) return this.stop();
 		this.#worker.postMessage({ action: 'sync', payload: this.#audioContext.currentTime });
 		const animations = new Map();
 		const timeDelta = this.#audibleTimeDelta();
 
-		for (let i = 0; i < ticks.length; i += 5) {
-			const time       = ticks[i];
-			const stroke     = ticks[i + 1];
-			const instrument = ticks[i + 2];
-			const trackIndex = ticks[i + 3];
-			const stepIndex  = ticks[i + 4];
+		for (let i = 0; i < beat.length; i += 5) {
+			const time       = beat[i];
+			const stroke     = beat[i + 1];
+			const instrument = beat[i + 2];
+			const trackIndex = beat[i + 3];
+			const stepIndex  = beat[i + 4];
 			if (stroke > 0) {
 				this.#playNote(instrument, trackIndex, stroke, time);
 			}
