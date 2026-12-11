@@ -721,37 +721,6 @@ html:active-view-transition-type(tracks) {
 }
 html::view-transition-group(*.foreground) { z-index: 1; }
 
-html:active-view-transition-type(nested) {
-	@media (prefers-reduced-motion: no-preference) {
-		--slide: calc(var(--font-size) * 1.5);
-		&:active-view-transition-type(back) { --slide: calc(var(--font-size) * -1.5); }
-	}
-
-	:is(#app-menu:not(:has(.nested[open])), .nested[open]) {
-		box-shadow: none;
-		background: none;
-		border-color: transparent;
-		view-transition-name: dialog;
-
-		& > div > div > .icon:not([value]) { view-transition-name: dialog-close; }
-	}
-}
-html::view-transition-group(dialog) {
-	overflow: clip;
-	background: var(--color-background-base);
-	border-radius: calc(var(--font-size) / 2);
-	box-shadow: 0 0 0 1px var(--color-border-strong), 0 0 calc(var(--font-size) / 2) var(--color-shadow-medium);
-}
-html::view-transition-old(dialog), html::view-transition-new(dialog) {
-	height: 100%;
-	object-fit: none;
-	object-position: top;
-}
-html::view-transition-old(dialog) { animation: .1s ease-in both dialog-out; }
-html::view-transition-new(dialog) { animation: .15s ease-out .1s both dialog-in; }
-@keyframes dialog-out { to { opacity: 0; translate: calc(-1 * var(--slide, 0px)) 0; } }
-@keyframes dialog-in { from { opacity: 0; translate: var(--slide, 0px) 0; } }
-
 @media (prefers-reduced-motion: reduce) {
 	html::view-transition-group(*) { animation-name: none; }
 }
@@ -843,13 +812,33 @@ dialog {
 	&:has(.nested:open) { opacity: 0; }
 
 	.nested {
-		overflow: auto;
+		overflow: clip;
 		anchor-name: --nested;
 		position-anchor: --app-menu;
+		interpolate-size: allow-keywords;
+		height: calc(anchor-size(height) + 2px);
+		transition: height .1s ease, overflow 0s allow-discrete .1s;
 
 		&::backdrop {
 			backdrop-filter: none;
 			background: transparent;
+		}
+
+		& :is(h2, .icon[value="back"]), & > div > :last-child {
+			transition: translate .1s ease-out;
+			@starting-style { translate: calc(var(--font-size) / 2) 0; }
+		}
+
+		&:open {
+			overflow: auto;
+			height: min-content;
+		}
+
+		@starting-style {
+			&:open {
+				overflow: clip;
+				height: calc(anchor-size(height) + 2px);
+			}
 		}
 
 		.content {
