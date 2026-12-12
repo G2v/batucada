@@ -129,7 +129,7 @@ export class Interface {
 
 	set #title(value) {
 		this.#songTitle.textContent = value;
-		document.title = `${value || this.untitled} - ${this.#appName}`;
+		document.title = value ? `${value} - ${this.#appName}` : this.#appName;
 	}
 
 	set #tempo(value) {
