@@ -181,6 +181,7 @@ button {
 input { accent-color: var(--color-stroke-set); }
 
 label:has(:disabled),
+option:disabled,
 button:disabled {
 	opacity: .6;
 }
@@ -652,18 +653,11 @@ hr {
 			text-overflow: ellipsis;
 		}
 
-		select,
-		button {
+		select {
 			min-width: 9em;
 			grid-area: 1 / 1;
 			position: relative;
 			text-overflow: ellipsis;
-		}
-
-		> button {
-			padding-right: .9em;
-			background-position: right center;
-			background-image: var(--icon-arrow-down);
 		}
 
 		#saved-song_draft {
@@ -682,11 +676,6 @@ hr {
 		}
 
 		&:has(#saved-song_draft:not(:empty)) #saved-song_label { visibility: hidden; }
-
-		select:not(:has(option)),
-		select:has(option) + button {
-			display: none;
-		}
 	}
 
 	#tempo {
@@ -1202,7 +1191,7 @@ body > footer {
 		border-color: CanvasText;
 	}
 
-	option:hover {
+	option:enabled:hover {
 		color: CanvasText;
 		background: var(--color-background-strong);
 	}
@@ -1361,12 +1350,11 @@ body > footer {
 			<div id="saved-song">
 				<span id="saved-song_label" aria-hidden="true">Morceaux enregistrés</span>
 				<span id="saved-song_draft" aria-hidden="true"></span>
-				<select aria-labelledby="saved-song_label">
+				<select aria-labelledby="saved-song_label" data-empty="Aucun morceau enregistré">
 					<button aria-label="Morceau">
 						<selectedcontent></selectedcontent>
 					</button>
 				</select>
-				<button aria-labelledby="saved-song_label" data-message="Aucun morceau n'est enregistré."></button>
 			</div>
 			<div id="tempo">
 				<input aria-valuetext="80 BPM" data-template-aria-valuetext="{{bpm}} BPM" title="Tempo" type="range" value="80" min="40" max="140" step="4" autocomplete="off">

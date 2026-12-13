@@ -143,8 +143,10 @@ export class Interface {
 
 	#savedSongsUpdated({ savedSongs }) {
 		if (savedSongs !== undefined) {
-			this.savedSongsSelect.options.length = 0;
-			this.savedSongsSelect.append(...savedSongs.map(({ name }) => new Option(name)));
+			const select = this.savedSongsSelect;
+			select.options.length = 0;
+			select.append(...savedSongs.map(({ name }) => new Option(name)));
+			if (!savedSongs.length) select.add(Object.assign(new Option(select.dataset.empty), { disabled: true }));
 		}
 		this.#renderSavedSong();
 	}
