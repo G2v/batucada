@@ -284,7 +284,7 @@ main {
 	header {
 		padding: .3em 1.2em;
 
-		main:has(#saved-song option:checked) & {
+		main:has(#saved-song option:checked:enabled) & {
 			#titled::after,
 			#untitled::after {
 				mask-image: var(--icon-saved);

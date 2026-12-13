@@ -146,7 +146,7 @@ export class Interface {
 			const select = this.savedSongsSelect;
 			select.options.length = 0;
 			select.append(...savedSongs.map(({ name }) => new Option(name)));
-			if (!savedSongs.length) select.add(Object.assign(new Option(select.dataset.empty), { disabled: true }));
+			if (!savedSongs.length) select.add(Object.assign(new Option(select.dataset.empty, '', true, true), { disabled: true }));
 		}
 		this.#renderSavedSong();
 	}
@@ -154,7 +154,7 @@ export class Interface {
 	#renderSavedSong() {
 		const { title } = this.#song;
 		const { index } = this.#savedSongs;
-		this.savedSongsSelect.selectedIndex = index;
+		if (!this.savedSongsSelect.options[0]?.disabled) this.savedSongsSelect.selectedIndex = index;
 		this.#draftTitle.textContent = index === -1 && this.#savedSongs.has(title) ? title : '';
 	}
 
