@@ -38,9 +38,9 @@ export default class InterfaceAria {
 		this.#defaultPhrase     = config.defaultTrack.phrase;
 		this.#defaultInstrument = config.defaultTrack.instrument;
 		this.#init();
-		this.#describeSavedSongs();
+		this.#describeSavedSongs(savedSongs.list);
 		song.addEventListener('change', ({ detail }) => this.#ready.then(() => this.#render(detail), () => {}));
-		savedSongs.addEventListener('change', ({ detail }) => { if (detail.savedSongs !== undefined) this.#describeSavedSongs(); });
+		savedSongs.addEventListener('change', ({ detail }) => { if (detail.savedSongs !== undefined) this.#describeSavedSongs(detail.savedSongs); });
 		this.#ui.trackList.addEventListener('keydown', (event) => this.#navigate(event));
 		this.#ui.trackList.addEventListener('focusin', (event) => this.#syncTabIndex(event));
 	}
@@ -257,9 +257,8 @@ export default class InterfaceAria {
 		});
 	}
 
-	#describeSavedSongs() {
-		const select  = this.#ui.savedSongsSelect;
-		const [first] = select.options;
-		select.ariaDescribedByElements = first?.disabled ? [first] : null;
+	#describeSavedSongs({ length }) {
+		const select = this.#ui.savedSongsSelect;
+		select.ariaDescribedByElements = length ? null : [...select.options];
 	}
 }
