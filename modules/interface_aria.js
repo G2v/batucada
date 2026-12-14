@@ -37,15 +37,14 @@ export default class InterfaceAria {
 		this.#phraseLabels      = config.phraseLabels;
 		this.#defaultPhrase     = config.defaultTrack.phrase;
 		this.#defaultInstrument = config.defaultTrack.instrument;
-		this.#init();
-		this.#describeSavedSongs(savedSongs.list);
+		this.#init(savedSongs);
 		song.addEventListener('change', ({ detail }) => this.#ready.then(() => this.#render(detail), () => {}));
 		savedSongs.addEventListener('change', ({ detail }) => { if (detail.savedSongs !== undefined) this.#describeSavedSongs(detail.savedSongs); });
 		this.#ui.trackList.addEventListener('keydown', (event) => this.#navigate(event));
 		this.#ui.trackList.addEventListener('focusin', (event) => this.#syncTabIndex(event));
 	}
 
-	#init() {
+	#init(savedSongs) {
 		const track      = this.#ui.trackTemplate;
 		const row        = track.querySelector(InterfaceAria.#scopeRowSelector);
 		const steps      = Array.from(track.querySelectorAll(`[name="${this.#names.step}"]`));
@@ -68,6 +67,8 @@ export default class InterfaceAria {
 			this.#rowNodes[id]   = container.querySelector(InterfaceAria.#scopeRowSelector);
 			this.#sheetNodes[id] = container.querySelector(InterfaceAria.#toolbarSelector);
 		});
+
+		this.#describeSavedSongs(savedSongs.list);
 
 		this.#ready = libraryReady.then(({ instruments }) => {
 			this.#instruments = Object.fromEntries(instruments.map(instrument => [instrument.id, instrument]));
