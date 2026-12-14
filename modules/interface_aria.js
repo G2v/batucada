@@ -28,7 +28,6 @@ export default class InterfaceAria {
 	#templates      = {};
 	#sheetNodes     = [];
 	#verticalRoving = null;
-	#trackInstrument;
 
 	constructor({ parent, config, song, savedSongs }) {
 		this.#ui                = parent;
@@ -39,7 +38,6 @@ export default class InterfaceAria {
 		this.#defaultPhrase     = config.defaultTrack.phrase;
 		this.#defaultInstrument = config.defaultTrack.instrument;
 		this.#init(savedSongs);
-		this.#trackInstrument.closest('dialog').addEventListener('command', (event) => this.#ready.then(() => this.#describeTrackSettings(event), () => {}));
 		song.addEventListener('change', ({ detail }) => this.#ready.then(() => this.#render(detail), () => {}));
 		savedSongs.addEventListener('change', ({ detail }) => { if (detail.savedSongs !== undefined) this.#describeSavedSongs(detail.savedSongs); });
 		this.#ui.trackList.addEventListener('keydown', (event) => this.#navigate(event));
@@ -53,15 +51,12 @@ export default class InterfaceAria {
 		const volume     = track.querySelector(`[name="${this.#names.volume}"]`);
 		const instrument = track.querySelector(`[name="${this.#names.instrument}"]`);
 
-		this.#trackInstrument = document.querySelector('#track-settings-instrument');
-
 		this.#templates = {
 			rowLabel:        InterfaceAria.#readTemplate(row),
 			stepLabels:      steps.map(step => InterfaceAria.#readTemplate(step)),
 			instrumentLabel: InterfaceAria.#readTemplate(instrument),
 			tempoValuetext:  this.#ui.tempoSlider.dataset.templateAriaValuetext,
 			volumeValuetext: volume.dataset.templateAriaValuetext,
-			trackInstrument: { empty: this.#trackInstrument.dataset.templateTextEmpty, filled: this.#trackInstrument.dataset.templateTextFilled },
 		};
 
 		this.#ui.tempoSlider.removeAttribute('data-template-aria-valuetext');
@@ -266,14 +261,5 @@ export default class InterfaceAria {
 	#describeSavedSongs({ length }) {
 		const select = this.#ui.savedSongsSelect;
 		select.ariaDescribedByElements = length ? null : [...select.options];
-	}
-
-	#describeTrackSettings({ command, source }) {
-		if (command !== 'show-modal') return;
-		const { instrument }    = this.#song.tracks[this.#ui.getTrackIndex(this.#ui.getTrack(source))];
-		const { empty, filled } = this.#templates.trackInstrument;
-		this.#trackInstrument.textContent = this.#hasInstrument(instrument)
-			? InterfaceAria.#format(filled, { [InterfaceAria.#instrumentToken]: this.#instruments[instrument].name.toLowerCase() })
-			: empty;
 	}
 }
