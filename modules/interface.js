@@ -139,7 +139,7 @@ export class Interface {
 
 	get #songTitle()  { return this.#nodes.songTitle  ??= this.container.querySelector('#titled'); }
 	get #tempoValue() { return this.#nodes.tempoValue ??= this.container.querySelector('#tempo span'); }
-	get #draftTitle() { return this.#nodes.draftTitle ??= this.container.querySelector('#saved-song_draft'); }
+	get #draftTitle() { return this.#nodes.draftTitle ??= this.container.querySelector('#saved-song cite'); }
 
 	#savedSongsUpdated({ savedSongs }) {
 		if (savedSongs !== undefined) {

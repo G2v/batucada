@@ -647,7 +647,7 @@ hr {
 		display: grid;
 
 		#saved-song_label,
-		#saved-song_draft {
+		cite {
 			min-width: 0;
 			overflow: clip;
 			grid-area: 1 / 1;
@@ -664,7 +664,7 @@ hr {
 			text-overflow: ellipsis;
 		}
 
-		#saved-song_draft {
+		cite {
 			padding-left: 0;
 			color: var(--color-text-faded);
 
@@ -678,7 +678,7 @@ hr {
 			&:empty { display: none; }
 		}
 
-		&:has(#saved-song_draft:not(:empty)) #saved-song_label { visibility: hidden; }
+		&:has(cite:not(:empty)) #saved-song_label { visibility: hidden; }
 	}
 
 	#tempo {
@@ -1352,7 +1352,7 @@ body > footer {
 		<section id="controls" aria-label="Boutons de contrôle">
 			<div id="saved-song">
 				<span id="saved-song_label" aria-hidden="true">Morceaux enregistrés</span>
-				<cite id="saved-song_draft" aria-hidden="true"></cite>
+				<cite aria-hidden="true"></cite>
 				<select aria-labelledby="saved-song_label" data-empty="Aucun morceau enregistré">
 					<button aria-label="Morceau">
 						<selectedcontent></selectedcontent>
