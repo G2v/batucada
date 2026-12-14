@@ -22,7 +22,7 @@ export default class InterfaceApp {
 			href:        `mailto:${about.email}`,
 			textContent: about.email,
 		});
-		aboutDialog.querySelector('#version_number').textContent = version;
+		aboutDialog.querySelector('#version > span').textContent = version;
 		aboutDialog.addEventListener('command', (event) => this.#aboutCommands(event));
 
 		const saved = JSON.parse(localStorage.preferences ?? '{}');
