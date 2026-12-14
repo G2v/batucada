@@ -35,7 +35,6 @@ export default class InterfaceSavedSongs {
 		this.#appMenuButton    = document.querySelector('[commandfor="app-menu"]');
 
 		const savedSongsDeleteDialog = this.#savedSongsDialog.querySelector('#saved-songs-delete');
-		const savedSong              = this.#ui.container.querySelector('#saved-song');
 
 		this.#savedSongsDialog.addEventListener('command',    (event) => this.#savedSongsDialogCommands(event));
 		this.#songEditDialog.addEventListener('submit',       (event) => this.#saveEdit(event));
@@ -43,7 +42,6 @@ export default class InterfaceSavedSongs {
 		this.#ui.savedSongsSelect.addEventListener('change',  (event) => this.#savedSongSelected(event));
 		this.#ui.savedSongsSelect.addEventListener('focusin', (event) => this.#focusDraftOrigin(event));
 		savedSongsDeleteDialog.addEventListener('command',    (event) => this.#confirmDialogCommands(event));
-		savedSong.addEventListener('click',                   () => this.#explainEmptyList());
 	}
 
 	#savedSongSelected(event) {
@@ -55,11 +53,6 @@ export default class InterfaceSavedSongs {
 		if (select.selectedIndex !== -1 || !(target instanceof HTMLOptionElement) || relatedTarget instanceof HTMLOptionElement) return;
 		const { title } = this.#song;
 		[...select.options].find(option => option.text === title)?.focus();
-	}
-
-	#explainEmptyList() {
-		const select = this.#ui.savedSongsSelect;
-		if (select.disabled) showToast(select.dataset.message);
 	}
 
 	#savedSongsDialogCommands(event) {

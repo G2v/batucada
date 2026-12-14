@@ -146,7 +146,7 @@ export class Interface {
 			const select = this.savedSongsSelect;
 			select.options.length = 0;
 			select.append(...savedSongs.map(({ name }) => new Option(name)));
-			select.disabled = !savedSongs.length;
+			if (!savedSongs.length) select.add(Object.assign(new Option(select.dataset.empty), { disabled: true }));
 		}
 		this.#renderSavedSong();
 	}
