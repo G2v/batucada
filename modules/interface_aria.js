@@ -29,7 +29,7 @@ export default class InterfaceAria {
 	#sheetNodes     = [];
 	#verticalRoving = null;
 
-	constructor({ parent, config, song }) {
+	constructor({ parent, config, song, savedSongs }) {
 		this.#ui                = parent;
 		this.#song              = song;
 		this.#names             = config.names;
@@ -38,7 +38,9 @@ export default class InterfaceAria {
 		this.#defaultPhrase     = config.defaultTrack.phrase;
 		this.#defaultInstrument = config.defaultTrack.instrument;
 		this.#init();
+		this.#describeSavedSongs();
 		song.addEventListener('change', ({ detail }) => this.#ready.then(() => this.#render(detail), () => {}));
+		savedSongs.addEventListener('change', ({ detail }) => { if (detail.savedSongs !== undefined) this.#describeSavedSongs(); });
 		this.#ui.trackList.addEventListener('keydown', (event) => this.#navigate(event));
 		this.#ui.trackList.addEventListener('focusin', (event) => this.#syncTabIndex(event));
 	}
@@ -253,5 +255,11 @@ export default class InterfaceAria {
 		this.#ui.volumes[id].ariaValueText = InterfaceAria.#format(this.#templates.volumeValuetext, {
 			[InterfaceAria.#volumeToken]: percent
 		});
+	}
+
+	#describeSavedSongs() {
+		const select  = this.#ui.savedSongsSelect;
+		const [first] = select.options;
+		select.ariaDescribedByElements = first?.disabled ? [first] : null;
 	}
 }
