@@ -41,6 +41,7 @@ export default class InterfaceSavedSongs {
 		this.#songEditDialog.addEventListener('command',      (event) => this.#openEdit(event));
 		this.#ui.savedSongsSelect.addEventListener('change',  (event) => this.#savedSongSelected(event));
 		this.#ui.savedSongsSelect.addEventListener('focusin', (event) => this.#focusDraftOrigin(event));
+		this.#ui.savedSongsSelect.addEventListener('keydown', (event) => this.#openEmptyList(event));
 		savedSongsDeleteDialog.addEventListener('command',    (event) => this.#confirmDialogCommands(event));
 	}
 
@@ -53,6 +54,13 @@ export default class InterfaceSavedSongs {
 		if (select.selectedIndex !== -1 || !(target instanceof HTMLOptionElement) || relatedTarget instanceof HTMLOptionElement) return;
 		const { title } = this.#song;
 		[...select.options].find(option => option.text === title)?.focus();
+	}
+
+	#openEmptyList(event) {
+		const select = event.currentTarget;
+		if (!['ArrowUp', 'ArrowDown'].includes(event.key) || select.querySelector('option:enabled')) return;
+		event.preventDefault();
+		if (!select.matches(':open')) select.showPicker();
 	}
 
 	#savedSongsDialogCommands(event) {
