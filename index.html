@@ -1537,10 +1537,10 @@ body > footer {
 						data-cancel-success="L'import a été annulé."
 						data-cancel-failure="⚠️ Impossible d'annuler l'import.">Importer des morceaux</button>
 					<button commandfor="saved-songs-delete" command="show-modal">Supprimer tous les morceaux</button>
-					<dialog id="saved-songs-delete" role="alertdialog" aria-labelledby="saved-songs-delete_question" aria-describedby="saved-songs-delete_consequence" class="confirm">
+					<dialog id="saved-songs-delete" aria-label="Confirmation" class="confirm">
 						<div>
-							<p id="saved-songs-delete_question">Supprimer tous les morceaux ?</p>
-							<p id="saved-songs-delete_consequence">Cette action ne pourra pas être annulée.</p>
+							<p>Supprimer tous les morceaux ?</p>
+							<p>Cette action ne pourra pas être annulée.</p>
 							<div class="actions">
 								<button commandfor="saved-songs-delete" command="close" value="back">Annuler</button>
 								<button commandfor="saved-songs-delete" command="close" value="delete"
@@ -1564,10 +1564,10 @@ body > footer {
 					<button commandfor="instruments" command="--import"
 						data-failure="⚠️ Impossible de charger la bibliothèque.">Charger une bibliothèque</button>
 					<button commandfor="instruments-restore" command="show-modal">Restaurer la bibliothèque par défaut</button>
-					<dialog id="instruments-import" role="alertdialog" aria-labelledby="instruments-import_question" aria-describedby="instruments-import_consequence" class="confirm">
+					<dialog id="instruments-import" aria-label="Confirmation" class="confirm">
 						<div>
-							<p id="instruments-import_question">Charger la bibliothèque ?</p>
-							<p id="instruments-import_consequence">Cela remplace les instruments actuels.</p>
+							<p>Charger la bibliothèque ?</p>
+							<p>Cela remplace les instruments actuels.</p>
 							<div class="actions">
 								<button commandfor="instruments-import" command="close" value="back">Annuler</button>
 								<button commandfor="instruments-import" command="close" value="import"
@@ -1575,10 +1575,10 @@ body > footer {
 							</div>
 						</div>
 					</dialog>
-					<dialog id="instruments-restore" role="alertdialog" aria-labelledby="instruments-restore_question" aria-describedby="instruments-restore_consequence" class="confirm">
+					<dialog id="instruments-restore" aria-label="Confirmation" class="confirm">
 						<div>
-							<p id="instruments-restore_question">Restaurer la bibliothèque par défaut ?</p>
-							<p id="instruments-restore_consequence">Cela remplace les instruments actuels.</p>
+							<p>Restaurer la bibliothèque par défaut ?</p>
+							<p>Cela remplace les instruments actuels.</p>
 							<div class="actions">
 								<button commandfor="instruments-restore" command="close" value="back">Annuler</button>
 								<button commandfor="instruments-restore" command="close" value="restore"
