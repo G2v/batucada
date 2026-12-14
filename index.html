@@ -316,7 +316,7 @@ main {
 			#titled:empty, #titled:not(:empty) + #untitled { display: none; }
 		}
 
-		& > span {
+		& > output {
 			font-size: 0;
 			display: block;
 		}
@@ -666,7 +666,6 @@ hr {
 
 		#saved-song_draft {
 			padding-left: 0;
-			font-style: italic;
 			color: var(--color-text-faded);
 
 			&::before {
@@ -1051,7 +1050,7 @@ dialog {
 		grid-template-columns: auto auto 1fr;
 	}
 
-	#update {
+	output {
 		justify-self: center;
 
 		> span, > button {
@@ -1298,7 +1297,7 @@ body > footer {
 				if (tracks) document.documentElement.style.setProperty('--tracks-count', tracks);
 			}
 			</script>
-			<span role="status"><span id="saved">Morceau enregistré</span><span id="unsaved">Morceau non enregistré</span></span>
+			<output><span id="saved">Morceau enregistré</span><span id="unsaved">Morceau non enregistré</span></output>
 			<button title="Gérer le morceau" command="show-modal" commandfor="song-edit">Gérer le morceau</button>
 		</header>
 		<table aria-labelledby="title">
@@ -1353,7 +1352,7 @@ body > footer {
 		<section id="controls" aria-label="Boutons de contrôle">
 			<div id="saved-song">
 				<span id="saved-song_label" aria-hidden="true">Morceaux enregistrés</span>
-				<span id="saved-song_draft" aria-hidden="true"></span>
+				<cite id="saved-song_draft" aria-hidden="true"></cite>
 				<select aria-labelledby="saved-song_label" data-empty="Aucun morceau enregistré">
 					<button aria-label="Morceau">
 						<selectedcontent></selectedcontent>
@@ -1606,11 +1605,11 @@ body > footer {
 					<p id="contact">Contact : <a></a></p>
 					<p id="version">Version :
 						<span id="version_number"></span>
-						<span id="update" data-state="search" aria-live="polite">
+						<output data-state="search">
 							<span id="update_search">Recherche…</span>
 							<span id="update_none">À jour</span>
 							<button commandfor="about" command="close" value="update">Mettre à jour</button>
-						</span>
+						</output>
 					</p>
 				</div>
 			</div>
