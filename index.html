@@ -181,7 +181,7 @@ button {
 input { accent-color: var(--color-stroke-set); }
 
 label:has(:disabled),
-option:disabled,
+#saved-song:has(:disabled),
 button:disabled {
 	opacity: .6;
 }
@@ -676,6 +676,8 @@ hr {
 		}
 
 		&:has(#saved-song_draft:not(:empty)) #saved-song_label { visibility: hidden; }
+
+		select:disabled { pointer-events: none; }
 	}
 
 	#tempo {
@@ -1191,7 +1193,7 @@ body > footer {
 		border-color: CanvasText;
 	}
 
-	option:enabled:hover {
+	option:hover {
 		color: CanvasText;
 		background: var(--color-background-strong);
 	}
@@ -1350,7 +1352,7 @@ body > footer {
 			<div id="saved-song">
 				<span id="saved-song_label" aria-hidden="true">Morceaux enregistrés</span>
 				<span id="saved-song_draft" aria-hidden="true"></span>
-				<select aria-labelledby="saved-song_label" data-empty="Aucun morceau enregistré">
+				<select aria-labelledby="saved-song_label" disabled data-message="Aucun morceau enregistré. Pour en ajouter un : Gérer le morceau, puis Enregistrer le morceau.">
 					<button aria-label="Morceau">
 						<selectedcontent></selectedcontent>
 					</button>
