@@ -295,6 +295,10 @@ main {
 				background-color: var(--color-stroke-set);
 			}
 
+			@media (prefers-reduced-motion: no-preference) {
+				#titled::before, #untitled::before { animation-name: saved; }
+			}
+
 			#saved { visibility: inherit; }
 			#unsaved { visibility: hidden; }
 		}
@@ -303,12 +307,34 @@ main {
 			line-height: 1.2;
 			text-wrap: balance;
 
-			#titled, #untitled { anchor-name: --title; }
+			#titled, #untitled {
+				isolation: isolate;
+				anchor-name: --title;
+			}
+
+			#titled::before,
+			#untitled::before {
+				opacity: 0;
+				z-index: -1;
+				content: '';
+				width: 1.4em;
+				aspect-ratio: 1;
+				position: absolute;
+				border-radius: 50%;
+				top: anchor(center);
+				translate: -50% -50%;
+				pointer-events: none;
+				position-anchor: --bookmark;
+				left: calc(anchor(left) + .78em);
+				background-color: var(--color-stroke-set);
+				@media (prefers-reduced-motion: no-preference) { animation: unsaved .6s ease-out; }
+			}
 
 			#titled::after,
 			#untitled::after {
 				content: '';
 				padding-left: 1.2em;
+				anchor-name: --bookmark;
 				background-color: currentColor;
 				mask: var(--icon-unsaved) no-repeat left center / 1.6em;
 			}
@@ -580,6 +606,16 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 		grid-template-rows: 1em var(--step-height) 1fr;
 		.instrument, .settings, .volume { grid-area: 2 / auto; }
 	}
+}
+
+@keyframes saved {
+	from { opacity: .4; scale: .3; }
+	to { scale: 1.6; }
+}
+
+@keyframes unsaved {
+	from { opacity: .4; scale: .3; }
+	to { scale: 1.6; }
 }
 
 @keyframes trashed {
