@@ -295,8 +295,12 @@ main {
 				background-color: var(--color-stroke-set);
 			}
 
-			@media (prefers-reduced-motion: no-preference) {
-				#titled::before, #untitled::before { animation-name: saved; }
+			#titled::before,
+			#untitled::before {
+				scale: 1;
+				opacity: .4;
+				transition: none;
+				visibility: hidden;
 			}
 
 			#saved { visibility: inherit; }
@@ -315,6 +319,7 @@ main {
 			#titled::before,
 			#untitled::before {
 				opacity: 0;
+				scale: 1.2;
 				z-index: -1;
 				content: '';
 				width: 1.4em;
@@ -325,7 +330,7 @@ main {
 				position-area: center;
 				position-anchor: --bookmark;
 				background-color: var(--color-stroke-set);
-				@media (prefers-reduced-motion: no-preference) { animation: unsaved .6s ease-out; }
+				@media (prefers-reduced-motion: no-preference) { transition: .6s ease-out; }
 			}
 
 			#titled::after,
@@ -604,16 +609,6 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 		grid-template-rows: 1em var(--step-height) 1fr;
 		.instrument, .settings, .volume { grid-area: 2 / auto; }
 	}
-}
-
-@keyframes saved {
-	from { opacity: .4; }
-	to { scale: 1.6; }
-}
-
-@keyframes unsaved {
-	from { opacity: .4; }
-	to { scale: 1.6; }
 }
 
 @keyframes trashed {
