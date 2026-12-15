@@ -96,7 +96,8 @@ export default class InterfaceSavedSongs {
 				this.#songEditDialog.close();
 				const url = this.#navigation.shareUrl;
 				if (navigator.share) {
-					try { await navigator.share({ url: url.toString() }); } catch {}
+					const title = document.title;
+					try { await navigator.share({ title, text: title, url: url.toString() }); } catch {}
 				} else {
 					await navigator.clipboard.writeText(url.toString());
 					showToast(messages.failure);
