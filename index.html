@@ -295,14 +295,6 @@ main {
 				background-color: var(--color-stroke-set);
 			}
 
-			#titled::before,
-			#untitled::before {
-				scale: 1;
-				opacity: .4;
-				transition: none;
-				visibility: hidden;
-			}
-
 			#saved { visibility: inherit; }
 			#unsaved { visibility: hidden; }
 		}
@@ -311,33 +303,12 @@ main {
 			line-height: 1.2;
 			text-wrap: balance;
 
-			#titled, #untitled {
-				isolation: isolate;
-				anchor-name: --title;
-			}
-
-			#titled::before,
-			#untitled::before {
-				opacity: 0;
-				scale: 1.2;
-				z-index: -1;
-				content: '';
-				width: 1.4em;
-				aspect-ratio: 1;
-				translate: .18em;
-				position: absolute;
-				border-radius: 50%;
-				position-area: center;
-				position-anchor: --bookmark;
-				background-color: var(--color-stroke-set);
-				@media (prefers-reduced-motion: no-preference) { transition: .6s ease-out; }
-			}
+			#titled, #untitled { anchor-name: --title; }
 
 			#titled::after,
 			#untitled::after {
 				content: '';
 				padding-left: 1.2em;
-				anchor-name: --bookmark;
 				background-color: currentColor;
 				mask: var(--icon-unsaved) no-repeat left center / 1.6em;
 			}
