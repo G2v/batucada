@@ -24,7 +24,7 @@ export class Audio extends EventTarget {
 	#playRequest     = null;
 	#instruments     = {};
 	#audioStream     = new AudioStream();
-	#activeSources   = new Set();
+	#activeSources   = new Map();
 	#panByInstrument = {};
 
 	constructor({ config, song }) {
@@ -91,9 +91,10 @@ export class Audio extends EventTarget {
 		else if (this.#playing) this.#audioStream.play();
 	}
 
-	#songChanged({ tempo, tracks, steps, volumes, reset }) {
+	#songChanged({ tempo, tracks, steps, volumes, reset, trashed }) {
 		if (reset) this.#muteSchedulesNotes();
-		volumes.forEach((id) => this.#updateGain(id));
+		if (trashed !== undefined) this.#muteTrack(trashed);
+		volumes.forEach((id) => { if (id !== trashed) this.#updateGain(id); });
 		if (tempo || tracks.size || steps.size) this.#postSong();
 		if (tracks.size) this.#updatePans();
 	}
@@ -253,7 +254,7 @@ export class Audio extends EventTarget {
 		const sound  = new AudioBufferSourceNode(this.#audioContext, { buffer, detune });
 		sound.connect(this.#gainNodes[gainIndex]);
 		sound.start(time);
-		this.#activeSources.add(sound);
+		this.#activeSources.set(sound, gainIndex);
 		sound.addEventListener('ended', () => {
 			this.#activeSources.delete(sound);
 			this.#suspendIfSilent();
@@ -262,14 +263,25 @@ export class Audio extends EventTarget {
 
 	#muteSchedulesNotes() {
 		if (!this.#activeSources.size) return;
-		const { gain } = this.#masterGain;
+		const end = this.#fadeToSilence(this.#masterGain.gain, 1);
+		for (const source of this.#activeSources.keys()) source.stop(end);
+	}
+
+	#muteTrack(id) {
+		const sources = [...this.#activeSources].filter(([, track]) => track === id);
+		if (!sources.length) return this.#updateGain(id);
+		const end = this.#fadeToSilence(this.#gainNodes[id].gain, this.#gainOf(id));
+		for (const [source] of sources) source.stop(end);
+	}
+
+	#fadeToSilence(gain, restore) {
 		const now = this.#audioContext.currentTime;
 		const end = now + Audio.#fadeOut;
 		gain.cancelScheduledValues(now);
 		gain.setValueAtTime(gain.value, now);
 		gain.linearRampToValueAtTime(0, end);
-		gain.setValueAtTime(1, end);
-		for (const source of this.#activeSources) source.stop(end);
+		gain.setValueAtTime(restore, end);
+		return end;
 	}
 
 	static #toMono(buffer) {
