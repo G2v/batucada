@@ -132,7 +132,7 @@ export class Navigation {
 			}
 		}
 
-		navigation.navigate(nextUrl, { history: isDraft ? 'replace' : 'push', info: { action } });
+		navigation.navigate(nextUrl, { history: isDraft && action !== 'reset' ? 'replace' : 'push', info: { action } });
 	}
 
 	#isSameSavedSong(entry) {
