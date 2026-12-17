@@ -148,7 +148,7 @@ export default class InterfaceInstruments {
 	}
 
 	static async #validateIcon(dataUrl) {
-		if (!CSS.supports('mask-image', `url('${dataUrl}')`)) throw new Error('Invalid CSS url');
+		if (!/^data:image\//.test(dataUrl)) throw new Error('Not a data:image url');
 		return new Promise((resolve, reject) => {
 			const img = new Image();
 			img.onload = () => resolve(img);

@@ -7,10 +7,11 @@ export function buildStyles() {
 
 	return libraryReady.then(({ instruments }) => {
 		const [first, ...rest] = instruments;
-		const step = `[name="${config.names.step}"]`;
-		let rules  = `.track ${step}:not([value="0"])::before { mask-image: url('${first.strokes[0].icon}') }`;
+		const step   = `[name="${config.names.step}"]`;
+		const quoted = value => `"${CSS.escape(value)}"`;
+		let rules    = `.track ${step}:not([value="0"])::before { mask-image: url(${quoted(first.strokes[0].icon)}) }`;
 		for (const { id, strokes } of rest) {
-			rules += strokes.map(({ icon }, j) => `.track[data-instrument="${id}"] ${step}[value="${j + 1}"]::before { mask-image: url('${icon}') }`).join(' ');
+			rules += strokes.map(({ icon }, j) => `.track[data-instrument=${quoted(id)}] ${step}[value="${j + 1}"]::before { mask-image: url(${quoted(icon)}) }`).join(' ');
 		}
 		stylesheet.replaceSync(rules);
 	});
