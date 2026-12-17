@@ -33,7 +33,6 @@ export default class InterfaceSwap {
 		}
 		this.#ui.container.classList.add(InterfaceSwap.#trashClass);
 		event.dataTransfer.setData('text/plain', index);
-		event.dataTransfer.setDragImage(event.target, 0, 15);
 		event.dataTransfer.effectAllowed = 'move';
 	}
 
