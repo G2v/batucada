@@ -20,8 +20,8 @@ export default class InterfaceInstruments {
 
 		const restoreConfirmDialog = this.#instrumentsDialog.querySelector('#instruments-restore');
 
-		this.#importConfirmDialog.addEventListener('command', (event) => this.#confirmImportCommand(event));
-		restoreConfirmDialog.addEventListener('command',      (event) => this.#confirmRestoreCommand(event));
+		this.#importConfirmDialog.addEventListener('command', (event) => this.#confirmCommand(event));
+		restoreConfirmDialog.addEventListener('command',      (event) => this.#confirmCommand(event));
 		this.#instrumentsDialog.addEventListener('command',   (event) => this.#instrumentsDialogCommands(event));
 	}
 
@@ -40,16 +40,12 @@ export default class InterfaceInstruments {
 		this.#instrumentsRestoreButton.hidden = !await hasUserLibrary();
 	}
 
-	#confirmImportCommand(event) {
-		if (event.source.value === 'import') {
-			this.#instrumentsImport(event.source.dataset);
-		}
-	}
-
-	#confirmRestoreCommand(event) {
-		if (event.source.value === 'restore') {
-			this.#instrumentsRestore(event.source.dataset);
-		}
+	#confirmCommand({ source }) {
+		const writes = {
+			import:  () => writeUserLibrary(this.#pendingImport),
+			restore: deleteUserLibrary,
+		};
+		if (writes[source.value]) this.#replaceLibrary(writes[source.value], source.dataset);
 	}
 
 	async #instrumentsExport() {
@@ -63,10 +59,6 @@ export default class InterfaceInstruments {
 		const content = JSON.stringify(library, null, 2);
 		const filename = `instruments-${library.name}-${library.version}.json`;
 		if (await downloadFile(filename, content)) this.#instrumentsDialog.close();
-	}
-
-	#instrumentsRestore(messages) {
-		return this.#replaceLibrary(deleteUserLibrary, messages);
 	}
 
 	async #libraryCheck(messages) {
@@ -127,10 +119,6 @@ export default class InterfaceInstruments {
 			this.#instrumentsDialog.close();
 			showToast(messages.failure);
 		}
-	}
-
-	#instrumentsImport(messages) {
-		return this.#replaceLibrary(() => writeUserLibrary(this.#pendingImport), messages);
 	}
 
 	async #replaceLibrary(write, { failure }) {

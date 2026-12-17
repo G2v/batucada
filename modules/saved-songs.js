@@ -1,6 +1,6 @@
 import storage from '../config/storage.js';
 import { readData, writeData } from './data.js';
-import { defaultSetValue, isValidSet, isValidTempo, normalizeName } from './song-url.js';
+import { defaultSetValue, isValidSavedSong, isValidTempo, normalizeName } from './song-url.js';
 
 export class SavedSongs extends EventTarget {
 	static #newNameActions = Object.freeze(['save', 'copy']);
@@ -10,7 +10,7 @@ export class SavedSongs extends EventTarget {
 	#current;
 	#lastModified;
 	#index              = -1;
-	#savedSongs         = null;
+	#savedSongs         = [];
 	#lastAction         = null;
 	#persistRequested   = false;
 
@@ -30,7 +30,7 @@ export class SavedSongs extends EventTarget {
 	}
 
 	at(index) {
-		return this.#savedSongs?.at(index);
+		return this.#savedSongs.at(index);
 	}
 
 	get lastModified() {
@@ -42,18 +42,18 @@ export class SavedSongs extends EventTarget {
 	}
 
 	indexOf({ value, name }) {
-		return name ? this.#savedSongs?.findIndex(savedSong => savedSong.value === value && savedSong.name === name) ?? -1 : -1;
+		return name ? this.#savedSongs.findIndex(savedSong => savedSong.value === value && savedSong.name === name) : -1;
 	}
 
 	has(name) {
-		return this.#savedSongs?.some(savedSong => savedSong.name === name) ?? false;
+		return this.#savedSongs.some(savedSong => savedSong.name === name);
 	}
 
 	adjacentIndex(name, direction) {
 		const target = { name };
 		return direction > 0
-			? Math.max(0, this.#savedSongs?.findIndex(savedSong => SavedSongs.#byName(savedSong, target) > 0) ?? -1)
-			: this.#savedSongs?.findLastIndex(savedSong => SavedSongs.#byName(savedSong, target) < 0) ?? -1;
+			? Math.max(0, this.#savedSongs.findIndex(savedSong => SavedSongs.#byName(savedSong, target) > 0))
+			: this.#savedSongs.findLastIndex(savedSong => SavedSongs.#byName(savedSong, target) < 0);
 	}
 
 	validate(action, name) {
@@ -64,6 +64,7 @@ export class SavedSongs extends EventTarget {
 	}
 
 	async edit(action, name) {
+		await this.#load();
 		const currentData = this.#savedSongs;
 		const data        = currentData.map(savedSong => ({ ...savedSong }));
 		const isNewName   = SavedSongs.#newNameActions.includes(action);
@@ -98,7 +99,7 @@ export class SavedSongs extends EventTarget {
 		const { data, title } = this.#lastAction;
 		this.#lastAction = null;
 		await this.#saveData(data);
-		this.#update({ savedSongs: data, title: title ?? null });
+		this.#update({ savedSongs: data, title });
 	}
 
 	async deleteAll() {
@@ -109,6 +110,7 @@ export class SavedSongs extends EventTarget {
 
 	async import(data) {
 		if (!Array.isArray(data)) throw new Error();
+		await this.#load();
 		const currentData = this.#savedSongs;
 		const newData     = currentData.map(savedSong => ({ ...savedSong }));
 		const values      = new Map(currentData.map(({ name, value }) => [name, value]));
@@ -117,10 +119,10 @@ export class SavedSongs extends EventTarget {
 		let importedCount = 0;
 
 		for (const item of data) {
-			const originalName = typeof item?.name === 'string' ? normalizeName(item.name) : '';
-			const value        = item?.value;
-			const tempo        = isValidTempo(item?.tempo) ? item.tempo : undefined;
-			if (!originalName || !isValidSet(value)) continue;
+			if (!isValidSavedSong(item)) continue;
+			const originalName = normalizeName(item.name);
+			const value        = item.value;
+			const tempo        = isValidTempo(item.tempo) ? item.tempo : undefined;
 			validCount++;
 			if (known.has(`${originalName}\n${value}`)) continue;
 
@@ -154,7 +156,8 @@ export class SavedSongs extends EventTarget {
 	async #read(response) {
 		const lastModified = response.headers.get('last-modified');
 		this.#lastModified = lastModified ? new Date(lastModified) : null;
-		this.#update({ savedSongs: await response.json() });
+		const data = await response.json();
+		this.#update({ savedSongs: Array.isArray(data) ? data.filter(isValidSavedSong) : [] });
 	}
 
 	#sync() {

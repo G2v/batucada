@@ -16,13 +16,13 @@ export default class InterfaceApp {
 
 		const preferencesForm = document.querySelector('#preferences form');
 		const aboutDialog     = document.querySelector('#about');
-		this.#aboutUpdate     = aboutDialog.querySelector('#update');
+		this.#aboutUpdate     = aboutDialog.querySelector('output');
 
 		Object.assign(aboutDialog.querySelector('#contact a'), {
 			href:        `mailto:${about.email}`,
 			textContent: about.email,
 		});
-		aboutDialog.querySelector('#version_number').textContent = version;
+		aboutDialog.querySelector('#version > span').textContent = version;
 		aboutDialog.addEventListener('command', (event) => this.#aboutCommands(event));
 
 		const saved = JSON.parse(localStorage.preferences ?? '{}');

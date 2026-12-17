@@ -48,7 +48,7 @@ function buildMasterTrack(template) {
 	return track;
 }
 
-export function buildTracks(template, start = 0, end = config.tracksLength) {
+export function buildTracks(template, start, end = config.tracksLength) {
 	const { names } = config;
 
 	masterTrack ??= buildMasterTrack(template);

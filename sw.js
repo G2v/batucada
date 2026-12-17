@@ -12,6 +12,7 @@ const assets = [
 	'./config/about.js',
 	'./config/storage.js',
 	'./modules/audio.js',
+	'./modules/audio_stream.js',
 	'./modules/audio_worker.js',
 	'./modules/build-config.js',
 	'./modules/data.js',
@@ -78,7 +79,7 @@ self.addEventListener('fetch', event => {
 				.then(response => {
 					if (response.ok) {
 						const responseClone = response.clone();
-						caches.open(appCache).then(cache => cache.put(canonical.href, responseClone));
+						event.waitUntil(caches.open(appCache).then(cache => cache.put(canonical.href, responseClone)));
 					}
 					return response;
 				})

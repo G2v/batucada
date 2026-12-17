@@ -129,7 +129,7 @@ export class Interface {
 
 	set #title(value) {
 		this.#songTitle.textContent = value;
-		document.title = `${value || this.untitled} - ${this.#appName}`;
+		document.title = value ? `${value} - ${this.#appName}` : this.#appName;
 	}
 
 	set #tempo(value) {
@@ -139,12 +139,14 @@ export class Interface {
 
 	get #songTitle()  { return this.#nodes.songTitle  ??= this.container.querySelector('#titled'); }
 	get #tempoValue() { return this.#nodes.tempoValue ??= this.container.querySelector('#tempo span'); }
-	get #draftTitle() { return this.#nodes.draftTitle ??= this.container.querySelector('#saved-song_draft'); }
+	get #draftTitle() { return this.#nodes.draftTitle ??= this.container.querySelector('#saved-song cite'); }
 
 	#savedSongsUpdated({ savedSongs }) {
 		if (savedSongs !== undefined) {
-			this.savedSongsSelect.options.length = 0;
-			this.savedSongsSelect.append(...savedSongs.map(({ name }) => new Option(name || this.untitled)));
+			const select = this.savedSongsSelect;
+			select.options.length = 0;
+			select.append(...savedSongs.map(({ name }) => new Option(name)));
+			if (!savedSongs.length) select.add(Object.assign(new Option(select.dataset.empty), { disabled: true }));
 		}
 		this.#renderSavedSong();
 	}

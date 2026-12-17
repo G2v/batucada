@@ -1,11 +1,9 @@
-import { libraryReady, readLibrarySounds } from './instruments.js';
+import { libraryReady, readLibraryBuffers } from './instruments.js';
+import { AudioStream } from './audio_stream.js';
 
 export class Audio extends EventTarget {
 	static #detuneRange  = 10;
 	static #fadeOut      = 0.05;
-	static #decodeBase64 = Uint8Array.fromBase64
-		? (base64) => Uint8Array.fromBase64(base64)
-		: (base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
 
 	#song;
 	#worker;
@@ -14,19 +12,20 @@ export class Audio extends EventTarget {
 	#gainNodes;
 	#masterGain;
 	#preferences;
-	#audioStream;
 	#audioContext;
 	#volumeToGain;
 	#trackResolution;
 
-	#playing          = false;
-	#startTime        = 0;
-	#audioReady       = null;
-	#hiddenTimer      = null;
-	#instruments      = {};
-	#activeSources    = new Set();
-	#origin           = null;
-	#panByInstrument  = {};
+	#origin          = null;
+	#playing         = false;
+	#startTime       = 0;
+	#audioReady      = null;
+	#hiddenSince     = null;
+	#playRequest     = null;
+	#instruments     = {};
+	#audioStream     = new AudioStream();
+	#activeSources   = new Set();
+	#panByInstrument = {};
 
 	constructor({ config, song }) {
 		super();
@@ -37,8 +36,10 @@ export class Audio extends EventTarget {
 
 		if (navigator.audioSession) navigator.audioSession.type = 'playback';
 
-		document.addEventListener('visibilitychange', () => this.#handleVisibilityChange());
-		document.addEventListener('freeze',           () => this.#playing && this.#stopHiddenPlay());
+		document.addEventListener('visibilitychange', () => this.#resetHiddenTime());
+		document.addEventListener('freeze',           () => this.stop());
+		this.#audioStream.addEventListener('pause',   () => this.stop());
+		this.#audioStream.addEventListener('play',    () => this.play());
 
 		this.#worker           = new Worker(new URL('./audio_worker.js', import.meta.url));
 		this.#worker.onmessage = (event) => this.#handleWorkerMessage(event.data);
@@ -47,21 +48,18 @@ export class Audio extends EventTarget {
 		song.addEventListener('change', ({ detail }) => this.#songChanged(detail));
 
 		this.#loadInstrumentsLibrary().catch(() => {});
-		this.#sounds = Audio.#fetchInstrumentSounds();
+		this.#sounds = readLibraryBuffers();
 	}
 
 	restart() {
 		this.#startTime = performance.now();
+		this.#resetHiddenTime();
 		if (this.#playing) {
 			this.#muteSchedulesNotes();
 			this.#worker.postMessage({ action: 'stop' });
 			this.#startWorker(this.#audioContext.currentTime + Audio.#fadeOut);
 		}
 		this.dispatchEvent(new Event('restart'));
-	}
-
-	unlock() {
-		this.#startAudio();
 	}
 
 	prepare() {
@@ -71,7 +69,7 @@ export class Audio extends EventTarget {
 	}
 
 	async preview(index, stroke) {
-		await this.#startAudio();
+		await this.startAudio();
 		if (!this.#preferences.strokePreview || this.#playing || stroke === 0) return;
 		const id = index / this.#trackResolution | 0;
 		this.#playNote(this.#song.tracks[id].instrument, id, stroke);
@@ -89,12 +87,13 @@ export class Audio extends EventTarget {
 		const oldPreferences = this.#preferences;
 		this.#preferences = { ...this.#preferences, ...values };
 		if (this.#preferences.audio !== oldPreferences.audio) this.#updatePans();
-		if (!this.#preferences.hiddenPlayDuration) this.#releaseAudioStream();
-		else if (this.#playing) this.#ensureAudioStream().play().catch(() => {});
+		if (!this.#preferences.hiddenPlayDuration) this.#audioStream.release();
+		else if (this.#playing) this.#audioStream.play();
 	}
 
-	#songChanged({ tempo, tracks, steps, volumes, reset }) {
+	#songChanged({ tempo, tracks, steps, volumes, reset, trashed }) {
 		if (reset) this.#muteSchedulesNotes();
+		if (trashed !== undefined) this.#replaceGain(trashed);
 		volumes.forEach((id) => this.#updateGain(id));
 		if (tempo || tracks.size || steps.size) this.#postSong();
 		if (tracks.size) this.#updatePans();
@@ -120,6 +119,13 @@ export class Audio extends EventTarget {
 		if (this.#gainNodes) this.#gainNodes[id].gain.value = this.#gainOf(id);
 	}
 
+	#replaceGain(id) {
+		if (!this.#gainNodes) return;
+		this.#gainNodes[id].gain.setTargetAtTime(0, this.#audioContext.currentTime, Audio.#fadeOut / 3);
+		this.#gainNodes[id] = new GainNode(this.#audioContext, { gain: this.#gainOf(id) });
+		this.#gainNodes[id].connect(this.#panNodes[id]);
+	}
+
 	#updatePans() {
 		this.#panNodes?.forEach((node, id) => {
 			node.pan.value = this.#preferences.audio === 'mono' ? 0 : this.#panByInstrument[this.#song.tracks[id].instrument] ?? 0;
@@ -133,10 +139,8 @@ export class Audio extends EventTarget {
 	async #initAudio() {
 		this.#audioContext = new AudioContext({ latencyHint: 'playback' });
 		this.#audioContext.addEventListener('statechange', () => this.#handleAudioStateChange());
-
 		this.#masterGain = new GainNode(this.#audioContext);
 		this.#masterGain.connect(this.#audioContext.destination);
-
 		const tracks = this.#song.tracks;
 		this.#panNodes = tracks.map(() => new StereoPannerNode(this.#audioContext));
 		this.#updatePans();
@@ -145,20 +149,7 @@ export class Audio extends EventTarget {
 			gainNode.connect(this.#panNodes[id]).connect(this.#masterGain);
 			return gainNode;
 		});
-
 		await this.#decodeInstrumentSounds(await this.#sounds);
-	}
-
-	#ensureAudioStream() {
-		return this.#audioStream ??= Audio.#createAudioStream();
-	}
-
-	#releaseAudioStream() {
-		if (!this.#audioStream) return;
-		URL.revokeObjectURL(this.#audioStream.src);
-		this.#audioStream.removeAttribute('src');
-		this.#audioStream.load();
-		this.#audioStream = null;
 	}
 
 	async #decodeInstrumentSounds(sounds) {
@@ -173,7 +164,7 @@ export class Audio extends EventTarget {
 
 	#handleWorkerMessage({ action, payload, origin }) {
 		if (origin !== this.#origin) return;
-		if (action === 'ticks') this.#playTicks(payload);
+		if (action === 'beat') this.#playBeat(payload);
 		else if (action === 'stop') this.#stopAudio();
 	}
 
@@ -183,24 +174,25 @@ export class Audio extends EventTarget {
 	}
 
 	async play() {
-		await this.#startAudio();
+		const request = this.#playRequest = {};
+		await this.startAudio();
+		if (this.#playing || this.#playRequest !== request) return;
 		this.#startWorker(this.#audioContext.currentTime);
 		this.#playing   = true;
 		this.#startTime = performance.now();
 		this.dispatchEvent(new Event('play'));
-		this.#handleVisibilityChange();
-		if (this.#preferences.hiddenPlayDuration) this.#ensureAudioStream().play().catch(() => {});
+		this.#resetHiddenTime();
+		if (this.#preferences.hiddenPlayDuration) this.#audioStream.play();
 	}
 
-	#startAudio() {
+	async startAudio() {
 		this.#ensureAudio();
-		return this.#audioContext.state !== 'running'
-			? this.#audioContext.resume()
-			: Promise.resolve();
+		if (this.#audioContext.state !== 'running') await this.#audioContext.resume();
 	}
 
 	stop() {
-		if (!this.#audioContext) return;
+		this.#playRequest = null;
+		if (!this.#playing) return;
 		this.#worker.postMessage({ action: 'stop' });
 		this.#muteSchedulesNotes();
 		this.#stopAudio();
@@ -208,26 +200,29 @@ export class Audio extends EventTarget {
 
 	#stopAudio() {
 		this.#playing = false;
-		clearTimeout(this.#hiddenTimer);
-		this.#hiddenTimer = null;
-		if (this.#audioStream) {
-			this.#audioStream.pause();
-			this.#audioStream.currentTime = 0;
-		}
+		this.#hiddenSince = null;
+		this.#audioStream.pause();
 		this.dispatchEvent(new Event('stop'));
+		this.#suspendIfSilent();
 	}
 
-	#playTicks(ticks) {
+	#suspendIfSilent() {
+		if (!this.#playing && !this.#activeSources.size && document.hidden) this.#audioContext.suspend();
+	}
+
+	#playBeat(beat) {
 		if (!this.#playing) return;
+		if (this.#hiddenSince !== null && this.#audioContext.currentTime - this.#hiddenSince >= this.#preferences.hiddenPlayDuration) return this.stop();
+		this.#worker.postMessage({ action: 'sync', payload: this.#audioContext.currentTime });
 		const animations = new Map();
 		const timeDelta = this.#audibleTimeDelta();
 
-		for (let i = 0; i < ticks.length; i += 5) {
-			const time       = ticks[i];
-			const stroke     = ticks[i + 1];
-			const instrument = ticks[i + 2];
-			const trackIndex = ticks[i + 3];
-			const stepIndex  = ticks[i + 4];
+		for (let i = 0; i < beat.length; i += 5) {
+			const time       = beat[i];
+			const stroke     = beat[i + 1];
+			const instrument = beat[i + 2];
+			const trackIndex = beat[i + 3];
+			const stepIndex  = beat[i + 4];
 			if (stroke > 0) {
 				this.#playNote(instrument, trackIndex, stroke, time);
 			}
@@ -250,21 +245,12 @@ export class Audio extends EventTarget {
 		return performance.now() - (currentTime - baseLatency - outputLatency) * 1000;
 	}
 
-	#handleVisibilityChange() {
-		clearTimeout(this.#hiddenTimer);
-		this.#hiddenTimer = null;
-		if (this.#playing && document.hidden) this.#hiddenTimer = setTimeout(() => this.#stopHiddenPlay(), this.#preferences.hiddenPlayDuration * 1000);
-	}
-
-	#stopHiddenPlay() {
-		this.stop();
-		this.#audioContext.suspend();
+	#resetHiddenTime() {
+		this.#hiddenSince = this.#playing && document.hidden ? this.#audioContext.currentTime : null;
 	}
 
 	#handleAudioStateChange() {
-		if (this.#audioContext.state !== 'running' && this.#hiddenTimer !== null) {
-			this.stop();
-		}
+		if (this.#audioContext.state !== 'running') this.stop();
 	}
 
 	#playNote(instrument, gainIndex, stroke, time = this.#audioContext.currentTime) {
@@ -276,11 +262,14 @@ export class Audio extends EventTarget {
 		sound.connect(this.#gainNodes[gainIndex]);
 		sound.start(time);
 		this.#activeSources.add(sound);
-		sound.addEventListener('ended', () => this.#activeSources.delete(sound), { once: true });
+		sound.addEventListener('ended', () => {
+			this.#activeSources.delete(sound);
+			this.#suspendIfSilent();
+		}, { once: true });
 	}
 
 	#muteSchedulesNotes() {
-		if (!this.#audioContext) return;
+		if (!this.#activeSources.size) return;
 		const { gain } = this.#masterGain;
 		const now = this.#audioContext.currentTime;
 		const end = now + Audio.#fadeOut;
@@ -289,15 +278,6 @@ export class Audio extends EventTarget {
 		gain.linearRampToValueAtTime(0, end);
 		gain.setValueAtTime(1, end);
 		for (const source of this.#activeSources) source.stop(end);
-	}
-
-	static async #fetchInstrumentSounds() {
-		const json = await readLibrarySounds();
-		return Object.entries(json).map(([id, sounds]) => [id, sounds.map(Audio.#dataURIToBuffer)]);
-	}
-
-	static #dataURIToBuffer(dataURI) {
-		return Audio.#decodeBase64(dataURI.slice(dataURI.indexOf(',') + 1)).buffer;
 	}
 
 	static #toMono(buffer) {
@@ -310,30 +290,5 @@ export class Audio extends EventTarget {
 			for (let i = 0; i < length; i++) data[i] += channel[i] / count;
 		}
 		return mono;
-	}
-
-	static #createAudioStream() {
-		const sampleRate = 8000;
-		const length     = sampleRate * 10;
-		const buffer     = new ArrayBuffer(44 + length * 2);
-		const view       = new DataView(buffer);
-		const samples    = new Int16Array(buffer, 44);
-		const period     = sampleRate / 20;
-		for (const [offset, tag] of [[0, 'RIFF'], [8, 'WAVE'], [12, 'fmt '], [36, 'data']]) {
-			for (let i = 0; i < 4; i++) view.setUint8(offset + i, tag.charCodeAt(i));
-		}
-		view.setUint32(4,  36 + length * 2, true);
-		view.setUint32(16, 16, true);
-		view.setUint16(20, 1, true);
-		view.setUint16(22, 1, true);
-		view.setUint32(24, sampleRate, true);
-		view.setUint32(28, sampleRate * 2, true);
-		view.setUint16(32, 2, true);
-		view.setUint16(34, 16, true);
-		view.setUint32(40, length * 2, true);
-		for (let i = 0; i < period; i++) samples[i] = Math.sin(2 * Math.PI * i / period) * 1000;
-		for (let i = period; i < length; i += period) samples.copyWithin(i, 0, period);
-		const url = URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
-		return Object.assign(new window.Audio(url), { loop: true, volume: 0.001 });
 	}
 }
