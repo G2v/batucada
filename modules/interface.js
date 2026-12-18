@@ -1,4 +1,5 @@
 import { buildStyles, buildTracks, buildInstruments } from './interface_tracks.js';
+import './interface_dialogs.js';
 
 export class Interface {
 	static #movingClass   = 'moving';
@@ -8,7 +9,6 @@ export class Interface {
 		'./interface_app.js',
 		'./interface_swap.js',
 		'./interface_aria.js',
-		'./interface_dialogs.js',
 		'./interface_controls.js',
 		'./interface_animation.js',
 		'./interface_saved-songs.js',
