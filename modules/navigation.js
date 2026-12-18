@@ -66,15 +66,13 @@ export class Navigation {
 	#handleNavigation(event) {
 		const { destination, navigationType, canIntercept, hashChange, downloadRequest } = event;
 		const url = new URL(destination.url);
-		const isTraverse = navigationType === 'traverse';
 
 		if (navigationType === 'reload' ||
-			url.protocol === 'blob:' ||
 			!canIntercept ||
 			hashChange ||
 			downloadRequest) return;
 
-		const action = isTraverse ? 'decodeAll' : event.info?.action;
+		const action = navigationType === 'traverse' ? 'decodeAll' : event.info?.action;
 		const sequenceChanged = action === 'decodeAll' && !Navigation.#isSameSequence(destination);
 
 		event.intercept({
@@ -113,7 +111,7 @@ export class Navigation {
 		const previous  = Navigation.#previousEntry;
 		const isDraft   = this.#isDraft(current);
 
-		if ((replace || !isDraft) && current?.url === nextUrl) return;
+		if (current.url === nextUrl) return;
 
 		if (replace) {
 			navigation.navigate(nextUrl, { history: 'replace', info: { action } });

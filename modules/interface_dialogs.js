@@ -1,25 +1,18 @@
 export default class InterfaceDialogs {
-	#modals      = [];
-
 	constructor() {
 		document.addEventListener('cancel',            (event) => InterfaceDialogs.#cancelModal(event), { capture: true });
-		document.addEventListener('toggle',            (event) => this.#setModal(event), { capture: true });
-		window.navigation.addEventListener('navigate', ({ navigationType }) => navigationType === 'traverse' && this.#closeAll());
+		document.addEventListener('toggle',            (event) => InterfaceDialogs.#setModal(event), { capture: true });
+		window.navigation.addEventListener('navigate', ({ navigationType }) => navigationType === 'traverse' && InterfaceDialogs.#closeAll());
 	}
 
-	#setModal({ target, newState }) {
+	static #setModal({ target, newState }) {
 		if (target.tagName !== 'DIALOG') return;
-		if (newState === 'open') {
-			this.#modals.push(target);
-			target.returnValue = '';
-		} else {
-			this.#modals = this.#modals.filter(modal => modal !== target);
-			if (target.returnValue !== 'back') this.#closeAll();
-		}
+		if (newState === 'open') target.returnValue = '';
+		else if (target.returnValue !== 'back') InterfaceDialogs.#closeAll();
 	}
 
-	#closeAll() {
-		for (const modal of this.#modals.toReversed()) modal.close('back');
+	static #closeAll() {
+		for (const modal of [...document.querySelectorAll('dialog[open]')].reverse()) modal.close('back');
 	}
 
 	static #cancelModal(event) {
