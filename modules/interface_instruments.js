@@ -31,7 +31,7 @@ export default class InterfaceInstruments {
 			'--export':   () => this.#instrumentsExport(),
 			'--import':   () => this.#libraryCheck(event.source.dataset),
 		};
-		commands[event.source?.value || event.command]?.();
+		commands[event.command]?.();
 	}
 
 	async #updateLibraryName() {

@@ -80,10 +80,6 @@ export default class InterfaceApp {
 		else location.reload();
 	}
 
-	get #updateState() {
-		return this.#aboutUpdate.dataset.state;
-	}
-
 	set #updateState(state) {
 		if (state) this.#aboutUpdate.dataset.state = state;
 		else delete this.#aboutUpdate.dataset.state;
