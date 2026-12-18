@@ -160,7 +160,8 @@ export class Navigation {
 		const searchParams = URL.parse(entry?.url)?.searchParams;
 		if (!searchParams) return false;
 		const savedSong = Navigation.#savedSongOf(searchParams);
-		return savedSong.value !== defaultSetValue && this.#savedSongs.indexOf(savedSong) === -1;
+		if (entry.index === 0 && savedSong.value === defaultSetValue) return false;
+		return this.#savedSongs.indexOf(savedSong) === -1;
 	}
 
 	static get #previousEntry() {
