@@ -6,7 +6,6 @@ export default class InterfaceAnimation {
 	#song;
 	#queueLimit;
 	#running        = false;
-	#playedSteps    = new Map();
 	#animationQueue = new Map();
 
 	constructor({ parent, config, song, audio }) {
@@ -35,9 +34,6 @@ export default class InterfaceAnimation {
 			if (!steps) {
 				steps = [{ step: null, stepIndex: -1, time: 0 }];
 				this.#animationQueue.set(trackIndex, steps);
-				if (!this.#playedSteps.has(trackIndex)) {
-					this.#playedSteps.set(trackIndex, []);
-				}
 			}
 			for (const { stepIndex, time, stroke } of items) {
 				steps.push({ step: this.#ui.steps[stepIndex], stepIndex, time, stroke });
@@ -55,14 +51,10 @@ export default class InterfaceAnimation {
 	}
 
 	#clear() {
-		for (const steps of this.#animationQueue.values()) {
-			steps[0].step?.classList.remove(InterfaceAnimation.#currentClass);
-		}
-		for (const played of this.#playedSteps.values()) {
-			InterfaceAnimation.#clearPlayed(played);
+		for (const step of this.#ui.container.querySelectorAll('.current, .played')) {
+			step.classList.remove(InterfaceAnimation.#currentClass, InterfaceAnimation.#playedClass);
 		}
 		this.#animationQueue.clear();
-		this.#playedSteps.clear();
 	}
 
 	#startLoop() {
@@ -77,30 +69,19 @@ export default class InterfaceAnimation {
 		const now = performance.now();
 
 		for (const [trackIndex, steps] of this.#animationQueue) {
-			if (steps.length < 2 || now < steps[1].time) continue;
-
-			let nextIndex = 1;
-			for (let i = 2; i < steps.length; i++) {
-				if (now < steps[i].time) break;
-				nextIndex = i;
-			}
-			this.#advance(trackIndex, steps, nextIndex);
+			const nextIndex = steps.findLastIndex(({ time }) => time <= now);
+			if (nextIndex > 0) this.#advance(trackIndex, steps, nextIndex);
 		}
 		requestAnimationFrame(this.#loop);
 	};
 
 	#advance(trackIndex, steps, nextIndex) {
-		const played = this.#playedSteps.get(trackIndex);
-
 		for (let i = 0; i < nextIndex; i++) {
 			const { step, stepIndex, stroke } = steps[i];
 			step?.classList.remove(InterfaceAnimation.#currentClass);
-			if (step && stroke > 0) {
-				step.classList.add(InterfaceAnimation.#playedClass);
-				played.push(step);
-			}
+			if (stroke > 0) step?.classList.add(InterfaceAnimation.#playedClass);
 			// La case suivante revient en arrière : nouveau tour, les cases jouées sont effacées
-			if (steps[i + 1].stepIndex <= stepIndex) InterfaceAnimation.#clearPlayed(played);
+			if (steps[i + 1].stepIndex <= stepIndex) this.#clearPlayed(trackIndex);
 		}
 
 		if (steps[nextIndex].end) {
@@ -113,8 +94,9 @@ export default class InterfaceAnimation {
 		steps.splice(0, nextIndex);
 	}
 
-	static #clearPlayed(played) {
-		for (const step of played) step.classList.remove(InterfaceAnimation.#playedClass);
-		played.length = 0;
+	#clearPlayed(trackIndex) {
+		for (const step of this.#ui.tracks[trackIndex].querySelectorAll('.played')) {
+			step.classList.remove(InterfaceAnimation.#playedClass);
+		}
 	}
 }
