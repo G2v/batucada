@@ -210,19 +210,13 @@ export class Audio extends EventTarget {
 		if (!this.#playing && !this.#activeSources.size && document.hidden) this.#audioContext.suspend();
 	}
 
-	#playBeat(beat) {
+	#playBeat(notes) {
 		if (!this.#playing) return;
 		if (this.#hiddenSince !== null && this.#audioContext.currentTime - this.#hiddenSince >= this.#preferences.hiddenPlayDuration) return this.stop();
 		this.#worker.postMessage({ action: 'sync', payload: this.#audioContext.currentTime });
 		const timeDelta = this.#audibleTimeDelta();
-		const notes     = [];
-
-		for (let i = 0; i < beat.length; i += 5) {
-			const [time, stroke, instrument, trackIndex, stepIndex] = beat.subarray(i, i + 5);
-			if (stroke > 0) this.#playNote(instrument, trackIndex, stroke, time);
-			notes.push({ trackIndex, time: (time * 1000) + timeDelta, stepIndex, stroke });
-		}
-		const animations = Map.groupBy(notes, ({ trackIndex }) => trackIndex);
+		for (const { time, stroke, instrument, trackIndex } of notes) if (stroke > 0) this.#playNote(instrument, trackIndex, stroke, time);
+		const animations = Map.groupBy(notes.map(note => ({ ...note, time: (note.time * 1000) + timeDelta })), ({ trackIndex }) => trackIndex);
 		this.dispatchEvent(new CustomEvent('animations', { detail: { animations } }));
 	}
 

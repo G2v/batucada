@@ -57,12 +57,11 @@ function scheduler(nextTickTime) {
 
 		for (let stepOffset = 0; stepOffset < steps; stepOffset++) {
 			const stepIndex = beatOffset + stepOffset;
-			notes.push(nextTickTime + (stepOffset * secondsPerStep), sheet[stepIndex], instrument, id, stepIndex);
+			notes.push({ time: nextTickTime + (stepOffset * secondsPerStep), stroke: sheet[stepIndex], instrument, trackIndex: id, stepIndex });
 		}
 	}
 
-	const beat = new Float64Array(notes);
-	self.postMessage({ action: 'beat', payload: beat, origin }, [beat.buffer]);
+	self.postMessage({ action: 'beat', payload: notes, origin });
 	beatCounter++;
 	scheduleNext(nextTickTime + secondsPerBeat);
 }
