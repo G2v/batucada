@@ -23,22 +23,18 @@ export default class InterfaceSwap {
 		this.#ui.container.addEventListener('drop',      (event) => this.#handleDrop(event));
 	}
 
-	#handleDragStart(event) {
-		const track = this.#ui.getTrack(event.target);
+	#handleDragStart({ target, dataTransfer }) {
+		const track = this.#ui.getTrack(target);
 		if (!track) return;
 		const index = this.#ui.getTrackIndex(track);
-		if (!this.#song.isEmpty(index)) {
-			this.#ui.container.classList.add(InterfaceSwap.#swapClass);
-		}
+		if (!this.#song.isEmpty(index)) this.#ui.container.classList.add(InterfaceSwap.#swapClass);
 		this.#ui.container.classList.add(InterfaceSwap.#trashClass);
-		event.dataTransfer.setData('text/plain', index);
-		event.dataTransfer.effectAllowed = 'move';
+		dataTransfer.setData('text/plain', index);
+		dataTransfer.effectAllowed = 'move';
 	}
 
 	#handleDragOver(event) {
-		if (this.#isDropZone(event.target)) {
-			event.preventDefault();
-		}
+		if (this.#isDropZone(event.target)) event.preventDefault();
 	}
 
 	#handleDragEnter({ target }) {
@@ -53,12 +49,12 @@ export default class InterfaceSwap {
 		this.#ui.container.classList.remove(InterfaceSwap.#swapClass, InterfaceSwap.#trashClass);
 	}
 
-	#handleDrop(event) {
-		event.target.classList.remove(InterfaceSwap.#overClass);
-		const targetTrack = this.#ui.getTrack(event.target);
-		const sourceIndex = Number(event.dataTransfer.getData('text/plain'));
+	#handleDrop({ target, dataTransfer }) {
+		target.classList.remove(InterfaceSwap.#overClass);
+		const targetTrack = this.#ui.getTrack(target);
+		const sourceIndex = Number(dataTransfer.getData('text/plain'));
 
-		if (event.target === this.#endDropZone) this.#moveTrack(sourceIndex, null);
+		if (target === this.#endDropZone) this.#moveTrack(sourceIndex, null);
 		else if (targetTrack) this.#moveTrack(sourceIndex, this.#ui.getTrackIndex(targetTrack));
 		else this.#ui.trashTrack(sourceIndex);
 	}
