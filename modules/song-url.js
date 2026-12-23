@@ -76,15 +76,15 @@ export function isValidSavedSong(item) {
 	return typeof item?.name === 'string' && normalizeName(item.name) !== '' && isValidSet(item.value);
 }
 
-export function trackCells({ bars, beats, steps }) {
+export function stepPositions({ bars, beats, steps }) {
 	const { bar, beat } = config.resolution;
-	const cells = [];
+	const positions = [];
 	for (let barIndex = 0; barIndex < bars; barIndex++) {
 		for (let beatIndex = 0; beatIndex < beats; beatIndex++) {
-			for (let stepIndex = 0; stepIndex < steps; stepIndex++) cells.push(barIndex * bar + beatIndex * beat + stepIndex);
+			for (let stepIndex = 0; stepIndex < steps; stepIndex++) positions.push(barIndex * bar + beatIndex * beat + stepIndex);
 		}
 	}
-	return cells;
+	return positions;
 }
 
 export function isValidTempo(tempo) {
@@ -129,7 +129,7 @@ function decodeSet(order, encodedValues, song) {
 
 		const start     = id * trackSize;
 		let sheetNumber = toBigInt(data.slice(trackHeaderLength));
-		for (const local of trackCells(track)) {
+		for (const local of stepPositions(track)) {
 			if (sheetNumber === 0n) break;
 			song.sheet[start + local] = Number(sheetNumber % base);
 			sheetNumber /= base;
@@ -139,7 +139,7 @@ function decodeSet(order, encodedValues, song) {
 
 function encodeTrack(track, trackSheet) {
 	const { steps: defaultSteps, beats: defaultBeats, bars: defaultBars, phrase: defaultPhrase } = config.defaultTrack;
-	const strokes = trackCells(track).map(local => trackSheet[local]);
+	const strokes = stepPositions(track).map(local => trackSheet[local]);
 	const base    = Math.max(1, ...strokes) + 1;
 
 	const params = {

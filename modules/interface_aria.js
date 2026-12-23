@@ -1,5 +1,5 @@
 import { libraryReady } from './instruments.js';
-import { trackCells } from './song-url.js';
+import { stepPositions } from './song-url.js';
 
 export default class InterfaceAria {
 	static #tokenPattern     = /{{(\w+)}}/g;
@@ -175,8 +175,8 @@ export default class InterfaceAria {
 	}
 
 	static #adjacentPosition(local, track, direction) {
-		const cells = trackCells(track);
-		return cells[(cells.indexOf(local) + direction + cells.length) % cells.length];
+		const positions = stepPositions(track);
+		return positions[(positions.indexOf(local) + direction + positions.length) % positions.length];
 	}
 
 	#syncTabIndex({ target }) {
