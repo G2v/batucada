@@ -24,9 +24,7 @@ export default class InterfaceAria {
 	#volumeRatioPerCent;
 
 	#ready;
-	#rowNodes       = [];
 	#templates      = {};
-	#sheetNodes     = [];
 	#verticalRoving = null;
 
 	constructor({ parent, config, song, savedSongs }) {
@@ -62,11 +60,6 @@ export default class InterfaceAria {
 		this.#ui.tempoSlider.removeAttribute('data-template-aria-valuetext');
 
 		this.#volumeRatioPerCent = 100 / ((volume.max | 0) - (volume.min | 0));
-
-		this.#ui.tracks.forEach((container, id) => {
-			this.#rowNodes[id]   = container.querySelector(InterfaceAria.#scopeRowSelector);
-			this.#sheetNodes[id] = container.querySelector(InterfaceAria.#toolbarSelector);
-		});
 
 		this.#describeSavedSongs(savedSongs.list);
 
@@ -119,7 +112,7 @@ export default class InterfaceAria {
 		const hasInstrument = this.#hasInstrument(instrument);
 		const { empty, filled, phrase } = this.#templates.rowLabel;
 
-		this.#rowNodes[trackIndex].ariaLabel = InterfaceAria.#format(hasInstrument ? filled : empty, {
+		this.#ui.tracks[trackIndex].querySelector(InterfaceAria.#scopeRowSelector).ariaLabel = InterfaceAria.#format(hasInstrument ? filled : empty, {
 			[InterfaceAria.#instrumentToken]: hasInstrument ? this.#instruments[instrument].name.toLowerCase() : '',
 			[InterfaceAria.#phraseToken]:     phraseName
 				? InterfaceAria.#format(phrase, { [InterfaceAria.#nameToken]: phraseName.toLowerCase() })
@@ -218,7 +211,7 @@ export default class InterfaceAria {
 	}
 
 	#roving(trackIndex) {
-		return this.#sheetNodes[trackIndex].querySelector(InterfaceAria.#rovingSelector);
+		return this.#ui.tracks[trackIndex].querySelector(`${InterfaceAria.#toolbarSelector} ${InterfaceAria.#rovingSelector}`);
 	}
 
 	#updateTabIndex(oldTarget, newTarget, trackIndex) {

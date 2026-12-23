@@ -8,7 +8,6 @@ export default class InterfaceSwap {
 	#song;
 	#trashZone;
 	#endDropZone;
-	#over = null;
 
 	constructor({ parent, song }) {
 		this.#ui                = parent;
@@ -43,25 +42,19 @@ export default class InterfaceSwap {
 	}
 
 	#handleDragEnter({ target }) {
-		this.#removeOver();
-		if (!this.#isDropZone(target)) return;
-		this.#over = target;
-		target.classList.add(InterfaceSwap.#overClass);
+		if (this.#isDropZone(target)) target.classList.add(InterfaceSwap.#overClass);
 	}
 
-	#handleDragLeave(event) {
-		if (this.#isDropZone(event.target)) {
-			this.#removeOver();
-		}
+	#handleDragLeave({ target }) {
+		target.classList.remove(InterfaceSwap.#overClass);
 	}
 
 	#handleDragEnd() {
 		this.#ui.container.classList.remove(InterfaceSwap.#swapClass, InterfaceSwap.#trashClass);
-		this.#removeOver();
 	}
 
 	#handleDrop(event) {
-		this.#removeOver();
+		event.target.classList.remove(InterfaceSwap.#overClass);
 		const targetTrack = this.#ui.getTrack(event.target);
 		const sourceIndex = Number(event.dataTransfer.getData('text/plain'));
 
@@ -80,10 +73,5 @@ export default class InterfaceSwap {
 		return this.#ui.container.classList.contains(InterfaceSwap.#swapClass)
 			&& target.classList.contains(InterfaceSwap.#dropzoneClass)
 			|| target === this.#trashZone;
-	}
-
-	#removeOver() {
-		this.#over?.classList.remove(InterfaceSwap.#overClass);
-		this.#over = null;
 	}
 }
