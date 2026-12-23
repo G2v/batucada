@@ -8,6 +8,7 @@ export default class InterfaceControls {
 	#navigation;
 	#names;
 	#appTitle;
+	#untitled;
 	#skipButton;
 	#themeButton;
 	#resetButton;
@@ -25,6 +26,7 @@ export default class InterfaceControls {
 		this.#names      = config.names;
 
 		this.#appTitle        = document.querySelector('#app-title');
+		this.#untitled        = document.querySelector('#untitled');
 		this.#skipButton      = document.querySelector('#skip');
 		this.#themeButton     = document.querySelector('#theme');
 		this.#controlsSection = document.querySelector('#controls');
@@ -153,7 +155,7 @@ export default class InterfaceControls {
 	}
 
 	get #mediaTitle() {
-		return this.#song.title || this.#ui.untitled;
+		return this.#song.title || this.#untitled.textContent;
 	}
 
 	static #changeTheme() {

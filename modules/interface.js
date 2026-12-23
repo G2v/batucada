@@ -17,7 +17,6 @@ export class Interface {
 	]);
 
 	#song;
-	#untitled;
 	#trackKeys;
 	#resolution;
 	#savedSongs;
@@ -190,5 +189,4 @@ export class Interface {
 	get container()        { return this.#nodes.container        ??= document.querySelector('main'); }
 	get trackList()        { return this.#nodes.trackList        ??= this.container.querySelector('tbody'); }
 	get trackTemplate()    { return this.#nodes.trackTemplate    ??= this.trackList.querySelector('template').content.querySelector(Interface.#trackSelector); }
-	get untitled()         { return this.#untitled               ??= this.container.querySelector('#untitled').textContent; }
 }
