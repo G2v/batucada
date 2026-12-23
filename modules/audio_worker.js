@@ -43,9 +43,8 @@ function scheduler(nextTickTime) {
 		return self.postMessage({ action: 'stop', origin });
 	}
 
-	let noteCount = 0;
+	const notes = [];
 	const secondsPerBeat = 60 / tempo;
-	const beatBuffer = new Float64Array(tracks.length * config.resolution.beat * 5);
 
 	for (const { id, instrument, bars, beats, steps, phrase } of tracks) {
 		const totalBeats = bars * beats;
@@ -58,17 +57,11 @@ function scheduler(nextTickTime) {
 
 		for (let stepOffset = 0; stepOffset < steps; stepOffset++) {
 			const stepIndex = beatOffset + stepOffset;
-			const offset = noteCount * 5;
-			beatBuffer[offset]     = nextTickTime + (stepOffset * secondsPerStep);
-			beatBuffer[offset + 1] = sheet[stepIndex];
-			beatBuffer[offset + 2] = instrument;
-			beatBuffer[offset + 3] = id;
-			beatBuffer[offset + 4] = stepIndex;
-			noteCount++;
+			notes.push(nextTickTime + (stepOffset * secondsPerStep), sheet[stepIndex], instrument, id, stepIndex);
 		}
 	}
 
-	const beat = beatBuffer.subarray(0, noteCount * 5);
+	const beat = new Float64Array(notes);
 	self.postMessage({ action: 'beat', payload: beat, origin }, [beat.buffer]);
 	beatCounter++;
 	scheduleNext(nextTickTime + secondsPerBeat);
