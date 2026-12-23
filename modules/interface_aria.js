@@ -1,4 +1,5 @@
 import { libraryReady } from './instruments.js';
+import { trackCells } from './song-url.js';
 
 export default class InterfaceAria {
 	static #tokenPattern     = /{{(\w+)}}/g;
@@ -161,7 +162,7 @@ export default class InterfaceAria {
 			case 'End':
 				return { id, local: this.#clampPosition(this.#resolution.track - 1, tracks[id]) };
 			default:
-				return { id, local: this.#adjacentPosition(local, tracks[id], key === 'ArrowRight' ? 1 : -1) };
+				return { id, local: InterfaceAria.#adjacentPosition(local, tracks[id], key === 'ArrowRight' ? 1 : -1) };
 		}
 	}
 
@@ -173,17 +174,9 @@ export default class InterfaceAria {
 		return bar * barSize + beat * beatSize + step;
 	}
 
-	#adjacentPosition(local, { bars, beats, steps }, direction) {
-		const { bar: barSize, beat: beatSize } = this.#resolution;
-		const perBar = beats * steps;
-		const total  = bars * perBar;
-		const index  = ((local / barSize | 0) * perBar) +
-			(((local % barSize) / beatSize | 0) * steps) +
-			(local % beatSize);
-		const next = (index + direction + total) % total;
-		return ((next / perBar | 0) * barSize) +
-			(((next % perBar) / steps | 0) * beatSize) +
-			(next % steps);
+	static #adjacentPosition(local, track, direction) {
+		const cells = trackCells(track);
+		return cells[(cells.indexOf(local) + direction + cells.length) % cells.length];
 	}
 
 	#syncTabIndex({ target }) {

@@ -24,12 +24,11 @@ self.onmessage = ({ data: { action, payload } }) => {
 
 function start(time) {
 	if (timer !== null) return;
-	const startTime = time + startDelay;
 	origin = time;
 	beatCounter = 0;
 	phraseCounter = 1;
 	workerSyncDelta = (time * 1000) - performance.now();
-	scheduler(startTime);
+	scheduler(time + startDelay);
 }
 
 function stop() {

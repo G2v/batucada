@@ -76,6 +76,17 @@ export function isValidSavedSong(item) {
 	return typeof item?.name === 'string' && normalizeName(item.name) !== '' && isValidSet(item.value);
 }
 
+export function trackCells({ bars, beats, steps }) {
+	const { bar, beat } = config.resolution;
+	const cells = [];
+	for (let barIndex = 0; barIndex < bars; barIndex++) {
+		for (let beatIndex = 0; beatIndex < beats; beatIndex++) {
+			for (let stepIndex = 0; stepIndex < steps; stepIndex++) cells.push(barIndex * bar + beatIndex * beat + stepIndex);
+		}
+	}
+	return cells;
+}
+
 export function isValidTempo(tempo) {
 	return decodeTempo(tempo) === tempo;
 }
@@ -97,7 +108,7 @@ function encodeSet({ tracks, sheet, order }) {
 function decodeSet(order, encodedValues, song) {
 	const {
 		defaultTrack, barsValues, beatsValues, stepsValues, phraseValues,
-		tracksLength, resolution: { bar, beat, track: trackSize },
+		tracksLength, resolution: { track: trackSize },
 	} = config;
 
 	const values = encodedValues.split(trackFormatSeparator);
@@ -118,20 +129,17 @@ function decodeSet(order, encodedValues, song) {
 
 		const start     = id * trackSize;
 		let sheetNumber = toBigInt(data.slice(trackHeaderLength));
-		for (let barIndex = 0; barIndex < track.bars && sheetNumber > 0n; barIndex++) {
-			for (let beatIndex = 0; beatIndex < track.beats && sheetNumber > 0n; beatIndex++) {
-				for (let stepIndex = 0; stepIndex < track.steps && sheetNumber > 0n; stepIndex++) {
-					song.sheet[start + barIndex * bar + beatIndex * beat + stepIndex] = Number(sheetNumber % base);
-					sheetNumber /= base;
-				}
-			}
+		for (const local of trackCells(track)) {
+			if (sheetNumber === 0n) break;
+			song.sheet[start + local] = Number(sheetNumber % base);
+			sheetNumber /= base;
 		}
 	}
 }
 
 function encodeTrack(track, trackSheet) {
 	const { steps: defaultSteps, beats: defaultBeats, bars: defaultBars, phrase: defaultPhrase } = config.defaultTrack;
-	const strokes = readStrokes(track, trackSheet);
+	const strokes = trackCells(track).map(local => trackSheet[local]);
 	const base    = Math.max(1, ...strokes) + 1;
 
 	const params = {
@@ -147,21 +155,6 @@ function encodeTrack(track, trackSheet) {
 	return formatDigits[track.instrument]
 		+ toDigits(packed).padStart(trackHeaderLength - 1, formatDigits[0])
 		+ encodeSheet(strokes, base);
-}
-
-function readStrokes(track, trackSheet) {
-	const { bar, beat } = config.resolution;
-	const strokes = [];
-	for (let barIndex = 0; barIndex < track.bars; barIndex++) {
-		const barOffset = barIndex * bar;
-		for (let beatIndex = 0; beatIndex < track.beats; beatIndex++) {
-			const beatOffset = barOffset + (beatIndex * beat);
-			for (let stepIndex = 0; stepIndex < track.steps; stepIndex++) {
-				strokes.push(trackSheet[beatOffset + stepIndex]);
-			}
-		}
-	}
-	return strokes;
 }
 
 function encodeSheet(strokes, base) {

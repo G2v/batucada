@@ -72,7 +72,7 @@ export class Audio extends EventTarget {
 		await this.startAudio();
 		if (!this.#preferences.strokePreview || this.#playing || stroke === 0) return;
 		const id = index / this.#trackResolution | 0;
-		this.#playNote(this.#song.tracks[id].instrument, id, stroke);
+		this.#playNote({ instrument: this.#song.tracks[id].instrument, trackIndex: id, stroke });
 	}
 
 	get playing() {
@@ -142,7 +142,7 @@ export class Audio extends EventTarget {
 		this.#masterGain = new GainNode(this.#audioContext);
 		this.#masterGain.connect(this.#audioContext.destination);
 		const tracks = this.#song.tracks;
-		this.#panNodes = tracks.map(() => new StereoPannerNode(this.#audioContext));
+		this.#panNodes = tracks.map(() => new StereoPannerNode(this.#audioContext, { channelCount: 1, channelCountMode: 'explicit' }));
 		this.#updatePans();
 		this.#gainNodes = tracks.map((_, id) => {
 			const gainNode = new GainNode(this.#audioContext, { gain: this.#gainOf(id) });
@@ -156,7 +156,7 @@ export class Audio extends EventTarget {
 		const entries = await Promise.all(
 			sounds.map(async ([id, buffers]) => [
 				id,
-				await Promise.all(buffers.map(async (buffer) => Audio.#toMono(await this.#audioContext.decodeAudioData(buffer)))),
+				await Promise.all(buffers.map(buffer => this.#audioContext.decodeAudioData(buffer))),
 			])
 		);
 		this.#instruments = Object.fromEntries(entries);
@@ -215,7 +215,7 @@ export class Audio extends EventTarget {
 		if (this.#hiddenSince !== null && this.#audioContext.currentTime - this.#hiddenSince >= this.#preferences.hiddenPlayDuration) return this.stop();
 		this.#worker.postMessage({ action: 'sync', payload: this.#audioContext.currentTime });
 		const timeDelta = this.#audibleTimeDelta();
-		for (const { time, stroke, instrument, trackIndex } of notes) if (stroke > 0) this.#playNote(instrument, trackIndex, stroke, time);
+		for (const note of notes) if (note.stroke > 0) this.#playNote(note);
 		const animations = Map.groupBy(notes.map(note => ({ ...note, time: (note.time * 1000) + timeDelta })), ({ trackIndex }) => trackIndex);
 		this.dispatchEvent(new CustomEvent('animations', { detail: { animations } }));
 	}
@@ -235,13 +235,13 @@ export class Audio extends EventTarget {
 		if (this.#audioContext.state !== 'running') this.stop();
 	}
 
-	#playNote(instrument, gainIndex, stroke, time = this.#audioContext.currentTime) {
+	#playNote({ instrument, trackIndex, stroke, time = this.#audioContext.currentTime }) {
 		const buffers = this.#instruments[instrument] || this.#instruments[0];
 		if (!buffers) return;
 		const buffer = buffers[stroke - 1] || buffers[0];
 		const detune = (Math.random() * 2 - 1) * Audio.#detuneRange;
 		const sound  = new AudioBufferSourceNode(this.#audioContext, { buffer, detune });
-		sound.connect(this.#gainNodes[gainIndex]);
+		sound.connect(this.#gainNodes[trackIndex]);
 		sound.start(time);
 		this.#activeSources.add(sound);
 		sound.addEventListener('ended', () => {
@@ -260,17 +260,5 @@ export class Audio extends EventTarget {
 		gain.linearRampToValueAtTime(0, end);
 		gain.setValueAtTime(1, end);
 		for (const source of this.#activeSources) source.stop(end);
-	}
-
-	static #toMono(buffer) {
-		const { numberOfChannels: count, length, sampleRate } = buffer;
-		if (count === 1) return buffer;
-		const mono = new AudioBuffer({ length, sampleRate });
-		const data = mono.getChannelData(0);
-		for (let c = 0; c < count; c++) {
-			const channel = buffer.getChannelData(c);
-			for (let i = 0; i < length; i++) data[i] += channel[i] / count;
-		}
-		return mono;
 	}
 }

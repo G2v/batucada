@@ -24,9 +24,7 @@ export class AudioStream extends Audio {
 		const view       = new DataView(buffer);
 		const samples    = new Int16Array(buffer, 44);
 		const period     = sampleRate / 20;
-		for (const [offset, tag] of [[0, 'RIFF'], [8, 'WAVE'], [12, 'fmt '], [36, 'data']]) {
-			for (let i = 0; i < 4; i++) view.setUint8(offset + i, tag.charCodeAt(i));
-		}
+		for (const [offset, tag] of [[0, 'RIFF'], [8, 'WAVE'], [12, 'fmt '], [36, 'data']]) new TextEncoder().encodeInto(tag, new Uint8Array(buffer, offset, 4));
 		view.setUint32(4,  36 + length * 2, true);
 		view.setUint32(16, 16, true);
 		view.setUint16(20, 1, true);
