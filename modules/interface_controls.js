@@ -7,7 +7,6 @@ export default class InterfaceControls {
 	#savedSongs;
 	#navigation;
 	#names;
-	#appTitle;
 	#untitled;
 	#skipButton;
 	#themeButton;
@@ -25,7 +24,6 @@ export default class InterfaceControls {
 		this.#navigation = navigation;
 		this.#names      = config.names;
 
-		this.#appTitle        = document.querySelector('#app-title');
 		this.#untitled        = document.querySelector('#untitled');
 		this.#skipButton      = document.querySelector('#skip');
 		this.#themeButton     = document.querySelector('#theme');
@@ -47,7 +45,7 @@ export default class InterfaceControls {
 	#initMediaSession() {
 		navigator.mediaSession.metadata = new MediaMetadata({
 			title: this.#mediaTitle,
-			artist: this.#appTitle.textContent,
+			artist: document.querySelector('#app-title').textContent,
 			artwork: [
 				{
 					src: './icons/icon_white-bg_512x512.png',

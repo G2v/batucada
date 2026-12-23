@@ -75,18 +75,14 @@ function scheduler(nextTickTime) {
 }
 
 function phraseLength(phrase) {
-	const length = tracks
-		.filter(track => track.phrase === phrase)
-		.reduce((max, track) => Math.max(max, track.bars * track.beats), 0);
+	const length = Math.max(0, ...tracks.filter(track => track.phrase === phrase).map(track => track.bars * track.beats));
 	return (phrase === 0 && length) ? Infinity : length;
 }
 
 function updatePhrase() {
 	while (beatCounter >= phraseLength(phraseCounter)) {
 		if (phraseCounter === 0) return false;
-		const nextPhrase = tracks
-			.filter(track => track.phrase > phraseCounter)
-			.reduce((min, track) => Math.min(min, track.phrase), Infinity);
+		const nextPhrase = Math.min(...tracks.filter(track => track.phrase > phraseCounter).map(track => track.phrase));
 		if (nextPhrase !== Infinity) phraseCounter = nextPhrase;
 		else if (phraseLength(0)) phraseCounter = 0;
 		else return false;

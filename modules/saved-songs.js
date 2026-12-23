@@ -50,10 +50,9 @@ export class SavedSongs extends EventTarget {
 	}
 
 	adjacentIndex(name, direction) {
-		const target = { name };
 		return direction > 0
-			? Math.max(0, this.#savedSongs.findIndex(savedSong => SavedSongs.#byName(savedSong, target) > 0))
-			: this.#savedSongs.findLastIndex(savedSong => SavedSongs.#byName(savedSong, target) < 0);
+			? Math.max(0, this.#savedSongs.findIndex(savedSong => savedSong.name.localeCompare(name) > 0))
+			: this.#savedSongs.findLastIndex(savedSong => savedSong.name.localeCompare(name) < 0);
 	}
 
 	validate(action, name) {
@@ -66,7 +65,7 @@ export class SavedSongs extends EventTarget {
 	async edit(action, name) {
 		await this.#load();
 		const currentData = this.#savedSongs;
-		const data        = currentData.map(savedSong => ({ ...savedSong }));
+		const data        = [...currentData];
 		const isNewName   = SavedSongs.#newNameActions.includes(action);
 		const { value, name: title } = this.#current;
 		const index       = data.findIndex(savedSong => savedSong.name === title);
@@ -112,9 +111,8 @@ export class SavedSongs extends EventTarget {
 		if (!Array.isArray(data)) throw new Error();
 		await this.#load();
 		const currentData = this.#savedSongs;
-		const newData     = currentData.map(savedSong => ({ ...savedSong }));
+		const newData     = [...currentData];
 		const values      = new Map(currentData.map(({ name, value }) => [name, value]));
-		const known       = new Set(currentData.map(({ name, value }) => `${name}\n${value}`));
 		let validCount    = 0;
 		let importedCount = 0;
 
@@ -124,7 +122,7 @@ export class SavedSongs extends EventTarget {
 			const value        = item.value;
 			const tempo        = isValidTempo(item.tempo) ? item.tempo : undefined;
 			validCount++;
-			if (known.has(`${originalName}\n${value}`)) continue;
+			if (values.get(originalName) === value) continue;
 
 			const baseName = originalName.match(/^(.*) \(\d+\)$/)?.[1] ?? originalName;
 			let name = originalName;
@@ -134,7 +132,6 @@ export class SavedSongs extends EventTarget {
 			if (values.has(name)) continue;
 
 			values.set(name, value);
-			known.add(`${name}\n${value}`);
 			newData.push(this.#savedSong(name, value, tempo));
 			importedCount++;
 		}

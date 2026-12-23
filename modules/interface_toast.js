@@ -7,13 +7,12 @@ let returnFocus   = null;
 
 cancelButton.addEventListener('click', cancelToast);
 toast.addEventListener('animationend', () => toast.hidePopover());
-toast.addEventListener('toggle',       clearCancel);
-toast.addEventListener('beforetoggle', restoreFocus);
+toast.addEventListener('beforetoggle', resetToast);
 
 export function showToast(message, cancel = null) {
+	toast.hidePopover();
 	pendingCancel = cancel;
 	toast.toggleAttribute('data-cancel', !!cancel);
-	toast.hidePopover();
 	returnFocus = document.activeElement;
 	toast.getAnimations();
 	toast.showPopover(cancel?.invoker && { source: cancel.invoker });
@@ -33,10 +32,8 @@ async function cancelToast() {
 	}
 }
 
-function clearCancel({ newState }) {
-	if (newState === 'closed') pendingCancel = null;
-}
-
-function restoreFocus({ newState }) {
-	if (newState === 'closed' && toast.matches(':focus-within')) returnFocus.focus();
+function resetToast({ newState }) {
+	if (newState !== 'closed') return;
+	pendingCancel = null;
+	if (toast.matches(':focus-within')) returnFocus.focus();
 }

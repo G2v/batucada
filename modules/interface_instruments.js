@@ -149,11 +149,8 @@ export default class InterfaceInstruments {
 
 	static async #validateIcon(dataUrl) {
 		if (!/^data:image\//.test(dataUrl)) throw new Error('Not a data:image url');
-		return new Promise((resolve, reject) => {
-			const img = new Image();
-			img.onload = () => resolve(img);
-			img.onerror = () => reject(new Error('Invalid image'));
-			img.src = dataUrl;
-		});
+		const img = new Image();
+		img.src = dataUrl;
+		await img.decode().catch(() => { throw new Error('Invalid image'); });
 	}
 }

@@ -3,7 +3,7 @@ import { libraryReady } from './instruments.js';
 
 export function buildStyles() {
 	const stylesheet = new CSSStyleSheet();
-	document.adoptedStyleSheets = [...document.adoptedStyleSheets, stylesheet];
+	document.adoptedStyleSheets.push(stylesheet);
 
 	return libraryReady.then(({ instruments }) => {
 		const [first, ...rest] = instruments;

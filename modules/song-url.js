@@ -11,6 +11,7 @@ const formatDigits          = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLM
 const trackFormatSeparator  = '-';
 const trackHeaderLength     = 4;
 const trackFormatAllocation = Object.freeze({ base: 9, steps: 9, beats: 9, bars: 9, phrase: 9, reserve: 4 });
+const setPattern            = new RegExp(`^[${formatDigits}${trackFormatSeparator}]+$`);
 
 export const defaultSetValue = formatDigits[0];
 export const maxStrokes      = trackFormatAllocation.base;
@@ -67,9 +68,8 @@ export function decodeTitle(searchParams) {
 	return normalizeName(searchParams.get(urlParams.title) ?? '');
 }
 
-export function isValidSet(value) {
-	return typeof value === 'string' && value.length > 0
-		&& [...value].every(char => char === trackFormatSeparator || formatDigits.includes(char));
+function isValidSet(value) {
+	return typeof value === 'string' && setPattern.test(value);
 }
 
 export function isValidSavedSong(item) {
@@ -182,8 +182,7 @@ function decodeVolumes(order, encodedValues, song) {
 	const { tracksLength, volume } = config;
 	const defaultVolume = formatDigits[volume.default];
 	for (let index = 0; index < tracksLength; index++) {
-		const encodeVolume = (index < encodedValues.length) ? encodedValues[index] : defaultVolume;
-		const decoded      = formatDigits.indexOf(encodeVolume);
+		const decoded = formatDigits.indexOf(encodedValues[index] ?? defaultVolume);
 		song.volumes[order[index]] = (decoded >= 0 && decoded <= volume.max) ? decoded : volume.default;
 	}
 }

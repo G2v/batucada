@@ -80,7 +80,7 @@ export default class InterfaceSavedSongs {
 		elements.delete.hidden = !known;
 	}
 
-	#cancelEdit(messages, invoker = null) {
+	#cancelEdit(messages, invoker) {
 		return {
 			action:  () => this.#savedSongs.undo(),
 			success: messages.cancelSuccess,
@@ -97,9 +97,9 @@ export default class InterfaceSavedSongs {
 				const url = this.#navigation.shareUrl;
 				if (navigator.share) {
 					const title = document.title;
-					try { await navigator.share({ title, text: title, url: url.toString() }); } catch {}
+					try { await navigator.share({ title, text: title, url }); } catch {}
 				} else {
-					await navigator.clipboard.writeText(url.toString());
+					await navigator.clipboard.writeText(url);
 					showToast(messages.failure);
 				}
 				return;
@@ -142,12 +142,8 @@ export default class InterfaceSavedSongs {
 		const content = JSON.stringify(this.#savedSongs.list, null, 2);
 		const date    = this.#savedSongs.lastModified;
 
-		let dateSuffix = '';
-		if (date) {
-			const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-			dateSuffix = `_${localDate.toISOString().slice(0, 19).replace('T', '_').replaceAll(':', '-')}`;
-		}
-		const filename = `songs${dateSuffix}.json`;
+		const dateSuffix = date ? `_${date.toLocaleString('sv-SE').replace(' ', '_').replaceAll(':', '-')}` : '';
+		const filename   = `songs${dateSuffix}.json`;
 		if (await downloadFile(filename, content)) this.#savedSongsDialog.close();
 	}
 

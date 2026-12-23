@@ -141,7 +141,7 @@ export default class InterfaceAria {
 		if (!next) return;
 
 		const nextStep = this.#ui.steps[next.id * trackSize + next.local];
-		this.#updateTabIndex(next.id === id ? active : null, nextStep, next.id);
+		this.#updateTabIndex(nextStep, next.id);
 		nextStep.focus();
 		this.#verticalRoving = next.verticalIndex ?? null;
 	}
@@ -189,7 +189,7 @@ export default class InterfaceAria {
 	#syncTabIndex({ target }) {
 		this.#verticalRoving = null;
 		if (target.name !== this.#names.step || target.tabIndex === 0) return;
-		this.#updateTabIndex(null, target, this.#ui.getStepIndex(target) / this.#resolution.track | 0);
+		this.#updateTabIndex(target, this.#ui.getStepIndex(target) / this.#resolution.track | 0);
 	}
 
 	#resetAllRoving() {
@@ -198,7 +198,7 @@ export default class InterfaceAria {
 
 	#resetRoving(trackIndex) {
 		const first = this.#ui.steps[trackIndex * this.#resolution.track];
-		if (first.tabIndex !== 0) this.#updateTabIndex(null, first, trackIndex);
+		if (first.tabIndex !== 0) this.#updateTabIndex(first, trackIndex);
 	}
 
 	#clampRoving(trackIndex) {
@@ -207,15 +207,15 @@ export default class InterfaceAria {
 		const local  = roving ? this.#ui.getStepIndex(roving) - offset : 0;
 		const step   = this.#ui.steps[offset + this.#clampPosition(local, this.#song.tracks[trackIndex])];
 
-		if (step && step !== roving) this.#updateTabIndex(roving, step, trackIndex);
+		if (step && step !== roving) this.#updateTabIndex(step, trackIndex);
 	}
 
 	#roving(trackIndex) {
 		return this.#ui.tracks[trackIndex].querySelector(`${InterfaceAria.#toolbarSelector} ${InterfaceAria.#rovingSelector}`);
 	}
 
-	#updateTabIndex(oldTarget, newTarget, trackIndex) {
-		oldTarget ??= this.#roving(trackIndex);
+	#updateTabIndex(newTarget, trackIndex) {
+		const oldTarget = this.#roving(trackIndex);
 		if (oldTarget) oldTarget.tabIndex = -1;
 		newTarget.tabIndex = 0;
 	}

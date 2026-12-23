@@ -5,9 +5,7 @@ export async function downloadFile(filename, content) {
 			suggestedName: filename,
 			types: [{ accept: { 'application/json': ['.json'] } }],
 		});
-		const writable = await handle.createWritable();
-		await writable.write(content);
-		await writable.close();
+		await new Blob([content]).stream().pipeTo(await handle.createWritable());
 		return true;
 	}
 	catch (error) {
@@ -25,7 +23,7 @@ export function getFileContent() {
 	input.type = 'file';
 	input.accept = '.json';
 	input.addEventListener('cancel', () => reject(new DOMException('', 'AbortError')), { once: true });
-	input.addEventListener('change', () => input.files[0].text().then(resolve, () => reject(new Error('read failed'))), { once: true });
+	input.addEventListener('change', () => input.files[0].text().then(resolve, reject), { once: true });
 	input.click();
 	return promise;
 }
