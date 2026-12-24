@@ -66,27 +66,15 @@ export class SavedSongs extends EventTarget {
 		await this.#load();
 		const currentData = this.#savedSongs;
 		const data        = [...currentData];
-		const isNewName   = SavedSongs.#newNameActions.includes(action);
 		const { value, name: title } = this.#current;
 		const index       = data.findIndex(savedSong => savedSong.name === title);
 		const savedSong   = this.#savedSong(name, value, this.#song.tempo);
 
-		switch (action) {
-			case 'save':
-				if (index !== -1) data[index] = savedSong;
-				else data.push(savedSong);
-				break;
-
-			case 'copy':
-				data.push(savedSong);
-				break;
-
-			case 'delete':
-				if (index !== -1) data.splice(index, 1);
-				break;
+		if (action !== 'copy' && index !== -1) data.splice(index, 1);
+		if (SavedSongs.#newNameActions.includes(action)) {
+			data.push(savedSong);
+			data.sort(SavedSongs.#byName);
 		}
-
-		if (isNewName) data.sort(SavedSongs.#byName);
 
 		await this.#saveData(data);
 		this.#lastAction = { data: currentData, title };

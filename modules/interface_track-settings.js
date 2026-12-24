@@ -64,7 +64,7 @@ export default class InterfaceTrackSettings {
 			const value = Number(elements[key].value);
 			if (tracks[trackIndex][key] !== value) changes[key] = value;
 		}
-		const hasChanges  = Object.keys(changes).length > 0;
+		const hasChanges = Object.keys(changes).length > 0;
 		const currentPosition = order.indexOf(trackIndex);
 		const isMoved = newPosition !== currentPosition;
 		const targetIndex = newPosition > currentPosition

@@ -1,4 +1,5 @@
-import { libraryReady } from './instruments.js';
+import { libraryReady }  from './instruments.js';
+import { stepPositions } from './song-url.js';
 
 export class Song extends EventTarget {
 	#trackKeys;
@@ -154,18 +155,15 @@ export class Song extends EventTarget {
 
 	#cleanTrack(id, steps) {
 		const { tracks, sheet } = this.#state;
-		const { bars, beats, steps: perBeat, instrument } = tracks[id];
-		const { bar, beat, track } = this.#resolution;
-		const max   = this.#strokes[instrument] ?? Infinity;
-		const start = id * track;
+		const { track } = this.#resolution;
+		const visible = new Set(stepPositions(tracks[id]));
+		const max     = this.#strokes[tracks[id].instrument] ?? Infinity;
+		const start   = id * track;
 		for (let local = 0; local < track; local++) {
 			const index = start + local;
 			const value = sheet[index];
 			if (value === 0) continue;
-			const outside = (local / bar | 0) >= bars
-				|| ((local % bar) / beat | 0) >= beats
-				|| local % beat >= perBeat;
-			const next = outside ? 0 : Math.min(value, max);
+			const next = visible.has(local) ? Math.min(value, max) : 0;
 			if (next !== value) {
 				sheet[index] = next;
 				steps.add(index);

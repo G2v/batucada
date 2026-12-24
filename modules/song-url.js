@@ -68,12 +68,9 @@ export function decodeTitle(searchParams) {
 	return normalizeName(searchParams.get(urlParams.title) ?? '');
 }
 
-function isValidSet(value) {
-	return typeof value === 'string' && setPattern.test(value);
-}
-
 export function isValidSavedSong(item) {
-	return typeof item?.name === 'string' && normalizeName(item.name) !== '' && isValidSet(item.value);
+	return typeof item?.name === 'string' && normalizeName(item.name) !== ''
+		&& typeof item.value === 'string' && setPattern.test(item.value);
 }
 
 export function stepPositions({ bars, beats, steps }) {

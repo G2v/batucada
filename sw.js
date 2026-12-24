@@ -50,7 +50,7 @@ self.addEventListener('message', ({ data }) => {
 self.addEventListener('install', event => {
 	event.waitUntil(
 		caches.open(appCache).then(cache =>
-			cache.addAll(assets.map(path => new Request(new URL(path, self.registration.scope), { cache: 'no-cache' })))
+			cache.addAll(assets.map(path => new Request(path, { cache: 'no-cache' })))
 		)
 	);
 });

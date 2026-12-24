@@ -25,7 +25,7 @@ export default class InterfaceAria {
 	#volumeRatioPerCent;
 
 	#ready;
-	#templates      = {};
+	#templates;
 	#verticalRoving = null;
 
 	constructor({ parent, config, song, savedSongs }) {
@@ -88,20 +88,15 @@ export default class InterfaceAria {
 		return instrument !== this.#defaultInstrument && Object.hasOwn(this.#instruments, instrument);
 	}
 
-	#strokeName(instrument, value) {
-		return this.#instruments[instrument]?.strokes[value - 1]?.name || null;
-	}
-
 	#labelStep(stepIndex) {
 		const { sheet, tracks } = this.#song;
 		const value      = sheet[stepIndex];
 		const instrument = tracks[stepIndex / this.#resolution.track | 0].instrument;
+		const stroke     = this.#instruments[instrument]?.strokes[value - 1]?.name;
+		const template   = this.#templates.stepLabels[stepIndex % this.#resolution.beat];
 		const step       = this.#ui.steps[stepIndex];
-		const template = this.#templates.stepLabels[stepIndex % this.#resolution.beat];
-		const isEmpty  = value === 0;
-		const stroke   = isEmpty ? null : this.#strokeName(instrument, value);
 
-		step.ariaPressed = !isEmpty;
+		step.ariaPressed = value !== 0;
 		step.ariaLabel   = stroke
 			? InterfaceAria.#format(template.filled, { [InterfaceAria.#strokeToken]: stroke })
 			: template.empty;
@@ -185,10 +180,6 @@ export default class InterfaceAria {
 		this.#updateTabIndex(target, this.#ui.getStepIndex(target) / this.#resolution.track | 0);
 	}
 
-	#resetAllRoving() {
-		this.#ui.tracks.forEach((_, index) => this.#resetRoving(index));
-	}
-
 	#resetRoving(trackIndex) {
 		const first = this.#ui.steps[trackIndex * this.#resolution.track];
 		if (first.tabIndex !== 0) this.#updateTabIndex(first, trackIndex);
@@ -219,7 +210,7 @@ export default class InterfaceAria {
 		steps.forEach(index => this.#labelStep(index));
 		volumes.forEach(id => this.#renderVolume(id));
 		if (trashed !== undefined) this.#resetRoving(trashed);
-		if (reset) this.#resetAllRoving();
+		if (reset) this.#ui.tracks.forEach((_, index) => this.#resetRoving(index));
 	}
 
 	#renderTempo() {

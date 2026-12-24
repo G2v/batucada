@@ -55,7 +55,7 @@ export class Audio extends EventTarget {
 		this.#startTime = performance.now();
 		this.#resetHiddenTime();
 		if (this.#playing) {
-			this.#muteSchedulesNotes();
+			this.#muteScheduledNotes();
 			this.#worker.postMessage({ action: 'stop' });
 			this.#startWorker(this.#audioContext.currentTime + Audio.#fadeOut);
 		}
@@ -92,7 +92,7 @@ export class Audio extends EventTarget {
 	}
 
 	#songChanged({ tempo, tracks, steps, volumes, reset, trashed }) {
-		if (reset) this.#muteSchedulesNotes();
+		if (reset) this.#muteScheduledNotes();
 		if (trashed !== undefined) this.#replaceGain(trashed);
 		volumes.forEach((id) => this.#updateGain(id));
 		if (tempo || tracks.size || steps.size) this.#postSong();
@@ -194,7 +194,7 @@ export class Audio extends EventTarget {
 		this.#playRequest = null;
 		if (!this.#playing) return;
 		this.#worker.postMessage({ action: 'stop' });
-		this.#muteSchedulesNotes();
+		this.#muteScheduledNotes();
 		this.#stopAudio();
 	}
 
@@ -244,13 +244,13 @@ export class Audio extends EventTarget {
 		sound.connect(this.#gainNodes[trackIndex]);
 		sound.start(time);
 		this.#activeSources.add(sound);
-		sound.addEventListener('ended', () => {
+		sound.onended = () => {
 			this.#activeSources.delete(sound);
 			this.#suspendIfSilent();
-		}, { once: true });
+		};
 	}
 
-	#muteSchedulesNotes() {
+	#muteScheduledNotes() {
 		if (!this.#activeSources.size) return;
 		const { gain } = this.#masterGain;
 		const now = this.#audioContext.currentTime;

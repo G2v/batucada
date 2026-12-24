@@ -1,9 +1,7 @@
 import storage from '../config/storage.js';
 import { readData, writeAllData } from './data.js';
 
-const decodeBase64 = Uint8Array.fromBase64
-	? (base64) => Uint8Array.fromBase64(base64)
-	: (base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+const decodeBase64 = Uint8Array.fromBase64 ?? ((base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0)));
 
 const url     = new URL(storage.instrumentsMetadataFile, location.href).href;
 const network = fetch(url);

@@ -133,14 +133,11 @@ export default class InterfaceInstruments {
 		location.reload();
 	}
 
-	static async #validateAudio(dataUrl, audioContext) {
-		try {
-			const response = await fetch(dataUrl);
-			const buffer = await response.arrayBuffer();
-			return await audioContext.decodeAudioData(buffer);
-		} catch {
-			throw new Error('Invalid audio');
-		}
+	static #validateAudio(dataUrl, audioContext) {
+		return fetch(dataUrl)
+			.then(response => response.arrayBuffer())
+			.then(buffer => audioContext.decodeAudioData(buffer))
+			.catch(() => { throw new Error('Invalid audio'); });
 	}
 
 	static #isPan(value) {

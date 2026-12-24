@@ -11,7 +11,6 @@ let beatCounter     = 0;
 let phraseCounter   = 0;
 let workerSyncDelta = 0;
 
-
 self.onmessage = ({ data: { action, payload } }) => {
 	switch (action) {
 		case 'config': config = payload; break;
