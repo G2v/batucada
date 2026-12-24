@@ -506,6 +506,7 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 
 		&::before {
 			content: '';
+			z-index: -1;
 			width: .21em;
 			height: 2.86em;
 			position: absolute;
@@ -528,9 +529,7 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 
 	[name="step"] {
 		padding: 0;
-		z-index: 1;
 		border: none;
-		position: relative;
 		width: var(--step-width);
 		height: var(--step-height);
 		border-radius: .2em;
@@ -539,18 +538,11 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 
 		&:not([value="0"]) {
 			--step-background: var(--color-stroke-set);
-			background-image: linear-gradient(var(--played), var(--played));
-
-			&::before {
-				inset: .11em;
-				content: '';
-				position: absolute;
-				mask-position: center;
-				mask-repeat: no-repeat;
-				background-color: white;
-				mask-image: linear-gradient(#0000, #0000);
-				background-image: linear-gradient(oklch(from var(--played) l c h / calc(alpha / 2)) 0 0);
-			}
+			background-size: auto, calc(100% - .22em) calc(100% - .22em), auto;
+			background-image:
+				linear-gradient(oklch(from var(--played, #0000) l c h / calc(alpha / 2)) 0 0),
+				var(--icon, none),
+				linear-gradient(oklch(from var(--played, #0000) l c h / calc(alpha / (2 - alpha))) 0 0);
 		}
 
 		.beat > &[value="0"] {
@@ -571,7 +563,7 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 			&:not([value="0"]) {
 				outline-color: var(--color-stroke-current);
 				--step-background: var(--color-stroke-current);
-				&::before { scale: 1.2; }
+				background-size: auto, calc(1.2 * (100% - .22em)) calc(1.2 * (100% - .22em)), auto;
 			}
 		}
 	}
