@@ -9,8 +9,7 @@ export function buildStyles() {
 		const [first, ...rest] = instruments;
 		const step   = `[name="${config.names.step}"]`;
 		const quoted = value => `"${CSS.escape(value)}"`;
-		const white  = icon => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg"><filter id="w"><feFlood flood-color="white"/><feComposite in2="SourceAlpha" operator="in"/></filter><image width="100%" height="100%" filter="url(#w)" href="${icon.replace(/[&<"]/g, char => `&#${char.charCodeAt(0)};`)}"/></svg>`)}`;
-		const rule   = (selector, icon) => /^data:image\//.test(icon) ? `${selector} { --icon: url(${quoted(white(icon))}) } ` : '';
+		const rule   = (selector, icon) => /^data:image\//.test(icon) ? `${selector} { --icon: url(${quoted(icon)}) } ` : '';
 		let rules    = rule(`.track ${step}:not([value="0"])`, first.strokes[0].icon);
 		for (const { id, strokes } of rest) {
 			rules += strokes.map(({ icon }, j) => rule(`.track[data-instrument=${quoted(id)}] ${step}[value="${j + 1}"]`, icon)).join('');
