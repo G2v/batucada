@@ -77,17 +77,18 @@ export default class InterfaceInstruments {
 			const audioContext = new OfflineAudioContext(1, 1, 44100);
 			const ids = new Set();
 			const validationPromises = data.instruments.flatMap((item, index) => {
-				if (!Number.isInteger(item.id))                                throw new Error(`Instrument ${index}: invalid id`);
-				if (item.id === 0)                                             throw new Error(`Instrument ${index}: id 0 is reserved`);
-				if (item.id > maxInstrumentId)                                 throw new Error(`Instrument ${index}: id greater than ${maxInstrumentId}`);
-				if (ids.has(item.id))                                          throw new Error(`Instrument ${index}: duplicated id`);
-				if (!item.name)                                                throw new Error(`Instrument ${index}: missing name`);
-				if ('pan' in item && !InterfaceInstruments.#isPan(item.pan))   throw new Error(`Instrument ${index}: pan must be a number between -1 and 1`);
-				if (!Array.isArray(item.strokes) || item.strokes.length === 0) throw new Error(`Instrument ${index}: invalid strokes`);
-				if (item.strokes.length > maxStrokes)                          throw new Error(`Instrument ${index}: more than ${maxStrokes} strokes`);
+				const where = `Instrument ${index + 1}${Number.isInteger(item.id) ? ` (id ${item.id})` : ''}`;
+				if (!Number.isInteger(item.id))                                throw new Error(`${where}: invalid id`);
+				if (item.id === 0)                                             throw new Error(`${where}: id 0 is reserved`);
+				if (item.id > maxInstrumentId)                                 throw new Error(`${where}: id greater than ${maxInstrumentId}`);
+				if (ids.has(item.id))                                          throw new Error(`${where}: duplicated id`);
+				if (!item.name)                                                throw new Error(`${where}: missing name`);
+				if ('pan' in item && !InterfaceInstruments.#isPan(item.pan))   throw new Error(`${where}: pan must be a number between -1 and 1`);
+				if (!Array.isArray(item.strokes) || item.strokes.length === 0) throw new Error(`${where}: invalid strokes`);
+				if (item.strokes.length > maxStrokes)                          throw new Error(`${where}: more than ${maxStrokes} strokes`);
 				ids.add(item.id);
 				return item.strokes.flatMap((stroke, i) => {
-					const fail = (message) => new Error(`Instrument ${index} → stroke ${i}: ${message}`);
+					const fail = (message) => new Error(`${where} → stroke ${i + 1}: ${message}`);
 					if (!stroke || typeof stroke !== 'object') throw fail('invalid stroke');
 					if (!stroke.name)                          throw fail('missing name');
 					if (!stroke.icon)                          throw fail('missing icon');

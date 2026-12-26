@@ -157,7 +157,7 @@ export class Audio extends EventTarget {
 			sounds.map(async ([id, buffers]) => [
 				id,
 				await Promise.all(buffers.map((buffer, j) => this.#audioContext.decodeAudioData(buffer)
-					.catch(error => reportError(new Error(`Undecodable sound: instrument ${id}, stroke ${j + 1}`, { cause: error }))))),
+					.catch(error => reportError(new Error(`Undecodable sound: instrument id ${id}, stroke ${j + 1}`, { cause: error }))))),
 			])
 		);
 		this.#instruments = Object.fromEntries(entries);
