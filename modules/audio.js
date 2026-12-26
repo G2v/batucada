@@ -156,7 +156,8 @@ export class Audio extends EventTarget {
 		const entries = await Promise.all(
 			sounds.map(async ([id, buffers]) => [
 				id,
-				await Promise.all(buffers.map(buffer => this.#audioContext.decodeAudioData(buffer))),
+				await Promise.all(buffers.map((buffer, j) => this.#audioContext.decodeAudioData(buffer)
+					.catch(error => reportError(new Error(`Undecodable sound: instrument ${id}, stroke ${j + 1}`, { cause: error }))))),
 			])
 		);
 		this.#instruments = Object.fromEntries(entries);
@@ -237,8 +238,8 @@ export class Audio extends EventTarget {
 
 	#playNote({ instrument, trackIndex, stroke, time = this.#audioContext.currentTime }) {
 		const buffers = this.#instruments[instrument] || this.#instruments[0];
-		if (!buffers) return;
-		const buffer = buffers[stroke - 1] || buffers[0];
+		const buffer  = buffers?.[stroke - 1] || buffers?.[0];
+		if (!buffer) return;
 		const detune = (Math.random() * 2 - 1) * Audio.#detuneRange;
 		const sound  = new AudioBufferSourceNode(this.#audioContext, { buffer, detune });
 		sound.connect(this.#gainNodes[trackIndex]);
