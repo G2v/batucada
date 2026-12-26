@@ -23,6 +23,22 @@
 	if (!location.search && localStorage.lastSequence) history.replaceState(null, '', localStorage.lastSequence);
 }
 </script>
+<script type="module">
+	import { config }     from './modules/build-config.js';
+	import { decodeSong } from './modules/song-url.js';
+	import { Song }       from './modules/song.js';
+	import { Audio }      from './modules/audio.js';
+	import { SavedSongs } from './modules/saved-songs.js';
+	import { Navigation } from './modules/navigation.js';
+	import { Interface }  from './modules/interface.js';
+
+	const song       = new Song(config, decodeSong(new URLSearchParams(location.search)));
+	const audio      = new Audio({ config, song });
+	const savedSongs = new SavedSongs({ config, song });
+	const navigation = new Navigation({ song, savedSongs, audio });
+
+	new Interface({ config, song, audio, savedSongs, navigation });
+</script>
 <style>
 :root {
 	color-scheme: light;
@@ -1607,21 +1623,5 @@ body > footer {
 			</div>
 		</dialog>
 	</dialog>
-	<script type="module">
-		import { config }     from './modules/build-config.js';
-		import { decodeSong } from './modules/song-url.js';
-		import { Song }       from './modules/song.js';
-		import { Audio }      from './modules/audio.js';
-		import { SavedSongs } from './modules/saved-songs.js';
-		import { Navigation } from './modules/navigation.js';
-		import { Interface }  from './modules/interface.js';
-
-		const song       = new Song(config, decodeSong(new URLSearchParams(location.search)));
-		const audio      = new Audio({ config, song });
-		const savedSongs = new SavedSongs({ config, song });
-		const navigation = new Navigation({ song, savedSongs, audio });
-
-		new Interface({ config, song, audio, savedSongs, navigation });
-	</script>
 </body>
 </html>
