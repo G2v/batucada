@@ -23,6 +23,12 @@
 	if (!location.search && localStorage.lastSequence) history.replaceState(null, '', localStorage.lastSequence);
 }
 </script>
+<link rel="modulepreload" href="config/storage.js"/>
+<link rel="modulepreload" href="modules/audio_stream.js"/>
+<link rel="modulepreload" href="modules/data.js"/>
+<link rel="modulepreload" href="modules/instruments.js"/>
+<link rel="modulepreload" href="modules/interface_dialogs.js"/>
+<link rel="modulepreload" href="modules/interface_tracks.js"/>
 <script type="module">
 	import { config }     from './modules/build-config.js';
 	import { decodeSong } from './modules/song-url.js';
