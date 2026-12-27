@@ -9,11 +9,15 @@ export function buildStyles() {
 		const [first, ...rest] = instruments;
 		const step   = `[name="${config.names.step}"]`;
 		const quoted = value => `"${CSS.escape(value)}"`;
-		const white  = icon => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg"><filter id="w"><feFlood flood-color="white"/><feComposite in2="SourceAlpha" operator="in"/></filter><image width="100%" height="100%" filter="url(#w)" href="${icon.replace(/[&<"]/g, char => `&#${char.charCodeAt(0)};`)}"/></svg>`)}`;
+		const white  = icon => {
+			const svg = new DOMParser().parseFromString(decodeURIComponent(icon.slice(icon.indexOf(',') + 1)), 'image/svg+xml').documentElement;
+			svg.innerHTML = `<filter id="w"><feFlood flood-color="white"/><feComposite in2="SourceAlpha" operator="in"/></filter><g filter="url(#w)">${svg.innerHTML}</g>`;
+			return `data:image/svg+xml,${encodeURIComponent(svg.outerHTML)}`;
+		};
 		const icons  = [
 			{ selector: `.track ${step}:not([value="0"])`, icon: first.strokes[0].icon },
 			...rest.flatMap(({ id, strokes }) => strokes.map(({ icon }, j) => ({ selector: `.track[data-instrument=${quoted(id)}] ${step}[value="${j + 1}"]`, icon }))),
-		].filter(({ icon }) => /^data:image\//.test(icon));
+		].filter(({ icon }) => /^data:image\/svg\+xml,/.test(icon));
 		const groups = Map.groupBy(icons, ({ icon }) => icon);
 		stylesheet.replaceSync([...groups].map(([icon, list]) => `${list.map(({ selector }) => selector).join(', ')} { --icon: url(${quoted(white(icon))}) }`).join(' '));
 	});

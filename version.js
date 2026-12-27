@@ -1,1 +1,1 @@
-export default '2.60'
+export default '2.61'
