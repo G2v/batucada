@@ -19,7 +19,7 @@ export function buildStyles() {
 			...rest.flatMap(({ id, strokes }) => strokes.map(({ icon }, j) => ({ selector: `.track[data-instrument=${quoted(id)}] ${step}[value="${j + 1}"]`, icon }))),
 		].filter(({ icon }) => /^data:image\/svg\+xml[;,]/.test(icon));
 		const groups = Map.groupBy(icons, ({ icon }) => icon);
-		stylesheet.replaceSync([...groups].map(([icon, list]) => `${list.map(({ selector }) => selector).join(', ')} { --icon: url(${quoted(white(icon))}) }`).join(' '));
+		stylesheet.replaceSync([...groups].map(([icon, list]) => `${list.map(({ selector }) => selector).join(', ')} { --icon: url("${white(icon)}") }`).join(' '));
 	});
 }
 
