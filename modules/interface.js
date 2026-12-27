@@ -71,7 +71,6 @@ export class Interface {
 
 		const addOtherTracks = () => {
 			this.trackList.appendChild(addTracks(firstCount));
-			this.trackList.style.minHeight = '0';
 			this.#tracksReady.resolve();
 			audio.prepare();
 		};

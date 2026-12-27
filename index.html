@@ -357,7 +357,8 @@ table {
 tbody {
 	display: flex;
 	flex-direction: column;
-	min-height: calc((1em + var(--step-height) * var(--grid-lines) + var(--step-gap) * (var(--grid-lines) - 1)) * (var(--tracks-count) + 1));
+
+	&:not(:has(> .track)) { min-height: calc((1em + var(--step-height) * var(--grid-lines) + var(--step-gap) * (var(--grid-lines) - 1)) * (var(--tracks-count) + 1)); }
 }
 
 main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
