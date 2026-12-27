@@ -159,18 +159,21 @@ export class Interface {
 	getStepIndex(step)   { return this.#nodes.steps.indexOf(step); }
 	getTrackIndex(track) { return this.#nodes.tracks.indexOf(track); }
 
-	startTrackTransition(callback, first, moving = null) {
+	startTrackTransition(callback, id, targetId = id) {
+		const track  = this.#nodes.tracks[id];
+		const target = this.#nodes.tracks[targetId];
+		const first  = target?.compareDocumentPosition(track) & Node.DOCUMENT_POSITION_FOLLOWING ? target : track;
 		const styles = [];
-		for (let track = first; track; track = track.nextElementSibling) styles.push(track.style);
+		for (let node = first; node; node = node.nextElementSibling) styles.push(node.style);
 		for (const style of styles) style.viewTransitionName = 'match-element';
-		if (moving) moving.style.viewTransitionClass = 'foreground';
+		if (targetId !== id) track.style.viewTransitionClass = 'foreground';
 		document.startViewTransition({ update: callback, types: ['tracks'] })
 			.finished.finally(() => { for (const style of styles) style.viewTransitionName = style.viewTransitionClass = ''; });
 	}
 
 	trashTrack(id) {
 		if (this.#song.activeTracks.at(-1) !== id) {
-			this.startTrackTransition(() => this.#song.trashTrack(id), this.#nodes.tracks[id]);
+			this.startTrackTransition(() => this.#song.trashTrack(id), id);
 			return;
 		}
 		const track  = this.#nodes.tracks[id];

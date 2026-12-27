@@ -62,8 +62,7 @@ export default class InterfaceSwap {
 	#moveTrack(sourceIndex, targetIndex) {
 		const { order } = this.#song;
 		if (sourceIndex === targetIndex || (order[order.indexOf(sourceIndex) + 1] ?? null) === targetIndex) return;
-		const first = targetIndex !== null && order.indexOf(targetIndex) < order.indexOf(sourceIndex) ? targetIndex : sourceIndex;
-		this.#ui.startTrackTransition(() => this.#song.moveTrack(sourceIndex, targetIndex), this.#ui.tracks[first], this.#ui.tracks[sourceIndex]);
+		this.#ui.startTrackTransition(() => this.#song.moveTrack(sourceIndex, targetIndex), sourceIndex, targetIndex);
 	}
 
 	#isDropZone(target) {
