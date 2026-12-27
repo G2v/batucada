@@ -2,7 +2,6 @@ import { buildStyles, buildTracks, buildInstruments } from './interface_tracks.j
 import './interface_dialogs.js';
 
 export class Interface {
-	static #movingClass   = 'moving';
 	static #trashedClass  = 'trashed';
 	static #trackSelector = '.track';
 	static #modules = Object.freeze([
@@ -160,15 +159,18 @@ export class Interface {
 	getStepIndex(step)   { return this.#nodes.steps.indexOf(step); }
 	getTrackIndex(track) { return this.#nodes.tracks.indexOf(track); }
 
-	startTrackTransition(callback, moving = null) {
-		moving?.classList.add(Interface.#movingClass);
+	startTrackTransition(callback, first, moving = null) {
+		const styles = [];
+		for (let track = first; track; track = track.nextElementSibling) styles.push(track.style);
+		for (const style of styles) style.viewTransitionName = 'match-element';
+		if (moving) moving.style.viewTransitionClass = 'foreground';
 		document.startViewTransition({ update: callback, types: ['tracks'] })
-			.finished.finally(() => moving?.classList.remove(Interface.#movingClass));
+			.finished.finally(() => { for (const style of styles) style.viewTransitionName = style.viewTransitionClass = ''; });
 	}
 
 	trashTrack(id) {
 		if (this.#song.activeTracks.at(-1) !== id) {
-			this.startTrackTransition(() => this.#song.trashTrack(id));
+			this.startTrackTransition(() => this.#song.trashTrack(id), this.#nodes.tracks[id]);
 			return;
 		}
 		const track  = this.#nodes.tracks[id];
