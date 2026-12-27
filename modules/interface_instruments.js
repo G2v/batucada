@@ -1,7 +1,7 @@
 import { downloadFile, getFileContent } from './interface_files.js';
 import { showToast } from './interface_toast.js';
 import { maxStrokes, maxInstrumentId } from './song-url.js';
-import { libraryReady, readLibrarySounds, hasUserLibrary, writeUserLibrary, deleteUserLibrary } from './instruments.js';
+import { libraryReady, readLibrarySounds, hasUserLibrary, writeUserLibrary, deleteUserLibrary, iconText } from './instruments.js';
 
 export default class InterfaceInstruments {
 	static #format = 1;
@@ -146,8 +146,8 @@ export default class InterfaceInstruments {
 	}
 
 	static async #validateIcon(dataUrl) {
-		if (!/^data:image\/svg\+xml,/.test(dataUrl)) throw new Error('Not an SVG data url');
-		try { decodeURIComponent(dataUrl); } catch { throw new Error('Invalid percent-encoding'); }
+		if (!/^data:image\/svg\+xml[;,]/.test(dataUrl)) throw new Error('Not an SVG data url');
+		try { iconText(dataUrl); } catch { throw new Error('Invalid encoding'); }
 		const img = new Image();
 		img.src = dataUrl;
 		await img.decode().catch(() => { throw new Error('Invalid image'); });

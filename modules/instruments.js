@@ -30,6 +30,12 @@ export async function readLibraryBuffers() {
 	return Object.entries(json).map(([id, sounds]) => [id, sounds.map(dataURIToBuffer)]);
 }
 
+export function iconText(dataUrl) {
+	const comma = dataUrl.indexOf(',');
+	const body  = decodeURIComponent(dataUrl.slice(comma + 1).replace(/%(?![\da-f]{2})/gi, '%25'));
+	return /;base64$/i.test(dataUrl.slice(0, comma)) ? new TextDecoder().decode(decodeBase64(body)) : body;
+}
+
 function dataURIToBuffer(dataURI) {
 	return decodeBase64(dataURI.slice(dataURI.indexOf(',') + 1)).buffer;
 }
