@@ -910,15 +910,7 @@ dialog {
 	}
 }
 
-#track-settings {
-	form {
-		gap: 1em;
-		margin: auto;
-		display: grid;
-		align-items: center;
-		grid-template-columns: auto 5.5em;
-	}
-
+:is(#track-settings, #preferences) {
 	label {
 		display: grid;
 		align-items: center;
@@ -929,6 +921,16 @@ dialog {
 	select {
 		height: 1.6em;
 		font-size: .9em;
+	}
+}
+
+#track-settings {
+	form {
+		gap: 1em;
+		margin: auto;
+		display: grid;
+		align-items: center;
+		grid-template-columns: auto 5.5em;
 	}
 
 	[type="checkbox"] {
@@ -997,9 +999,7 @@ dialog {
 		list-style: none;
 		flex-direction: column;
 
-		li { border-bottom: 1px solid var(--color-border-light); }
-
-		li:last-of-type { border-bottom: none; }
+		li + li { border-top: 1px solid var(--color-border-light); }
 
 		button {
 			width: 100%;
@@ -1032,18 +1032,6 @@ dialog {
 		grid-template-columns: min-content 5.8em;
 
 		@media (min-width: 520px) { grid-template-columns: auto 5.8em; }
-	}
-
-	label {
-		display: grid;
-		align-items: center;
-		grid-column: span 2;
-		grid-template-columns: subgrid;
-	}
-
-	select {
-		height: 1.6em;
-		font-size: .9em;
 	}
 }
 
@@ -1321,7 +1309,7 @@ body > footer {
 						<th class="instrument" scope="row" draggable="true" aria-label="Piste sans instrument" data-template data-template-aria-label-empty="Piste sans instrument{{phrase}}" data-template-aria-label-filled="Piste {{instrument}}{{phrase}}" data-template-aria-label-phrase=", {{name}}">
 							<div class="handle" title="Déplacer" aria-hidden="true"></div>
 							<span aria-hidden="true">+ Instrument</span>
-							<select name="instrument" aria-label="Ajouter un instrument" data-template data-template-aria-label-empty="Ajouter un instrument" data-template-aria-label-filled="Modifier l'instrument" autocomplete="off">
+							<select name="instrument" aria-label="Ajouter un instrument" data-template data-template-aria-label-filled="Modifier l'instrument" autocomplete="off">
 								<button aria-label="instrument">
 									<selectedcontent></selectedcontent>
 								</button>
@@ -1334,15 +1322,15 @@ body > footer {
 							<div role="toolbar" aria-label="Partition">
 								<span class="bar" role="group" aria-label="Mesure 1">
 									<span class="beat" role="group" aria-label="Temps 1">
-										<button name="step" value="0" aria-label="Subdivision 1" data-template data-template-aria-label-empty="Subdivision 1" data-template-aria-label-filled="Subdivision 1, {{stroke}}" aria-pressed="false"></button>
+										<button name="step" value="0" aria-label="Subdivision 1" data-template data-template-aria-label-filled="Subdivision 1, {{stroke}}" aria-pressed="false"></button>
 										<span class="grid">
-											<button name="step" value="0" aria-label="Subdivision 2" data-template data-template-aria-label-empty="Subdivision 2" data-template-aria-label-filled="Subdivision 2, {{stroke}}" aria-pressed="false"></button>
-											<button name="step" value="0" aria-label="Subdivision 3" data-template data-template-aria-label-empty="Subdivision 3" data-template-aria-label-filled="Subdivision 3, {{stroke}}" aria-pressed="false"></button>
-											<button name="step" value="0" aria-label="Subdivision 4" data-template data-template-aria-label-empty="Subdivision 4" data-template-aria-label-filled="Subdivision 4, {{stroke}}" aria-pressed="false"></button>
-											<button name="step" value="0" aria-label="Subdivision 5" data-template data-template-aria-label-empty="Subdivision 5" data-template-aria-label-filled="Subdivision 5, {{stroke}}" aria-pressed="false"></button>
-											<button name="step" value="0" aria-label="Subdivision 6" data-template data-template-aria-label-empty="Subdivision 6" data-template-aria-label-filled="Subdivision 6, {{stroke}}" aria-pressed="false"></button>
-											<button name="step" value="0" aria-label="Subdivision 7" data-template data-template-aria-label-empty="Subdivision 7" data-template-aria-label-filled="Subdivision 7, {{stroke}}" aria-pressed="false"></button>
-											<button name="step" value="0" aria-label="Subdivision 8" data-template data-template-aria-label-empty="Subdivision 8" data-template-aria-label-filled="Subdivision 8, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 2" data-template data-template-aria-label-filled="Subdivision 2, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 3" data-template data-template-aria-label-filled="Subdivision 3, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 4" data-template data-template-aria-label-filled="Subdivision 4, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 5" data-template data-template-aria-label-filled="Subdivision 5, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 6" data-template data-template-aria-label-filled="Subdivision 6, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 7" data-template data-template-aria-label-filled="Subdivision 7, {{stroke}}" aria-pressed="false"></button>
+											<button name="step" value="0" aria-label="Subdivision 8" data-template data-template-aria-label-filled="Subdivision 8, {{stroke}}" aria-pressed="false"></button>
 										</span>
 									</span>
 								</span>

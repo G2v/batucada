@@ -17,15 +17,7 @@ export const defaultSetValue = formatDigits[0];
 export const maxStrokes      = trackFormatAllocation.base;
 export const maxInstrumentId = formatDigits.length - 1;
 
-export function encodeSong({ values, song, searchParams }) {
-	const urlMap = {
-		tempo:   urlParams.tempo,
-		title:   urlParams.title,
-		sheet:   urlParams.set,
-		tracks:  urlParams.set,
-		volumes: urlParams.volume,
-	};
-
+export function encodeSong({ names, song, searchParams }) {
 	const encoders = {
 		[urlParams.set]:    () => encodeSet(song),
 		[urlParams.volume]: () => encodeVolumes(song),
@@ -35,7 +27,7 @@ export function encodeSong({ values, song, searchParams }) {
 
 	const params = new URLSearchParams(searchParams);
 	let changed  = false;
-	for (const name of new Set(Object.keys(values).map(item => urlMap[item]).filter(Boolean))) {
+	for (const name of names) {
 		const encoded = encoders[name]() || null;
 		if (encoded === (params.get(name) || null)) continue;
 		if (encoded) params.set(name, encoded);

@@ -47,7 +47,10 @@ export class Audio extends EventTarget {
 		this.#postSong();
 		song.addEventListener('change', ({ detail }) => this.#songChanged(detail));
 
-		this.#loadInstrumentsLibrary().catch(() => {});
+		libraryReady.then(({ instruments }) => {
+			this.#panByInstrument = Object.fromEntries(instruments.map(({ id, pan = 0 }) => [id, pan]));
+			this.#updatePans();
+		}, () => {});
 		this.#sounds = readLibraryBuffers();
 	}
 
@@ -103,12 +106,6 @@ export class Audio extends EventTarget {
 		const { tempo, tracks, sheet, activeTracks } = this.#song;
 		const songTracks = activeTracks.map(id => ({ ...tracks[id], id }));
 		this.#worker.postMessage({ action: 'song', payload: { tempo, tracks: songTracks, sheet } });
-	}
-
-	async #loadInstrumentsLibrary() {
-		const { instruments } = await libraryReady;
-		this.#panByInstrument = Object.fromEntries(instruments.map(({ id, pan = 0 }) => [id, pan]));
-		this.#updatePans();
 	}
 
 	#gainOf(id) {

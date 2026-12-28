@@ -52,15 +52,15 @@ export class Navigation {
 			return;
 		}
 		if (changes.transient || (changes.loaded && !changes.corrected)) return;
-		const values = {};
-		if (changes.steps.size) values.sheet   = true;
+		const names = new Set();
+		if (changes.steps.size) names.add(urlParams.set);
 		if (!changes.loaded) {
-			if (changes.tempo) values.tempo   = true;
-			if (changes.title) values.title   = true;
-			if (changes.tracks.size || changes.order)  values.tracks  = true;
-			if (changes.volumes.size || changes.order) values.volumes = true;
+			if (changes.tempo) names.add(urlParams.tempo);
+			if (changes.title) names.add(urlParams.title);
+			if (changes.tracks.size || changes.order)  names.add(urlParams.set);
+			if (changes.volumes.size || changes.order) names.add(urlParams.volume);
 		}
-		if (Object.keys(values).length) this.#encodeURL(values);
+		if (names.size) this.#encodeURL(names);
 	}
 
 	#handleNavigation(event) {
@@ -92,9 +92,9 @@ export class Navigation {
 		});
 	}
 
-	#encodeURL(values) {
-		const replace = Object.keys(values).every(key => key === 'tempo' || key === 'volumes');
-		const searchParams = encodeSong({ searchParams: this.#searchParams, song: this.#song, values });
+	#encodeURL(names) {
+		const replace = [...names].every(name => name === urlParams.tempo || name === urlParams.volume);
+		const searchParams = encodeSong({ searchParams: this.#searchParams, song: this.#song, names });
 		if (!searchParams) return;
 		this.#searchParams = searchParams;
 		this.#navigate('encoded', replace);

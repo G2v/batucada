@@ -3,15 +3,8 @@ import { stepPositions } from './song-url.js';
 
 export default class InterfaceAria {
 	static #tokenPattern     = /{{(\w+)}}/g;
-	static #bpmToken         = 'bpm';
-	static #volumeToken      = 'volume';
-	static #strokeToken      = 'stroke';
-	static #nameToken        = 'name';
-	static #phraseToken      = 'phrase';
-	static #instrumentToken  = 'instrument';
 	static #scopeRowSelector = '[scope="row"]';
-	static #toolbarSelector  = '[role="toolbar"]';
-	static #rovingSelector   = '[tabindex="0"]';
+	static #rovingSelector   = '[role="toolbar"] [tabindex="0"]';
 	static #navigationKeys   = Object.freeze(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
 
 	#ui;
@@ -74,7 +67,7 @@ export default class InterfaceAria {
 
 	static #readTemplate(element) {
 		return {
-			empty:  element.dataset.templateAriaLabelEmpty,
+			empty:  element.dataset.templateAriaLabelEmpty ?? element.ariaLabel,
 			filled: element.dataset.templateAriaLabelFilled,
 			phrase: element.dataset.templateAriaLabelPhrase,
 		};
@@ -98,7 +91,7 @@ export default class InterfaceAria {
 
 		step.ariaPressed = value !== 0;
 		step.ariaLabel   = stroke
-			? InterfaceAria.#format(template.filled, { [InterfaceAria.#strokeToken]: stroke })
+			? InterfaceAria.#format(template.filled, { stroke })
 			: template.empty;
 	}
 
@@ -109,10 +102,8 @@ export default class InterfaceAria {
 		const { empty, filled, phrase } = this.#templates.rowLabel;
 
 		this.#ui.tracks[trackIndex].querySelector(InterfaceAria.#scopeRowSelector).ariaLabel = InterfaceAria.#format(hasInstrument ? filled : empty, {
-			[InterfaceAria.#instrumentToken]: hasInstrument ? this.#instruments[instrument].name.toLowerCase() : '',
-			[InterfaceAria.#phraseToken]:     phraseName
-				? InterfaceAria.#format(phrase, { [InterfaceAria.#nameToken]: phraseName.toLowerCase() })
-				: '',
+			instrument: hasInstrument ? this.#instruments[instrument].name.toLowerCase() : '',
+			phrase:     phraseName ? InterfaceAria.#format(phrase, { name: phraseName.toLowerCase() }) : '',
 		});
 	}
 
@@ -195,7 +186,7 @@ export default class InterfaceAria {
 	}
 
 	#roving(trackIndex) {
-		return this.#ui.tracks[trackIndex].querySelector(`${InterfaceAria.#toolbarSelector} ${InterfaceAria.#rovingSelector}`);
+		return this.#ui.tracks[trackIndex].querySelector(InterfaceAria.#rovingSelector);
 	}
 
 	#updateTabIndex(newTarget, trackIndex) {
@@ -214,9 +205,7 @@ export default class InterfaceAria {
 	}
 
 	#renderTempo() {
-		this.#ui.tempoSlider.ariaValueText = InterfaceAria.#format(this.#templates.tempoValuetext, {
-			[InterfaceAria.#bpmToken]: this.#song.tempo
-		});
+		this.#ui.tempoSlider.ariaValueText = InterfaceAria.#format(this.#templates.tempoValuetext, { bpm: this.#song.tempo });
 	}
 
 	#renderTrack(id) {
@@ -230,9 +219,7 @@ export default class InterfaceAria {
 
 	#renderVolume(id) {
 		const percent = Math.round(this.#song.volumes[id] * this.#volumeRatioPerCent);
-		this.#ui.volumes[id].ariaValueText = InterfaceAria.#format(this.#templates.volumeValuetext, {
-			[InterfaceAria.#volumeToken]: percent
-		});
+		this.#ui.volumes[id].ariaValueText = InterfaceAria.#format(this.#templates.volumeValuetext, { volume: percent });
 	}
 
 	#describeSavedSongs({ length }) {
