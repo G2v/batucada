@@ -1,9 +1,11 @@
+import { config } from './build-config.js';
 import { libraryReady, readLibraryBuffers } from './instruments.js';
 import { AudioStream } from './audio_stream.js';
 
 export class Audio extends EventTarget {
 	static #detuneRange  = 10;
 	static #fadeOut      = 0.05;
+	static #volumeToGain = Math.SQRT2 / config.volume.max;
 
 	#song;
 	#worker;
@@ -11,10 +13,7 @@ export class Audio extends EventTarget {
 	#panNodes;
 	#gainNodes;
 	#masterGain;
-	#preferences;
 	#audioContext;
-	#volumeToGain;
-	#trackResolution;
 
 	#origin          = null;
 	#playing         = false;
@@ -26,13 +25,11 @@ export class Audio extends EventTarget {
 	#audioStream     = new AudioStream();
 	#activeSources   = new Set();
 	#panByInstrument = {};
+	#preferences     = { ...config.defaultPreferences };
 
-	constructor({ config, song }) {
+	constructor({ song }) {
 		super();
-		this.#song            = song;
-		this.#volumeToGain    = Math.SQRT2 / config.volume.max;
-		this.#preferences     = { ...config.defaultPreferences };
-		this.#trackResolution = config.resolution.track;
+		this.#song = song;
 
 		if (navigator.audioSession) navigator.audioSession.type = 'playback';
 
@@ -74,7 +71,7 @@ export class Audio extends EventTarget {
 	async preview(index, stroke) {
 		await this.startAudio();
 		if (!this.#preferences.strokePreview || this.#playing || stroke === 0) return;
-		const id = index / this.#trackResolution | 0;
+		const id = index / config.resolution.track | 0;
 		this.#playNote({ instrument: this.#song.tracks[id].instrument, trackIndex: id, stroke });
 	}
 
@@ -109,7 +106,7 @@ export class Audio extends EventTarget {
 	}
 
 	#gainOf(id) {
-		return this.#song.volumes[id] * this.#volumeToGain;
+		return this.#song.volumes[id] * Audio.#volumeToGain;
 	}
 
 	#updateGain(id) {

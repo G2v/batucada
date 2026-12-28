@@ -1,3 +1,4 @@
+import { config } from './build-config.js';
 import { buildStyles, buildTracks, buildInstruments } from './interface_tracks.js';
 import './interface_dialogs.js';
 
@@ -5,6 +6,7 @@ export class Interface {
 	static #movingClass   = 'moving';
 	static #trashedClass  = 'trashed';
 	static #trackSelector = '.track';
+	static #trackKeys     = Object.keys(config.defaultTrack);
 	static #modules = Object.freeze([
 		'./interface_app.js',
 		'./interface_swap.js',
@@ -17,8 +19,6 @@ export class Interface {
 	]);
 
 	#song;
-	#trackKeys;
-	#resolution;
 	#savedSongs;
 
 	#appName     = document.title;
@@ -26,11 +26,9 @@ export class Interface {
 	#tracksReady = Promise.withResolvers();
 
 	constructor(params) {
-		const { config, song, savedSongs } = params;
+		const { song, savedSongs } = params;
 		this.#song       = song;
 		this.#savedSongs = savedSongs;
-		this.#resolution = config.resolution;
-		this.#trackKeys  = Object.keys(config.defaultTrack);
 
 		song.addEventListener('change',       ({ detail }) => this.#render(detail));
 		savedSongs.addEventListener('change', ({ detail }) => this.#savedSongsUpdated(detail));
@@ -45,7 +43,7 @@ export class Interface {
 			for (const [key, list] of Object.entries(nodes)) (this.#nodes[key] ??= []).push(...list);
 			const { sheet }     = this.#song;
 			const trackCount    = this.#nodes.tracks.length;
-			const stepsPerTrack = this.#resolution.track;
+			const stepsPerTrack = config.resolution.track;
 			for (let id = start; id < trackCount; id++) {
 				this.#renderTrack(id);
 				this.#renderVolume(id);
@@ -102,7 +100,7 @@ export class Interface {
 		const track = this.#nodes.tracks[id];
 		if (!track) return;
 		const values = this.#song.tracks[id];
-		for (const key of this.#trackKeys) {
+		for (const key of Interface.#trackKeys) {
 			if (track.dataset[key] !== String(values[key])) track.dataset[key] = values[key];
 		}
 		this.#nodes.instruments[id].value = values.instrument;

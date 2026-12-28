@@ -1,26 +1,15 @@
+import { config }        from './build-config.js';
 import { libraryReady }  from './instruments.js';
 import { stepPositions } from './song-url.js';
 
 export class Song extends EventTarget {
-	#trackKeys;
-	#resolution;
-	#tracksLength;
-	#defaultVolume;
-	#defaultTempo;
-	#defaultTrack;
+	static #trackKeys = Object.keys(config.defaultTrack);
 
 	#state;
 	#strokes = {};
 
-	constructor(config, initial) {
+	constructor(initial) {
 		super();
-		this.#trackKeys     = Object.keys(config.defaultTrack);
-		this.#resolution    = config.resolution;
-		this.#tracksLength  = config.tracksLength;
-		this.#defaultVolume = config.volume.default;
-		this.#defaultTempo  = config.tempo.default;
-		this.#defaultTrack  = config.defaultTrack;
-
 		const order = Array.from({ length: config.tracksLength }, (_, id) => id);
 		this.#state = { ...initial, order };
 
@@ -41,7 +30,7 @@ export class Song extends EventTarget {
 	}
 
 	isEmpty(id) {
-		return this.#state.tracks[id].instrument === this.#defaultTrack.instrument;
+		return this.#state.tracks[id].instrument === config.defaultTrack.instrument;
 	}
 
 	#setLibrary(instruments) {
@@ -76,7 +65,7 @@ export class Song extends EventTarget {
 
 	toggleStroke(index) {
 		const { tracks, sheet } = this.#state;
-		const id  = index / this.#resolution.track | 0;
+		const id  = index / config.resolution.track | 0;
 		const max = this.#strokes[tracks[id].instrument] ?? 1;
 		sheet[index] = (sheet[index] + 1) % (max + 1);
 		this.#commit({ steps: new Set([index]) });
@@ -119,17 +108,17 @@ export class Song extends EventTarget {
 
 	trashTrack(id) {
 		const { order, tracks, volumes, sheet } = this.#state;
-		const start = id * this.#resolution.track;
-		const end   = start + this.#resolution.track;
+		const start = id * config.resolution.track;
+		const end   = start + config.resolution.track;
 		const steps = new Set();
 		for (let index = start; index < end; index++) {
 			if (sheet[index] !== 0) steps.add(index);
 		}
 		sheet.fill(0, start, end);
-		const changedTracks  = this.#trackKeys.some(key => tracks[id][key] !== this.#defaultTrack[key]) ? [id] : [];
-		const changedVolumes = volumes[id] !== this.#defaultVolume ? [id] : [];
-		tracks[id]  = { ...this.#defaultTrack };
-		volumes[id] = this.#defaultVolume;
+		const changedTracks  = Song.#trackKeys.some(key => tracks[id][key] !== config.defaultTrack[key]) ? [id] : [];
+		const changedVolumes = volumes[id] !== config.volume.default ? [id] : [];
+		tracks[id]  = { ...config.defaultTrack };
+		volumes[id] = config.volume.default;
 		order.splice(order.indexOf(id), 1);
 		order.push(id);
 		this.#commit({ tracks: new Set(changedTracks), steps, volumes: new Set(changedVolumes), order: true, moved: id, trashed: id });
@@ -137,11 +126,11 @@ export class Song extends EventTarget {
 
 	#emptySong() {
 		return {
-			tempo:   this.#defaultTempo,
+			tempo:   config.tempo.default,
 			title:   '',
-			tracks:  Array.from({ length: this.#tracksLength }, () => ({ ...this.#defaultTrack })),
-			volumes: new Array(this.#tracksLength).fill(this.#defaultVolume),
-			sheet:   new Uint8Array(this.#tracksLength * this.#resolution.track),
+			tracks:  Array.from({ length: config.tracksLength }, () => ({ ...config.defaultTrack })),
+			volumes: new Array(config.tracksLength).fill(config.volume.default),
+			sheet:   new Uint8Array(config.tracksLength * config.resolution.track),
 		};
 	}
 
@@ -155,7 +144,7 @@ export class Song extends EventTarget {
 
 	#cleanTrack(id, steps) {
 		const { tracks, sheet } = this.#state;
-		const { track } = this.#resolution;
+		const { track } = config.resolution;
 		const visible = new Set(stepPositions(tracks[id]));
 		const max     = this.#strokes[tracks[id].instrument] ?? Infinity;
 		const start   = id * track;
@@ -177,7 +166,7 @@ export class Song extends EventTarget {
 		state.tempo = tempo;
 		state.title = title;
 		tracks.forEach((track, id) => {
-			if (this.#trackKeys.some(key => track[key] !== state.tracks[id][key])) changes.tracks.add(id);
+			if (Song.#trackKeys.some(key => track[key] !== state.tracks[id][key])) changes.tracks.add(id);
 			state.tracks[id] = { ...track };
 		});
 		volumes.forEach((volume, id) => {

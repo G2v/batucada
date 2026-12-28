@@ -1,4 +1,5 @@
 import storage from '../config/storage.js';
+import { config } from './build-config.js';
 import { readData, writeData } from './data.js';
 import { defaultSetValue, isValidSavedSong, isValidTempo, normalizeName } from './song-url.js';
 
@@ -6,7 +7,6 @@ export class SavedSongs extends EventTarget {
 	static #newNameActions = Object.freeze(['save', 'copy']);
 
 	#song;
-	#config;
 	#current;
 	#lastModified;
 	#index              = -1;
@@ -14,10 +14,9 @@ export class SavedSongs extends EventTarget {
 	#lastAction         = null;
 	#persistRequested   = false;
 
-	constructor({ config, song }) {
+	constructor({ song }) {
 		super();
 		this.#song              = song;
-		this.#config            = config;
 		this.#current           = { value: defaultSetValue, name: '' };
 
 		this.#load([]);
@@ -185,7 +184,7 @@ export class SavedSongs extends EventTarget {
 	}
 
 	#savedSong(name, value, tempo) {
-		return tempo === undefined || tempo === this.#config.tempo.default ? { name, value } : { name, value, tempo };
+		return tempo === undefined || tempo === config.tempo.default ? { name, value } : { name, value, tempo };
 	}
 
 	static #byName(a, b) {

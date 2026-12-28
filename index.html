@@ -25,12 +25,12 @@
 </script>
 <link rel="modulepreload" href="config/storage.js"/>
 <link rel="modulepreload" href="modules/audio_stream.js"/>
+<link rel="modulepreload" href="modules/build-config.js"/>
 <link rel="modulepreload" href="modules/data.js"/>
 <link rel="modulepreload" href="modules/instruments.js"/>
 <link rel="modulepreload" href="modules/interface_dialogs.js"/>
 <link rel="modulepreload" href="modules/interface_tracks.js"/>
 <script type="module">
-	import { config }     from './modules/build-config.js';
 	import { decodeSong } from './modules/song-url.js';
 	import { Song }       from './modules/song.js';
 	import { Audio }      from './modules/audio.js';
@@ -38,12 +38,12 @@
 	import { Navigation } from './modules/navigation.js';
 	import { Interface }  from './modules/interface.js';
 
-	const song       = new Song(config, decodeSong(new URLSearchParams(location.search)));
-	const audio      = new Audio({ config, song });
-	const savedSongs = new SavedSongs({ config, song });
+	const song       = new Song(decodeSong(new URLSearchParams(location.search)));
+	const audio      = new Audio({ song });
+	const savedSongs = new SavedSongs({ song });
 	const navigation = new Navigation({ song, savedSongs, audio });
 
-	new Interface({ config, song, audio, savedSongs, navigation });
+	new Interface({ song, audio, savedSongs, navigation });
 </script>
 <style>
 :root {

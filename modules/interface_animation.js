@@ -1,17 +1,18 @@
+import { config } from './build-config.js';
+
 export default class InterfaceAnimation {
 	static #playedClass  = 'played';
 	static #currentClass = 'current';
+	static #queueLimit   = config.resolution.beat * 3;
 
 	#ui;
 	#song;
-	#queueLimit;
 	#running        = false;
 	#animationQueue = new Map();
 
-	constructor({ parent, config, song, audio }) {
+	constructor({ parent, song, audio }) {
 		this.#ui         = parent;
 		this.#song       = song;
-		this.#queueLimit = config.resolution.beat * 3;
 
 		audio.addEventListener('animations', ({ detail }) => this.#start(detail));
 		audio.addEventListener('restart',    () => this.#clear());
@@ -39,7 +40,7 @@ export default class InterfaceAnimation {
 				steps.push({ step: this.#ui.steps[stepIndex], stepIndex, time, stroke });
 			}
 			// Évite l'accumulation d'animations non affichées (onglet inactif, latence)
-			if (steps.length > this.#queueLimit) this.#advance(trackIndex, steps, steps.length - this.#queueLimit);
+			if (steps.length > InterfaceAnimation.#queueLimit) this.#advance(trackIndex, steps, steps.length - InterfaceAnimation.#queueLimit);
 		}
 		this.#startLoop();
 	}

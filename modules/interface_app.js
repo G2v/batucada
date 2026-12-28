@@ -1,18 +1,17 @@
-import version from '../version.js';
-import about   from '../config/about.js';
+import version    from '../version.js';
+import about      from '../config/about.js';
+import { config } from './build-config.js';
 
 export default class InterfaceApp {
 	static #searchMinDuration = 1000;
 
 	#audio;
 	#aboutUpdate;
-	#defaultPreferences;
 	#registration    = null;
 	#updateRequested = false;
 
-	constructor({ config, audio }) {
-		this.#audio              = audio;
-		this.#defaultPreferences = config.defaultPreferences;
+	constructor({ audio }) {
+		this.#audio = audio;
 
 		const preferencesForm = document.querySelector('#preferences form');
 		const aboutDialog     = document.querySelector('#about');
@@ -26,7 +25,7 @@ export default class InterfaceApp {
 		aboutDialog.addEventListener('command', (event) => this.#aboutCommands(event));
 
 		const saved = JSON.parse(localStorage.preferences ?? '{}');
-		for (const [name, value] of Object.entries(this.#defaultPreferences)) {
+		for (const [name, value] of Object.entries(config.defaultPreferences)) {
 			preferencesForm.elements[name].value = saved[name] ?? value;
 			preferencesForm.elements[name].value ||= value;
 		}
@@ -96,7 +95,7 @@ export default class InterfaceApp {
 	#savePreferences(form) {
 		const values  = {};
 		const changed = {};
-		for (const [name, initial] of Object.entries(this.#defaultPreferences)) {
+		for (const [name, initial] of Object.entries(config.defaultPreferences)) {
 			const { value } = form.elements[name];
 			values[name] = typeof initial === 'number' ? Number(value) : value;
 			if (values[name] !== initial) changed[name] = values[name];

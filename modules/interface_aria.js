@@ -1,3 +1,4 @@
+import { config } from './build-config.js';
 import { libraryReady } from './instruments.js';
 import { stepPositions } from './song-url.js';
 
@@ -9,24 +10,16 @@ export default class InterfaceAria {
 
 	#ui;
 	#song;
-	#resolution;
 	#instruments;
-	#phraseLabels;
-	#defaultPhrase;
-	#defaultInstrument;
 	#volumeRatioPerCent;
 
 	#ready;
 	#templates;
 	#verticalRoving = null;
 
-	constructor({ parent, config, song, savedSongs }) {
+	constructor({ parent, song, savedSongs }) {
 		this.#ui                = parent;
 		this.#song              = song;
-		this.#resolution        = config.resolution;
-		this.#phraseLabels      = config.phraseLabels;
-		this.#defaultPhrase     = config.defaultTrack.phrase;
-		this.#defaultInstrument = config.defaultTrack.instrument;
 		this.#init(savedSongs);
 		song.addEventListener('change', ({ detail }) => this.#ready.then(() => this.#render(detail), () => {}));
 		savedSongs.addEventListener('change', ({ detail }) => { if (detail.savedSongs !== undefined) this.#describeSavedSongs(detail.savedSongs); });
@@ -76,15 +69,15 @@ export default class InterfaceAria {
 	}
 
 	#hasInstrument(instrument) {
-		return instrument !== this.#defaultInstrument && Object.hasOwn(this.#instruments, instrument);
+		return instrument !== config.defaultTrack.instrument && Object.hasOwn(this.#instruments, instrument);
 	}
 
 	#labelStep(stepIndex) {
 		const { sheet, tracks } = this.#song;
 		const value      = sheet[stepIndex];
-		const instrument = tracks[stepIndex / this.#resolution.track | 0].instrument;
+		const instrument = tracks[stepIndex / config.resolution.track | 0].instrument;
 		const stroke     = this.#instruments[instrument]?.strokes[value - 1]?.name;
-		const template   = this.#templates.stepLabels[stepIndex % this.#resolution.beat];
+		const template   = this.#templates.stepLabels[stepIndex % config.resolution.beat];
 		const step       = this.#ui.steps[stepIndex];
 
 		step.ariaPressed = value !== 0;
@@ -95,7 +88,7 @@ export default class InterfaceAria {
 
 	#labelTrack(trackIndex) {
 		const { instrument, phrase: phraseValue } = this.#song.tracks[trackIndex];
-		const phraseName    = phraseValue === this.#defaultPhrase ? '' : this.#phraseLabels[phraseValue];
+		const phraseName    = phraseValue === config.defaultTrack.phrase ? '' : config.phraseLabels[phraseValue];
 		const hasInstrument = this.#hasInstrument(instrument);
 		const { empty, filled, phrase } = this.#templates.rowLabel;
 
@@ -107,8 +100,8 @@ export default class InterfaceAria {
 
 	#relabelSteps(trackIndex) {
 		const { sheet } = this.#song;
-		const offset = trackIndex * this.#resolution.track;
-		for (let index = offset; index < offset + this.#resolution.track; index++) {
+		const offset = trackIndex * config.resolution.track;
+		for (let index = offset; index < offset + config.resolution.track; index++) {
 			if (sheet[index] !== 0) this.#labelStep(index);
 		}
 	}
@@ -119,7 +112,7 @@ export default class InterfaceAria {
 
 		event.preventDefault();
 
-		const { track: trackSize } = this.#resolution;
+		const { track: trackSize } = config.resolution;
 		const index = this.#ui.getStepIndex(active);
 		const id    = index / trackSize | 0;
 		const next  = this.#nextPosition(key, id, index % trackSize);
@@ -144,14 +137,14 @@ export default class InterfaceAria {
 			case 'Home':
 				return { id, local: 0 };
 			case 'End':
-				return { id, local: this.#clampPosition(this.#resolution.track - 1, tracks[id]) };
+				return { id, local: this.#clampPosition(config.resolution.track - 1, tracks[id]) };
 			default:
 				return { id, local: InterfaceAria.#adjacentPosition(local, tracks[id], key === 'ArrowRight' ? 1 : -1) };
 		}
 	}
 
 	#clampPosition(local, { bars, beats, steps }) {
-		const { bar: barSize, beat: beatSize } = this.#resolution;
+		const { bar: barSize, beat: beatSize } = config.resolution;
 		const bar  = Math.min(local / barSize | 0,              bars  - 1);
 		const beat = Math.min((local % barSize) / beatSize | 0, beats - 1);
 		const step = Math.min(local % beatSize,                 steps - 1);
@@ -166,17 +159,17 @@ export default class InterfaceAria {
 	#syncTabIndex({ target }) {
 		this.#verticalRoving = null;
 		if (target.name !== 'step' || target.tabIndex === 0) return;
-		this.#updateTabIndex(target, this.#ui.getStepIndex(target) / this.#resolution.track | 0);
+		this.#updateTabIndex(target, this.#ui.getStepIndex(target) / config.resolution.track | 0);
 	}
 
 	#resetRoving(trackIndex) {
-		const first = this.#ui.steps[trackIndex * this.#resolution.track];
+		const first = this.#ui.steps[trackIndex * config.resolution.track];
 		if (first.tabIndex !== 0) this.#updateTabIndex(first, trackIndex);
 	}
 
 	#clampRoving(trackIndex) {
 		const roving = this.#roving(trackIndex);
-		const offset = trackIndex * this.#resolution.track;
+		const offset = trackIndex * config.resolution.track;
 		const local  = roving ? this.#ui.getStepIndex(roving) - offset : 0;
 		const step   = this.#ui.steps[offset + this.#clampPosition(local, this.#song.tracks[trackIndex])];
 
