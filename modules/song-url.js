@@ -104,7 +104,8 @@ function decodeSet(order, encodedValues, song) {
 		const data   = (values[i] || '').padEnd(trackHeaderLength, defaultSetValue);
 		const packed = unpack(Number(toBigInt(data.slice(1, trackHeaderLength))), trackFormatAllocation);
 		const base   = BigInt(packed.base + 2);
-		const track  = Object.fromEntries(Object.entries(trackValues).map(([key, values]) => [key, fromCode(packed[key], values, defaultTrack[key])]));
+		const track  = {};
+		for (const [key, values] of Object.entries(trackValues)) track[key] = fromCode(packed[key], values, defaultTrack[key]);
 		track.instrument = Number(toBigInt(data.slice(0, 1)));
 		song.tracks[id] = track;
 

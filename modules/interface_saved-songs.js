@@ -3,6 +3,11 @@ import { showToast } from './interface_toast.js';
 import { normalizeName } from './song-url.js';
 
 export default class InterfaceSavedSongs {
+	static #validityMessages = Object.freeze({
+		empty:      'invalidEmpty',
+		duplicated: 'invalidDuplicated',
+	});
+
 	#ui;
 	#song;
 	#savedSongs;
@@ -120,7 +125,8 @@ export default class InterfaceSavedSongs {
 
 	#reportNameValidity(status) {
 		const input = this.#songEditForm.elements.name;
-		input.setCustomValidity(input.dataset[status]);
+		const validityMessage = input.dataset[InterfaceSavedSongs.#validityMessages[status]];
+		input.setCustomValidity(validityMessage);
 		input.reportValidity();
 		input.addEventListener('input',    () => input.setCustomValidity(''), { once: true });
 		input.addEventListener('focusout', () => input.setCustomValidity(''), { once: true });
