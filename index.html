@@ -721,7 +721,8 @@ hr {
 }
 
 html:active-view-transition-type(tracks) {
-	hr, #controls { view-transition-name: match-element; view-transition-class: foreground; }
+	hr, #controls, .track { view-transition-name: match-element; }
+	hr, #controls, .track.moving { view-transition-class: foreground; }
 }
 html::view-transition-group(*.foreground) { z-index: 1; }
 

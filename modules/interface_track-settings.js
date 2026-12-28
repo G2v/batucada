@@ -75,7 +75,7 @@ export default class InterfaceTrackSettings {
 		this.#ui.startTrackTransition(() => {
 			if (isMoved) this.#song.moveTrack(trackIndex, targetIndex);
 			if (hasChanges) this.#song.setTrack(trackIndex, changes);
-		}, trackIndex, targetIndex);
+		}, isMoved ? this.#track : null);
 	}
 
 	#toggleFields() {

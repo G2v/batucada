@@ -2,6 +2,7 @@ import { buildStyles, buildTracks, buildInstruments } from './interface_tracks.j
 import './interface_dialogs.js';
 
 export class Interface {
+	static #movingClass   = 'moving';
 	static #trashedClass  = 'trashed';
 	static #trackSelector = '.track';
 	static #modules = Object.freeze([
@@ -159,21 +160,15 @@ export class Interface {
 	getStepIndex(step)   { return this.#nodes.steps.indexOf(step); }
 	getTrackIndex(track) { return this.#nodes.tracks.indexOf(track); }
 
-	startTrackTransition(callback, id, targetId = id) {
-		const track  = this.#nodes.tracks[id];
-		const target = this.#nodes.tracks[targetId];
-		const first  = target?.compareDocumentPosition(track) & Node.DOCUMENT_POSITION_FOLLOWING ? target : track;
-		const styles = [];
-		for (let node = first; node; node = node.nextElementSibling) styles.push(node.style);
-		for (const style of styles) style.viewTransitionName = 'match-element';
-		if (targetId !== id) track.style.viewTransitionClass = 'foreground';
+	startTrackTransition(callback, moving = null) {
+		moving?.classList.add(Interface.#movingClass);
 		document.startViewTransition({ update: callback, types: ['tracks'] })
-			.finished.finally(() => { for (const style of styles) style.viewTransitionName = style.viewTransitionClass = ''; });
+			.finished.finally(() => moving?.classList.remove(Interface.#movingClass));
 	}
 
 	trashTrack(id) {
 		if (this.#song.activeTracks.at(-1) !== id) {
-			this.startTrackTransition(() => this.#song.trashTrack(id), id);
+			this.startTrackTransition(() => this.#song.trashTrack(id));
 			return;
 		}
 		const track  = this.#nodes.tracks[id];

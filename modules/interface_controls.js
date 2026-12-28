@@ -124,7 +124,7 @@ export default class InterfaceControls {
 		const index      = this.#ui.getTrackIndex(this.#ui.getTrack(target));
 		const instrument = Number(target.value);
 		const change     = () => this.#song.setTrack(index, { instrument });
-		if (this.#song.isEmpty(index)) this.#ui.startTrackTransition(change, index);
+		if (this.#song.isEmpty(index)) this.#ui.startTrackTransition(change);
 		else change();
 	}
 
