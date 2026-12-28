@@ -100,12 +100,11 @@ export default class InterfaceInstruments {
 				});
 			});
 			await Promise.all(validationPromises);
-			const sounds = Object.fromEntries(
-				data.instruments.map(({ id, strokes }) => [id, strokes.map(({ sound }) => sound)])
-			);
-			data.instruments.forEach(instrument => {
-				instrument.strokes = instrument.strokes.map(({ sound, ...stroke }) => stroke);
-			});
+			const sounds = {};
+			for (const instrument of data.instruments) {
+				sounds[instrument.id] = instrument.strokes.map(({ sound }) => sound);
+				instrument.strokes    = instrument.strokes.map(({ sound, ...stroke }) => stroke);
+			}
 			const currentLibrary = await libraryReady;
 			const defaultInstrument = structuredClone(currentLibrary.instruments[0]);
 			const currentSounds = await readLibrarySounds();
