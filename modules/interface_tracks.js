@@ -7,7 +7,7 @@ export function buildStyles() {
 
 	return libraryReady.then(({ instruments }) => {
 		const [first, ...rest] = instruments;
-		const step   = `[name="${config.names.step}"]`;
+		const step   = '[name="step"]';
 		const quoted = value => `"${CSS.escape(value)}"`;
 		const white  = icon => {
 			const svg = new DOMParser().parseFromString(iconText(icon), 'image/svg+xml').documentElement;
@@ -26,7 +26,7 @@ export function buildStyles() {
 let masterTrack = null;
 
 function buildMasterTrack(template) {
-	const { resolution, names } = config;
+	const { resolution } = config;
 	const track = template.cloneNode(true);
 	const extend = [
 		{ node: track.querySelector('.beat'), count: resolution.maxBeats },
@@ -49,15 +49,13 @@ function buildMasterTrack(template) {
 		}
 	}
 
-	const steps = track.querySelectorAll(`[name="${names.step}"]`);
+	const steps = track.querySelectorAll('[name="step"]');
 	steps.forEach((step, index) => { step.tabIndex = index ? -1 : 0; });
 
 	return track;
 }
 
 export function buildTracks(template, start, end = config.tracksLength) {
-	const { names } = config;
-
 	masterTrack ??= buildMasterTrack(template);
 
 	const nodes = { tracks: [], instruments: [], volumes: [], steps: [] };
@@ -66,9 +64,9 @@ export function buildTracks(template, start, end = config.tracksLength) {
 	for (let count = end - start; count > 0; count--) {
 		const track = masterTrack.cloneNode(true);
 		nodes.tracks.push(track);
-		nodes.instruments.push(track.querySelector(`[name="${names.instrument}"]`));
-		nodes.volumes.push(track.querySelector(`[name="${names.volume}"]`));
-		nodes.steps.push(...track.querySelectorAll(`[name="${names.step}"]`));
+		nodes.instruments.push(track.querySelector('[name="instrument"]'));
+		nodes.volumes.push(track.querySelector('[name="volume"]'));
+		nodes.steps.push(...track.querySelectorAll('[name="step"]'));
 		fragment.appendChild(track);
 	}
 

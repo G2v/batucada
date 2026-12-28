@@ -95,10 +95,7 @@ function encodeSet({ tracks, sheet, order }) {
 }
 
 function decodeSet(order, encodedValues, song) {
-	const {
-		defaultTrack, barsValues, beatsValues, stepsValues, phraseValues,
-		tracksLength, resolution: { track: trackSize },
-	} = config;
+	const { defaultTrack, trackValues, tracksLength, resolution: { track: trackSize } } = config;
 
 	const values = encodedValues.split(trackFormatSeparator);
 
@@ -107,13 +104,8 @@ function decodeSet(order, encodedValues, song) {
 		const data   = (values[i] || '').padEnd(trackHeaderLength, defaultSetValue);
 		const packed = unpack(Number(toBigInt(data.slice(1, trackHeaderLength))), trackFormatAllocation);
 		const base   = BigInt(packed.base + 2);
-		const track  = {
-			bars:       fromCode(packed.bars,   barsValues,   defaultTrack.bars),
-			beats:      fromCode(packed.beats,  beatsValues,  defaultTrack.beats),
-			steps:      fromCode(packed.steps,  stepsValues,  defaultTrack.steps),
-			phrase:     fromCode(packed.phrase, phraseValues, defaultTrack.phrase),
-			instrument: Number(toBigInt(data.slice(0, 1))),
-		};
+		const track  = Object.fromEntries(Object.entries(trackValues).map(([key, values]) => [key, fromCode(packed[key], values, defaultTrack[key])]));
+		track.instrument = Number(toBigInt(data.slice(0, 1)));
 		song.tracks[id] = track;
 
 		const start     = id * trackSize;
@@ -127,18 +119,11 @@ function decodeSet(order, encodedValues, song) {
 }
 
 function encodeTrack(track, trackSheet) {
-	const { steps: defaultSteps, beats: defaultBeats, bars: defaultBars, phrase: defaultPhrase } = config.defaultTrack;
 	const strokes = stepPositions(track).map(local => trackSheet[local]);
 	const base    = Math.max(1, ...strokes) + 1;
 
-	const params = {
-		base:    base - 2,
-		steps:   toCode(track.steps,  defaultSteps),
-		beats:   toCode(track.beats,  defaultBeats),
-		bars:    toCode(track.bars,   defaultBars),
-		phrase:  toCode(track.phrase, defaultPhrase),
-		reserve: 0,
-	};
+	const params = { base: base - 2, reserve: 0 };
+	for (const key in config.trackValues) params[key] = toCode(track[key], config.defaultTrack[key]);
 	const packed = BigInt(pack(params, trackFormatAllocation));
 
 	return formatDigits[track.instrument]

@@ -6,7 +6,6 @@ export default class InterfaceControls {
 	#song;
 	#savedSongs;
 	#navigation;
-	#names;
 	#untitled;
 	#skipButton;
 	#themeButton;
@@ -16,13 +15,12 @@ export default class InterfaceControls {
 
 	#wakeLock = null;
 
-	constructor({ parent, config, song, audio, savedSongs, navigation }) {
+	constructor({ parent, song, audio, savedSongs, navigation }) {
 		this.#ui         = parent;
 		this.#audio      = audio;
 		this.#song       = song;
 		this.#savedSongs = savedSongs;
 		this.#navigation = navigation;
-		this.#names      = config.names;
 
 		this.#untitled        = document.querySelector('#untitled');
 		this.#skipButton      = document.querySelector('#skip');
@@ -73,7 +71,7 @@ export default class InterfaceControls {
 
 	#handleClick(event) {
 		const { target } = event;
-		if (target.name === this.#names.step) {
+		if (target.name === 'step') {
 			this.#changeNote(target);
 		}
 		else if (target === this.#resetButton) {
@@ -96,7 +94,7 @@ export default class InterfaceControls {
 	}
 
 	#handleInput({ target }) {
-		if (target.name === this.#names.instrument) {
+		if (target.name === 'instrument') {
 			this.#inputInstrument(target);
 		}
 		else {
@@ -109,7 +107,7 @@ export default class InterfaceControls {
 		if (target === this.#ui.tempoSlider) {
 			this.#song.setTempo(value, { transient });
 		}
-		else if (target.name === this.#names.volume) {
+		else if (target.name === 'volume') {
 			this.#song.setVolume(this.#ui.getTrackIndex(this.#ui.getTrack(target)), value, { transient });
 		}
 	}

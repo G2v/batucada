@@ -1,15 +1,15 @@
 export default class InterfaceTrackSettings {
-	static #fields = Object.freeze(['bars', 'beats', 'steps', 'phrase']);
-
 	#ui;
 	#song;
 	#form;
 	#track;
+	#fields;
 	#trackPositionText;
 
 	constructor({ parent, config, song }) {
-		this.#ui   = parent;
-		this.#song = song;
+		this.#ui     = parent;
+		this.#song   = song;
+		this.#fields = Object.keys(config.trackValues);
 
 		const dialog = document.querySelector('#track-settings');
 		this.#form              = dialog.querySelector('form');
@@ -37,7 +37,7 @@ export default class InterfaceTrackSettings {
 		for (const option of elements.position.options) {
 			option.hidden = isLastTrack ? option.index !== position : option.index >= filledCount;
 		}
-		for (const key of InterfaceTrackSettings.#fields) {
+		for (const key of this.#fields) {
 			elements[key].value = this.#song.tracks[index][key];
 		}
 
@@ -60,7 +60,7 @@ export default class InterfaceTrackSettings {
 		const { order, tracks } = this.#song;
 		const newPosition = elements.position.selectedIndex;
 		const changes = {};
-		for (const key of InterfaceTrackSettings.#fields) {
+		for (const key of this.#fields) {
 			const value = Number(elements[key].value);
 			if (tracks[trackIndex][key] !== value) changes[key] = value;
 		}

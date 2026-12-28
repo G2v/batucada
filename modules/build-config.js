@@ -1,27 +1,20 @@
-const names = Object.freeze({
-	step:       'step',
-	volume:     'volume',
-	instrument: 'instrument',
-});
-
 const tracksLength = 24;
 
 const optionsValues = node => Object.freeze(Array.from(node.options, option => option.value | 0));
 
 const trackTemplate = document.querySelector('template').content.querySelector('.track');
-const volumeSlider  = trackTemplate.querySelector(`[name="${names.volume}"]`);
+const volumeSlider  = trackTemplate.querySelector('[name="volume"]');
 const trackSettings = document.querySelector('#track-settings form').elements;
-const barsValues    = optionsValues(trackSettings.bars);
-const beatsValues   = optionsValues(trackSettings.beats);
-const stepsValues   = optionsValues(trackSettings.steps);
-const phraseValues  = optionsValues(trackSettings.phrase);
+const trackValues   = Object.freeze(Object.fromEntries(
+	['bars', 'beats', 'steps', 'phrase'].map(key => [key, optionsValues(trackSettings[key])])
+));
 const phraseLabels  = Object.freeze(Object.fromEntries(
 	Array.from(trackSettings.phrase.options, option => [option.value | 0, option.textContent])
 ));
 
-const maxBars       = Math.max(...barsValues);
-const maxBeats      = Math.max(...beatsValues);
-const maxSteps      = Math.max(...stepsValues);
+const maxBars       = Math.max(...trackValues.bars);
+const maxBeats      = Math.max(...trackValues.beats);
+const maxSteps      = Math.max(...trackValues.steps);
 
 const tempoSlider = document.querySelector('#tempo input');
 const tempo       = Object.freeze({
@@ -36,14 +29,9 @@ const volume = Object.freeze({
 	max:     volumeSlider.max   | 0,
 });
 
-const { bars, beats, steps, phrase, instrument } = trackTemplate.dataset;
-const defaultTrack = Object.freeze({
-	bars:       bars       | 0,
-	beats:      beats      | 0,
-	steps:      steps      | 0,
-	phrase:     phrase     | 0,
-	instrument: instrument | 0,
-});
+const defaultTrack = Object.freeze(Object.fromEntries(
+	[...Object.keys(trackValues), 'instrument'].map(key => [key, trackTemplate.dataset[key] | 0])
+));
 
 const resolution = Object.freeze({
 	beat:  maxSteps,
@@ -60,16 +48,12 @@ const defaultPreferences = Object.freeze(Object.fromEntries(
 ));
 
 export const config = Object.freeze({
-	names,
 	resolution,
 	tracksLength,
 	tempo,
 	volume,
 	defaultTrack,
 	defaultPreferences,
-	barsValues,
-	beatsValues,
-	stepsValues,
-	phraseValues,
+	trackValues,
 	phraseLabels,
 });

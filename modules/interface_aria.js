@@ -9,7 +9,6 @@ export default class InterfaceAria {
 
 	#ui;
 	#song;
-	#names;
 	#resolution;
 	#instruments;
 	#phraseLabels;
@@ -24,7 +23,6 @@ export default class InterfaceAria {
 	constructor({ parent, config, song, savedSongs }) {
 		this.#ui                = parent;
 		this.#song              = song;
-		this.#names             = config.names;
 		this.#resolution        = config.resolution;
 		this.#phraseLabels      = config.phraseLabels;
 		this.#defaultPhrase     = config.defaultTrack.phrase;
@@ -39,9 +37,9 @@ export default class InterfaceAria {
 	#init(savedSongs) {
 		const track      = this.#ui.trackTemplate;
 		const row        = track.querySelector(InterfaceAria.#scopeRowSelector);
-		const steps      = Array.from(track.querySelectorAll(`[name="${this.#names.step}"]`));
-		const volume     = track.querySelector(`[name="${this.#names.volume}"]`);
-		const instrument = track.querySelector(`[name="${this.#names.instrument}"]`);
+		const steps      = Array.from(track.querySelectorAll('[name="step"]'));
+		const volume     = track.querySelector('[name="volume"]');
+		const instrument = track.querySelector('[name="instrument"]');
 
 		this.#templates = {
 			rowLabel:        InterfaceAria.#readTemplate(row),
@@ -117,7 +115,7 @@ export default class InterfaceAria {
 
 	#navigate(event) {
 		const { key, target: active } = event;
-		if (active.name !== this.#names.step || !InterfaceAria.#navigationKeys.includes(key)) return;
+		if (active.name !== 'step' || !InterfaceAria.#navigationKeys.includes(key)) return;
 
 		event.preventDefault();
 
@@ -167,7 +165,7 @@ export default class InterfaceAria {
 
 	#syncTabIndex({ target }) {
 		this.#verticalRoving = null;
-		if (target.name !== this.#names.step || target.tabIndex === 0) return;
+		if (target.name !== 'step' || target.tabIndex === 0) return;
 		this.#updateTabIndex(target, this.#ui.getStepIndex(target) / this.#resolution.track | 0);
 	}
 
