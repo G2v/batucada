@@ -81,7 +81,7 @@ export class SavedSongs extends EventTarget {
 	}
 
 	async undo() {
-		if (!this.#lastAction) throw new Error();
+		if (!this.#lastAction) throw new Error('Nothing to undo');
 		const { data, title } = this.#lastAction;
 		this.#lastAction = null;
 		await this.#saveData(data);
@@ -95,7 +95,7 @@ export class SavedSongs extends EventTarget {
 	}
 
 	async import(data) {
-		if (!Array.isArray(data)) throw new Error();
+		if (!Array.isArray(data)) throw new Error('Not a list of songs');
 		await this.#load();
 		const currentData = this.#savedSongs;
 		const newData     = [...currentData];
@@ -123,7 +123,7 @@ export class SavedSongs extends EventTarget {
 			importedCount++;
 		}
 
-		if (validCount === 0) throw new Error();
+		if (validCount === 0) throw new Error('No valid song');
 
 		newData.sort(SavedSongs.#byName);
 		await this.#saveData(newData);
