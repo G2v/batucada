@@ -98,7 +98,8 @@ export default class InterfaceSavedSongs {
 				if (navigator.share) {
 					const title = document.title;
 					try { await navigator.share({ title, text: title, url }); } catch {}
-				} else {
+				}
+				else {
 					await navigator.clipboard.writeText(url);
 					showToast(messages.failure);
 				}
@@ -135,7 +136,7 @@ export default class InterfaceSavedSongs {
 	#updateSavedSongsDate() {
 		const { lastModified } = this.#savedSongs;
 		this.#savedSongsDate.dateTime    = lastModified?.toJSON() ?? '';
-		this.#savedSongsDate.textContent = lastModified?.toLocaleString('fr-FR', { hour12: false }) ?? '';
+		this.#savedSongsDate.textContent = lastModified?.toLocaleString(document.documentElement.lang, { hour12: false }) ?? '';
 	}
 
 	async #savedSongsExport() {
@@ -161,8 +162,10 @@ export default class InterfaceSavedSongs {
 				: messages.successOther.replace('{{number}}', number);
 			const cancel = number ? this.#cancelEdit(messages, this.#appMenuButton) : null;
 			showToast(message, cancel);
-		} catch (error) {
+		}
+		catch (error) {
 			if (error.name === 'AbortError') return;
+			console.error(error);
 			showToast(messages.failure);
 		}
 	}

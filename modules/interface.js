@@ -72,7 +72,7 @@ export class Interface {
 			this.#tracksReady.resolve();
 			audio.prepare();
 		};
-		requestAnimationFrame(() => globalThis.scheduler?.postTask
+		requestAnimationFrame(() => window.scheduler?.postTask
 			? scheduler.postTask(addOtherTracks, { priority: 'background' })
 			: setTimeout(addOtherTracks));
 	}

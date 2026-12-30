@@ -27,7 +27,8 @@ async function cancelToast() {
 	try {
 		await action();
 		showToast(success);
-	} catch {
+	}
+	catch {
 		showToast(failure);
 	}
 }

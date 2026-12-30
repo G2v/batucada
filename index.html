@@ -10,7 +10,7 @@
 <script>
 {
 	const colorScheme = matchMedia('(prefers-color-scheme: dark)');
-	self.applyTheme = () => {
+	window.applyTheme = () => {
 		const dark = colorScheme.matches;
 		if (localStorage.theme === (dark ? 'dark' : 'light')) delete localStorage.theme;
 		document.documentElement.classList.toggle('dark', dark !== !!localStorage.theme);
@@ -19,7 +19,7 @@
 	colorScheme.onchange = applyTheme;
 
 	if (location.pathname.includes('//')) history.replaceState(null, '', location.pathname.replace(/\/+/g, '/') + location.search);
-	if (!(self.navigation && self.CommandEvent)) document.documentElement.classList.add('unsupported');
+	if (!(window.navigation && window.CommandEvent)) document.documentElement.classList.add('unsupported');
 	if (!location.search && localStorage.lastSequence) history.replaceState(null, '', localStorage.lastSequence);
 }
 </script>
@@ -47,30 +47,30 @@
 </script>
 <style>
 :root {
-	color-scheme: light;
 	--grid-lines: 2;
-	--tracks-count : 0;
-	--body-margin: 0px;
-	--main-margin: .7em;
-	--font-size: 4.92svw;
 	--step-gap: .3em;
+	--tracks-count: 0;
+	--body-margin: 0px;
+	color-scheme: light;
+	--main-margin: .7em;
 	--step-width: 1.1em;
+	--font-size: 4.92svw;
 	--step-height: 1.65em;
-	--track-col-1-width: 2.7em;
 	--track-col-2-width: 5em;
-	--track-col-3-width: 11.9em;
 	--track-col-4-width: 0px;
 	--control-height: 2.5rem;
+	--track-col-1-width: 2.7em;
+	--track-col-3-width: 11.9em;
 
 	@media (min-width: 520px) {
 		--grid-lines: 1;
-		--font-size: clamp(.6rem, 2.4svw, 1.2rem);
-		--body-margin: .5em;
 		--main-margin: 1em;
+		--body-margin: .5em;
+		--track-col-4-width: 6em;
 		--track-col-1-width: 8.1em;
 		--track-col-2-width: 2.5em;
 		--track-col-3-width: 23.1em;
-		--track-col-4-width: 6em;
+		--font-size: clamp(.6rem, 2.4svw, 1.2rem);
 	}
 
 	--color-primary:   oklch(.51 .19 260);
@@ -82,6 +82,7 @@
 	--color-background-strong: light-dark(oklch(from var(--color-primary) .86 .016 h),     oklch(from var(--color-primary) .4 .034 h));
 	--color-text-main:         light-dark(oklch(from var(--color-primary) 0 0 h),          oklch(from var(--color-primary) .92 .009 h));
 	--color-text-faded:        light-dark(oklch(from var(--color-primary) 0 0 h / .6),     oklch(from var(--color-primary) .92 .009 h / .7));
+	--color-contrast:          CanvasText;
 	--color-text-faded-body:   light-dark(oklch(from var(--color-primary) 0 0 h / .7),     oklch(from var(--color-primary) .92 .009 h / .7));
 	--color-stroke-set:        light-dark(oklch(from var(--color-primary) .51 c h),        oklch(from var(--color-primary) .64 c h));
 	--color-stroke-played:     light-dark(oklch(from var(--color-primary) 1 0 h / .3),     oklch(from var(--color-primary) .26 .019 h / .4));
@@ -135,13 +136,12 @@ html {
 body {
 	display: grid;
 	margin: 0 0 3.2em;
-	padding: var(--body-margin);
-	padding-bottom: 0;
 	justify-content: center;
 	color: var(--color-text-main);
 	grid-template-columns: minmax(0, 780px);
 	background: var(--color-background-body);
 	font: 400 var(--font-size)/1.4 sans-serif;
+	padding: var(--body-margin) var(--body-margin) 0;
 
 	h1, h2 {
 		margin: 0;
@@ -254,7 +254,7 @@ a { color: var(--color-stroke-set); }
 #tempo:has(:focus-visible),
 .volume label:has(:focus-visible) {
 	outline-offset: -1px;
-	outline: 2px solid CanvasText;
+	outline: 2px solid var(--color-contrast);
 }
 
 .icon {
@@ -278,12 +278,12 @@ a { color: var(--color-stroke-set); }
 	display: flex;
 	outline: none;
 	position: absolute;
+	color-scheme: dark;
 	align-items: center;
 	border-radius: .4em;
-	color-scheme: dark;
 	justify-content: center;
-	inset: auto .5em calc(100% + 2em);
 	color: var(--color-text-main);
+	inset: auto .5em calc(100% + 2em);
 	background: var(--color-background-light);
 	box-shadow: 0 0 .5em var(--color-shadow-light);
 	:root.dark & { color-scheme: light; }
@@ -518,9 +518,9 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 	.bar { display: contents; }
 
 	.beat {
-		gap: var(--step-gap);
 		display: flex;
 		position: relative;
+		gap: var(--step-gap);
 		counter-increment: beat;
 
 		&:first-child { counter-reset: beat; }
@@ -537,10 +537,10 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 		}
 
 		.grid {
-			gap: var(--step-gap);
-			width: calc(3 * var(--step-width) + 2 * var(--step-gap));
 			display: flex;
+			gap: var(--step-gap);
 			justify-content: space-evenly;
+			width: calc(3 * var(--step-width) + 2 * var(--step-gap));
 		}
 
 		> [name="step"].current { outline-color: var(--color-stroke-current); }
@@ -551,9 +551,9 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 	[name="step"] {
 		padding: 0;
 		border: none;
+		border-radius: .2em;
 		width: var(--step-width);
 		height: var(--step-height);
-		border-radius: .2em;
 		--step-background: var(--color-background-light);
 		background: var(--step-background) no-repeat center;
 
@@ -561,9 +561,9 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 			--step-background: var(--color-stroke-set);
 			background-size: auto, calc(100% - .22em) calc(100% - .22em), auto;
 			background-image:
-				linear-gradient(oklch(from var(--played, #0000) l c h / calc(alpha / 2)) 0 0),
+				linear-gradient(oklch(from var(--played, transparent) l c h / calc(alpha / 2)) 0 0),
 				var(--icon, none),
-				linear-gradient(oklch(from var(--played, #0000) l c h / calc(alpha / (2 - alpha))) 0 0);
+				linear-gradient(oklch(from var(--played, transparent) l c h / calc(alpha / (2 - alpha))) 0 0);
 		}
 
 		.beat > &[value="0"] {
@@ -571,9 +571,9 @@ main:is(:not(.swap), :has(.track[data-instrument="0"])) tfoot { display: none; }
 			--step-background: var(--color-background-strong);
 
 			&::before {
-				color: CanvasText;
-				line-height: var(--step-height);
 				content: counter(beat);
+				color: var(--color-contrast);
+				line-height: var(--step-height);
 			}
 		}
 
@@ -747,7 +747,7 @@ html::view-transition-group(*.foreground) { z-index: 1; }
 		background-color: currentColor;
 	}
 
-	&.over { border: 1px solid CanvasText; }
+	&.over { border: 1px solid var(--color-contrast); }
 
 	.trash & {
 		flex: 1;
@@ -773,7 +773,7 @@ html::view-transition-group(*.foreground) { z-index: 1; }
 		height: .3em;
 		margin-top: .3em;
 		border-radius: 3px;
-		border: 1px solid CanvasText;
+		border: 1px solid var(--color-contrast);
 		background: var(--color-background-base);
 	}
 
@@ -956,8 +956,8 @@ dialog {
 
 		label {
 			grid-column: auto;
-			grid-template-rows: auto 1fr;
 			grid-template-columns: none;
+			grid-template-rows: auto 1fr;
 		}
 	}
 }
@@ -1119,8 +1119,8 @@ dialog {
 
 	[command="hide-popover"] {
 		padding: 0;
-		border: none;
 		width: .6em;
+		border: none;
 		height: .6em;
 		overflow: visible;
 		border-radius: 50%;
@@ -1192,11 +1192,11 @@ body > footer {
 	input:not([type]):hover,
 	select:not(:disabled):hover,
 	button:not([name="step"], :disabled):hover {
-		border-color: CanvasText;
+		border-color: var(--color-contrast);
 	}
 
 	option:enabled:hover {
-		color: CanvasText;
+		color: var(--color-contrast);
 		background: var(--color-background-strong);
 	}
 
@@ -1224,7 +1224,7 @@ body > footer {
 	.volume label:hover .icon::before { mask-image: var(--icon-volume2); }
 
 	#app-menu li:hover button {
-		color: CanvasText;
+		color: var(--color-contrast);
 		&::after { transform: translateX(.5em); }
 	}
 
@@ -1244,11 +1244,11 @@ body > footer {
 
 @media print {
 	:root, :root.dark {
-		color-scheme: light;
 		--main-margin: 0px;
-		--track-col-1-width: 7.1em;
+		color-scheme: light;
 		--track-col-2-width: 0px;
 		--track-col-4-width: 0px;
+		--track-col-1-width: 7.1em;
 	}
 
 	body {
@@ -1262,8 +1262,8 @@ body > footer {
 	}
 
 	main > header {
-		display: table-header-group;
 		break-inside: avoid;
+		display: table-header-group;
 	}
 
 	#title { padding-bottom: 1em; }

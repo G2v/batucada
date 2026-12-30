@@ -140,7 +140,8 @@ export default class InterfaceControls {
 			this.#wakeLockRelease();
 			if (this.#audio.playing && !document.hidden) this.#wakeLock = wakeLock;
 			else wakeLock.release().catch(() => {});
-		} catch {}
+		}
+		catch {}
 	}
 
 	#wakeLockRelease() {

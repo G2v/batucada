@@ -20,8 +20,8 @@ export default class InterfaceInstruments {
 
 		const restoreConfirmDialog = this.#instrumentsDialog.querySelector('#instruments-restore');
 
-		this.#importConfirmDialog.addEventListener('command', (event) => this.#confirmCommand(event));
-		restoreConfirmDialog.addEventListener('command',      (event) => this.#confirmCommand(event));
+		this.#importConfirmDialog.addEventListener('command', (event) => this.#confirmDialogCommands(event));
+		restoreConfirmDialog.addEventListener('command',      (event) => this.#confirmDialogCommands(event));
 		this.#instrumentsDialog.addEventListener('command',   (event) => this.#instrumentsDialogCommands(event));
 	}
 
@@ -40,7 +40,7 @@ export default class InterfaceInstruments {
 		this.#instrumentsRestoreButton.hidden = !await hasUserLibrary();
 	}
 
-	#confirmCommand({ source }) {
+	#confirmDialogCommands({ source }) {
 		const writes = {
 			import:  () => writeUserLibrary(this.#pendingImport),
 			restore: deleteUserLibrary,
@@ -65,14 +65,14 @@ export default class InterfaceInstruments {
 		try {
 			const content = await getFileContent();
 			const data = JSON.parse(content);
-			if (!data || typeof data !== 'object') throw new Error("Invalid file");
+			if (!data || typeof data !== 'object') throw new Error('Invalid file');
 			if (!data.name)                        throw new Error("Missing 'name' property");
 			if (!data.version)                     throw new Error("Missing 'version' property");
 			if (data.format !== InterfaceInstruments.#format) {
 				throw new Error(`Unsupported format: expected ${InterfaceInstruments.#format}`);
 			}
 			if (!Array.isArray(data.instruments) || data.instruments.length === 0) {
-				throw new Error("Invalid or missing instruments");
+				throw new Error('Invalid or missing instruments');
 			}
 			const audioContext = new OfflineAudioContext(1, 1, 44100);
 			const ids = new Set();

@@ -64,7 +64,7 @@ export class Audio extends EventTarget {
 
 	prepare() {
 		const task = () => this.#ensureAudio();
-		if (globalThis.scheduler?.postTask) scheduler.postTask(task, { priority: 'background' }).catch(reportError);
+		if (window.scheduler?.postTask) scheduler.postTask(task, { priority: 'background' }).catch(reportError);
 		else setTimeout(task);
 	}
 

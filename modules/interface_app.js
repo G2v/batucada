@@ -22,7 +22,7 @@ export default class InterfaceApp {
 			textContent: about.email,
 		});
 		aboutDialog.querySelector('#version > span').textContent = version;
-		aboutDialog.addEventListener('command', (event) => this.#aboutCommands(event));
+		aboutDialog.addEventListener('command', (event) => this.#aboutDialogCommands(event));
 
 		const saved = JSON.parse(localStorage.preferences ?? '{}');
 		for (const [name, value] of Object.entries(config.defaultPreferences)) {
@@ -84,7 +84,7 @@ export default class InterfaceApp {
 		else delete this.#aboutUpdate.dataset.state;
 	}
 
-	#aboutCommands(event) {
+	#aboutDialogCommands(event) {
 		const commands = {
 			'show-modal': () => this.#findUpdate(),
 			'update':     () => this.#installUpdate(),

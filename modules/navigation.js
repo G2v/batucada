@@ -17,7 +17,7 @@ export class Navigation {
 		savedSongs.setCurrent(this.#current);
 
 		navigation.addEventListener('currententrychange', () => Navigation.#saveLastSequence());
-		navigation.addEventListener('navigate',           event => this.#handleNavigation(event));
+		navigation.addEventListener('navigate',           (event) => this.#handleNavigation(event));
 		song.addEventListener('change',                   ({ detail }) => this.#songChanged(detail));
 	}
 
