@@ -91,6 +91,7 @@ export class SavedSongs extends EventTarget {
 	async deleteAll() {
 		await writeData(storage.songsFile, [], false);
 		this.#lastModified = null;
+		this.#lastAction   = null;
 		this.#update({ savedSongs: [], title: '' });
 	}
 

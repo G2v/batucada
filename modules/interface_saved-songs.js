@@ -66,7 +66,8 @@ export default class InterfaceSavedSongs {
 
 	#confirmDialogCommands(event) {
 		if (event.source.value !== 'delete') return;
-		this.#savedSongs.deleteAll().catch(() => showToast(event.source.dataset.failure));
+		const { success, failure } = event.source.dataset;
+		this.#savedSongs.deleteAll().then(() => showToast(success), () => showToast(failure));
 	}
 
 	#songEditDialogCommands(event) {
