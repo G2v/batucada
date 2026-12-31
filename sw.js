@@ -47,7 +47,7 @@ self.addEventListener('message', ({ data }) => {
 	if (data?.action === 'skipWaiting') self.skipWaiting();
 });
 
-self.addEventListener('install', event => {
+self.addEventListener('install', (event) => {
 	event.waitUntil(
 		caches.open(appCache).then(cache =>
 			cache.addAll(assets.map(path => new Request(path, { cache: 'no-cache' })))
@@ -55,7 +55,7 @@ self.addEventListener('install', event => {
 	);
 });
 
-self.addEventListener('activate', event => {
+self.addEventListener('activate', (event) => {
 	event.waitUntil(
 		caches.keys()
 			.then(keys => Promise.all(
@@ -67,7 +67,7 @@ self.addEventListener('activate', event => {
 	);
 });
 
-self.addEventListener('fetch', event => {
+self.addEventListener('fetch', (event) => {
 	if (event.request.method !== 'GET') return;
 	const canonical = new URL(event.request.url);
 	canonical.search = '';

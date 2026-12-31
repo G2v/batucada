@@ -94,7 +94,7 @@ export class Audio extends EventTarget {
 
 	#songChanged({ tempo, tracks, steps, volumes, trashed }) {
 		if (trashed !== undefined) this.#replaceGain(trashed);
-		volumes.forEach((id) => this.#updateGain(id));
+		volumes.forEach(id => this.#updateGain(id));
 		if (tempo || tracks.size || steps.size) this.#postSong();
 		if (tracks.size) this.#updatePans();
 	}

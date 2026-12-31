@@ -88,7 +88,7 @@ export default class InterfaceInstruments {
 				if (item.strokes.length > maxStrokes)                          throw new Error(`${where}: more than ${maxStrokes} strokes`);
 				ids.add(item.id);
 				return item.strokes.flatMap((stroke, i) => {
-					const fail = (message) => new Error(`${where} → stroke ${i + 1}: ${message}`);
+					const fail = message => new Error(`${where} → stroke ${i + 1}: ${message}`);
 					if (!stroke || typeof stroke !== 'object') throw fail('invalid stroke');
 					if (!stroke.name)                          throw fail('missing name');
 					if (!stroke.icon)                          throw fail('missing icon');
