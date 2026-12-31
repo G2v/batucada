@@ -1,6 +1,6 @@
 import { downloadFile, getFileContent } from './interface_files.js';
 import { showToast } from './interface_toast.js';
-import { maxStrokes, maxInstrumentId } from './song-url.js';
+import { emptyInstrument, maxStrokes, maxInstrumentId } from './song-url.js';
 import { libraryReady, readLibrarySounds, hasUserLibrary, writeUserLibrary, deleteUserLibrary, iconText } from './instruments.js';
 
 export default class InterfaceInstruments {
@@ -79,7 +79,7 @@ export default class InterfaceInstruments {
 			const validationPromises = data.instruments.flatMap((item, index) => {
 				const where = `Instrument ${index + 1}${Number.isInteger(item.id) ? ` (id ${item.id})` : ''}`;
 				if (!Number.isInteger(item.id))                                throw new Error(`${where}: invalid id`);
-				if (item.id === 0)                                             throw new Error(`${where}: id 0 is reserved`);
+				if (item.id === emptyInstrument)                               throw new Error(`${where}: id ${emptyInstrument} is reserved`);
 				if (item.id > maxInstrumentId)                                 throw new Error(`${where}: id greater than ${maxInstrumentId}`);
 				if (ids.has(item.id))                                          throw new Error(`${where}: duplicated id`);
 				if (!item.name)                                                throw new Error(`${where}: missing name`);

@@ -1,17 +1,17 @@
 import { config } from './build-config.js';
 import { libraryReady } from './instruments.js';
-import { stepPositions } from './song-url.js';
+import { stepPositions, emptyInstrument } from './song-url.js';
 
 export default class InterfaceAria {
-	static #tokenPattern     = /{{(\w+)}}/g;
-	static #scopeRowSelector = '[scope="row"]';
-	static #rovingSelector   = '[role="toolbar"] [tabindex="0"]';
-	static #navigationKeys   = Object.freeze(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
+	static #tokenPattern       = /{{(\w+)}}/g;
+	static #scopeRowSelector   = '[scope="row"]';
+	static #rovingSelector     = '[role="toolbar"] [tabindex="0"]';
+	static #navigationKeys     = Object.freeze(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
+	static #volumeRatioPerCent = 100 / config.volume.max;
 
 	#ui;
 	#song;
 	#instruments;
-	#volumeRatioPerCent;
 
 	#ready;
 	#templates;
@@ -44,8 +44,6 @@ export default class InterfaceAria {
 
 		this.#ui.tempoSlider.removeAttribute('data-template-aria-valuetext');
 
-		this.#volumeRatioPerCent = 100 / ((volume.max | 0) - (volume.min | 0));
-
 		this.#describeSavedSongs(savedSongs.list);
 
 		this.#ready = libraryReady.then(({ instruments }) => {
@@ -69,7 +67,7 @@ export default class InterfaceAria {
 	}
 
 	#hasInstrument(instrument) {
-		return instrument !== config.defaultTrack.instrument && Object.hasOwn(this.#instruments, instrument);
+		return instrument !== emptyInstrument && Object.hasOwn(this.#instruments, instrument);
 	}
 
 	#labelStep(stepIndex) {
@@ -186,13 +184,13 @@ export default class InterfaceAria {
 		newTarget.tabIndex = 0;
 	}
 
-	#render({ tempo, tracks, steps, volumes, trashed, reset }) {
+	#render({ tempo, tracks, steps, volumes, trashed, loaded }) {
 		if (tempo) this.#renderTempo();
 		tracks.forEach(id => this.#renderTrack(id));
 		steps.forEach(index => this.#labelStep(index));
 		volumes.forEach(id => this.#renderVolume(id));
 		if (trashed !== undefined) this.#resetRoving(trashed);
-		if (reset) this.#ui.tracks.forEach((_, index) => this.#resetRoving(index));
+		if (loaded) this.#ui.tracks.forEach((_, index) => this.#resetRoving(index));
 	}
 
 	#renderTempo() {
@@ -209,7 +207,7 @@ export default class InterfaceAria {
 	}
 
 	#renderVolume(id) {
-		const percent = Math.round(this.#song.volumes[id] * this.#volumeRatioPerCent);
+		const percent = Math.round(this.#song.volumes[id] * InterfaceAria.#volumeRatioPerCent);
 		this.#ui.volumes[id].ariaValueText = InterfaceAria.#format(this.#templates.volumeValuetext, { volume: percent });
 	}
 

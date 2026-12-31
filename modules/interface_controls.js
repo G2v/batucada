@@ -70,12 +70,13 @@ export default class InterfaceControls {
 	}
 
 	#handleClick(event) {
-		const { target } = event;
+		const target = event.target.closest('button, a');
+		if (!target) return;
 		if (target.name === 'step') {
 			this.#changeNote(target);
 		}
 		else if (target === this.#resetButton) {
-			this.#song.reset();
+			this.#navigation.clearSong();
 		}
 		else if (target === this.#startButton) {
 			if (this.#audio.playing) this.#audio.stop();

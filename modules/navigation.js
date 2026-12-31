@@ -47,10 +47,6 @@ export class Navigation {
 	}
 
 	#songChanged(changes) {
-		if (changes.reset) {
-			this.#reset();
-			return;
-		}
 		if (changes.transient || (changes.loaded && !changes.corrected)) return;
 		const names = new Set();
 		if (changes.steps.size) names.add(urlParams.set);
@@ -81,10 +77,12 @@ export class Navigation {
 			handler: () => {
 				if (!event.info?.keepState) {
 					this.#searchParams = url.searchParams;
-					if (action === 'reset' || action === 'decodeAll') {
-						if (action === 'decodeAll') this.#song.load(decodeSong(this.#searchParams, this.#song.order));
-						if (sequenceChanged) this.#audio.restart();
-						if (sequenceChanged || action === 'reset') requestAnimationFrame(() => window.scrollTo(0, 0));
+					if (action === 'decodeAll') {
+						this.#song.load(decodeSong(this.#searchParams, this.#song.order));
+						if (sequenceChanged) {
+							this.#audio.restart();
+							requestAnimationFrame(() => window.scrollTo(0, 0));
+						}
 					}
 				}
 				this.#savedSongs.setCurrent(this.#current);
@@ -100,9 +98,9 @@ export class Navigation {
 		this.#navigate('encoded', replace);
 	}
 
-	#reset() {
+	clearSong() {
 		for (const param of Object.values(urlParams)) this.#searchParams.delete(param);
-		this.#navigate('reset');
+		this.#navigate('decodeAll');
 	}
 
 	#navigate(action, replace = false) {

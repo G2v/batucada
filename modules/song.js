@@ -1,6 +1,6 @@
 import { config }        from './build-config.js';
 import { libraryReady }  from './instruments.js';
-import { stepPositions } from './song-url.js';
+import { stepPositions, emptyInstrument } from './song-url.js';
 
 export class Song extends EventTarget {
 	static #trackKeys = Object.keys(config.defaultTrack);
@@ -30,7 +30,7 @@ export class Song extends EventTarget {
 	}
 
 	isEmpty(id) {
-		return this.#state.tracks[id].instrument === config.defaultTrack.instrument;
+		return this.#state.tracks[id].instrument === emptyInstrument;
 	}
 
 	#setLibrary(instruments) {
@@ -47,10 +47,6 @@ export class Song extends EventTarget {
 		corrected.forEach(index => changes.steps.add(index));
 		const changed = changes.tempo || changes.title || changes.tracks.size || changes.volumes.size || changes.steps.size;
 		if (changed) this.#commit({ ...changes, loaded: true, corrected: corrected.size > 0 });
-	}
-
-	reset() {
-		this.#commit({ ...this.#replace(this.#emptySong()), reset: true });
 	}
 
 	setTempo(tempo, { transient = false } = {}) {
@@ -122,16 +118,6 @@ export class Song extends EventTarget {
 		order.splice(order.indexOf(id), 1);
 		order.push(id);
 		this.#commit({ tracks: new Set(changedTracks), steps, volumes: new Set(changedVolumes), order: true, moved: id, trashed: id });
-	}
-
-	#emptySong() {
-		return {
-			tempo:   config.tempo.default,
-			title:   '',
-			tracks:  Array.from({ length: config.tracksLength }, () => ({ ...config.defaultTrack })),
-			volumes: new Array(config.tracksLength).fill(config.volume.default),
-			sheet:   new Uint8Array(config.tracksLength * config.resolution.track),
-		};
 	}
 
 	static #emptyChanges() {

@@ -14,6 +14,7 @@ const trackFormatAllocation = Object.freeze({ base: 9, steps: 9, beats: 9, bars:
 const setPattern            = new RegExp(`^[${formatDigits}${trackFormatSeparator}]+$`);
 
 export const defaultSetValue = formatDigits[0];
+export const emptyInstrument = 0;
 export const maxStrokes      = trackFormatAllocation.base;
 export const maxInstrumentId = formatDigits.length - 1;
 

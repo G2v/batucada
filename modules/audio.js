@@ -1,6 +1,7 @@
 import { config } from './build-config.js';
 import { libraryReady, readLibraryBuffers } from './instruments.js';
 import { AudioStream } from './audio_stream.js';
+import { emptyInstrument } from './song-url.js';
 
 export class Audio extends EventTarget {
 	static #detuneRange  = 10;
@@ -91,8 +92,7 @@ export class Audio extends EventTarget {
 		else if (this.#playing) this.#audioStream.play();
 	}
 
-	#songChanged({ tempo, tracks, steps, volumes, reset, trashed }) {
-		if (reset) this.#muteScheduledNotes();
+	#songChanged({ tempo, tracks, steps, volumes, trashed }) {
 		if (trashed !== undefined) this.#replaceGain(trashed);
 		volumes.forEach((id) => this.#updateGain(id));
 		if (tempo || tracks.size || steps.size) this.#postSong();
@@ -231,7 +231,7 @@ export class Audio extends EventTarget {
 	}
 
 	#playNote({ instrument, trackIndex, stroke, time = this.#audioContext.currentTime }) {
-		const buffers = this.#instruments[instrument] || this.#instruments[0];
+		const buffers = this.#instruments[instrument] || this.#instruments[emptyInstrument];
 		const buffer  = buffers?.[stroke - 1] || buffers?.[0];
 		if (!buffer) return;
 		const detune = (Math.random() * 2 - 1) * Audio.#detuneRange;
