@@ -87,9 +87,9 @@ export default class InterfaceApp {
 	#aboutDialogCommands(event) {
 		const commands = {
 			'show-modal': () => this.#findUpdate(),
-			'update':     () => this.#installUpdate(),
+			'--update':   () => this.#installUpdate(),
 		};
-		commands[event.source?.value || event.command]?.();
+		commands[event.command]?.();
 	}
 
 	#savePreferences(form) {
