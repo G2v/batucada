@@ -1473,8 +1473,9 @@ body > footer {
 					data-failure="⚠️ La suppression a échoué."
 					data-cancel-success="Le morceau a été rétabli."
 					data-cancel-failure="⚠️ La suppression ne peut être annulée.">Supprimer le morceau</button>
-				<button name="share" formnovalidate
-					data-failure="Lien de partage copié dans le presse-papiers.">Partager le morceau</button>
+				<button type="button" commandfor="song-edit" command="--share"
+					data-success="Lien de partage copié dans le presse-papiers."
+					data-failure="⚠️ La copie du lien a échoué.">Partager le morceau</button>
 			</form>
 		</div>
 	</dialog>

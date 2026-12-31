@@ -38,7 +38,7 @@ export default class InterfaceSavedSongs {
 
 		this.#savedSongsDialog.addEventListener('command',    (event) => this.#savedSongsDialogCommands(event));
 		this.#songEditDialog.addEventListener('submit',       (event) => this.#saveEdit(event));
-		this.#songEditDialog.addEventListener('command',      (event) => this.#openEdit(event));
+		this.#songEditDialog.addEventListener('command',      (event) => this.#songEditDialogCommands(event));
 		this.#ui.savedSongsSelect.addEventListener('change',  (event) => this.#savedSongSelected(event));
 		this.#ui.savedSongsSelect.addEventListener('focusin', (event) => this.#focusDraftOrigin(event));
 		savedSongsDeleteDialog.addEventListener('command',    (event) => this.#confirmDialogCommands(event));
@@ -69,8 +69,15 @@ export default class InterfaceSavedSongs {
 		this.#savedSongs.deleteAll().catch(() => showToast(event.source.dataset.failure));
 	}
 
-	#openEdit({ command }) {
-		if (command !== 'show-modal') return;
+	#songEditDialogCommands(event) {
+		const commands = {
+			'show-modal': () => this.#openEdit(),
+			'--share':    () => this.#share(event.source.dataset),
+		};
+		commands[event.command]?.();
+	}
+
+	#openEdit() {
 		const { elements } = this.#songEditForm;
 		const title = this.#song.title;
 		const known = this.#savedSongs.has(title);
@@ -92,19 +99,6 @@ export default class InterfaceSavedSongs {
 	async #saveEdit(event) {
 		const { dataset: messages, name: action } = event.submitter;
 		try {
-			if (action === 'share') {
-				this.#songEditDialog.close();
-				const url = this.#navigation.shareUrl;
-				if (navigator.share) {
-					const title = document.title;
-					try { await navigator.share({ title, text: title, url }); } catch {}
-				}
-				else {
-					await navigator.clipboard.writeText(url);
-					showToast(messages.failure);
-				}
-				return;
-			}
 			event.preventDefault();
 			const name    = normalizeName(this.#songEditForm.elements.name.value);
 			const invalid = this.#savedSongs.validate(action, name);
@@ -122,6 +116,16 @@ export default class InterfaceSavedSongs {
 		finally {
 			this.#actionButtons.forEach(button => button.disabled = false);
 		}
+	}
+
+	#share({ success, failure }) {
+		this.#songEditDialog.close();
+		const url = this.#navigation.shareUrl;
+		if (navigator.share) {
+			const title = document.title;
+			return navigator.share({ title, text: title, url }).catch(() => {});
+		}
+		navigator.clipboard.writeText(url).then(() => showToast(success), () => showToast(failure));
 	}
 
 	#reportNameValidity(status) {
