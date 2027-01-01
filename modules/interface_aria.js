@@ -22,7 +22,7 @@ export default class InterfaceAria {
 		this.#song              = song;
 		this.#init(savedSongs);
 		song.addEventListener('change', ({ detail }) => this.#ready.then(() => this.#render(detail), () => {}));
-		savedSongs.addEventListener('change', ({ detail }) => { if (detail.savedSongs !== undefined) this.#describeSavedSongs(detail.savedSongs); });
+		savedSongs.addEventListener('change', ({ detail }) => detail.savedSongs && this.#describeSavedSongs(detail.savedSongs));
 		this.#ui.trackList.addEventListener('keydown', (event) => this.#navigate(event));
 		this.#ui.trackList.addEventListener('focusin', (event) => this.#syncTabIndex(event));
 	}
@@ -117,7 +117,7 @@ export default class InterfaceAria {
 		if (!next) return;
 
 		const nextStep = this.#ui.steps[next.id * trackSize + next.local];
-		this.#updateTabIndex(nextStep, next.id);
+		this.#setRoving(nextStep);
 		nextStep.focus();
 		this.#verticalRoving = next.verticalIndex ?? null;
 	}
@@ -156,32 +156,29 @@ export default class InterfaceAria {
 
 	#syncTabIndex({ target }) {
 		this.#verticalRoving = null;
-		if (target.name !== 'step' || target.tabIndex === 0) return;
-		this.#updateTabIndex(target, this.#ui.getStepIndex(target) / config.resolution.track | 0);
+		if (target.name === 'step' && target.tabIndex !== 0) this.#setRoving(target);
 	}
 
 	#resetRoving(trackIndex) {
 		const first = this.#ui.steps[trackIndex * config.resolution.track];
-		if (first.tabIndex !== 0) this.#updateTabIndex(first, trackIndex);
+		if (first.tabIndex !== 0) this.#setRoving(first);
 	}
 
 	#clampRoving(trackIndex) {
-		const roving = this.#roving(trackIndex);
+		const roving = this.#roving(this.#ui.tracks[trackIndex]);
 		const offset = trackIndex * config.resolution.track;
-		const local  = roving ? this.#ui.getStepIndex(roving) - offset : 0;
+		const local  = this.#ui.getStepIndex(roving) - offset;
 		const step   = this.#ui.steps[offset + this.#clampPosition(local, this.#song.tracks[trackIndex])];
-
-		if (step && step !== roving) this.#updateTabIndex(step, trackIndex);
+		if (step !== roving) this.#setRoving(step);
 	}
 
-	#roving(trackIndex) {
-		return this.#ui.tracks[trackIndex].querySelector(InterfaceAria.#rovingSelector);
+	#roving(track) {
+		return track.querySelector(InterfaceAria.#rovingSelector);
 	}
 
-	#updateTabIndex(newTarget, trackIndex) {
-		const oldTarget = this.#roving(trackIndex);
-		if (oldTarget) oldTarget.tabIndex = -1;
-		newTarget.tabIndex = 0;
+	#setRoving(step) {
+		this.#roving(this.#ui.getTrack(step)).tabIndex = -1;
+		step.tabIndex = 0;
 	}
 
 	#render({ tempo, tracks, steps, volumes, trashed, loaded }) {

@@ -138,7 +138,7 @@ export class Interface {
 	get #draftTitle() { return this.#nodes.draftTitle ??= this.container.querySelector('#saved-song cite'); }
 
 	#savedSongsUpdated({ savedSongs }) {
-		if (savedSongs !== undefined) {
+		if (savedSongs) {
 			const select = this.savedSongsSelect;
 			select.options.length = 0;
 			select.append(...savedSongs.map(({ name }) => new Option(name)));

@@ -168,21 +168,15 @@ export class SavedSongs extends EventTarget {
 	}
 
 	#update({ savedSongs = null, title = null } = {}) {
-		const changes = {};
-		if (savedSongs !== null) {
-			this.#savedSongs = savedSongs;
-			changes.savedSongs = savedSongs;
-		}
+		if (savedSongs !== null) this.#savedSongs = savedSongs;
 		if (title !== null && title !== this.#current.name) {
 			this.#current = { ...this.#current, name: title };
 			this.#song.setTitle(title);
 		}
 		const index = this.indexOf(this.#current);
-		if (savedSongs !== null || index !== this.#index) {
-			this.#index = index;
-			changes.index = index;
-		}
-		if (Object.keys(changes).length) this.dispatchEvent(new CustomEvent('change', { detail: changes }));
+		if (savedSongs === null && index === this.#index) return;
+		this.#index = index;
+		this.dispatchEvent(new CustomEvent('change', { detail: { savedSongs } }));
 	}
 
 	#savedSong(name, value, tempo) {
