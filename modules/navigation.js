@@ -56,7 +56,7 @@ export class Navigation {
 			if (changes.tracks.size || changes.order)  names.add(urlParams.set);
 			if (changes.volumes.size || changes.order) names.add(urlParams.volume);
 		}
-		if (names.size) this.#encodeURL(names);
+		if (names.size) this.#encodeURL(names, changes.corrected);
 	}
 
 	#handleNavigation(event) {
@@ -90,8 +90,8 @@ export class Navigation {
 		});
 	}
 
-	#encodeURL(names) {
-		const replace = [...names].every(name => name === urlParams.tempo || name === urlParams.volume);
+	#encodeURL(names, corrected) {
+		const replace = corrected || [...names].every(name => name === urlParams.tempo || name === urlParams.volume);
 		const searchParams = encodeSong({ searchParams: this.#searchParams, song: this.#song, names });
 		if (!searchParams) return;
 		this.#searchParams = searchParams;

@@ -21,6 +21,7 @@ export default class InterfaceInstruments {
 		const restoreConfirmDialog = this.#instrumentsDialog.querySelector('#instruments-restore');
 
 		this.#importConfirmDialog.addEventListener('command', (event) => this.#confirmDialogCommands(event));
+		this.#importConfirmDialog.addEventListener('close',   () => this.#pendingImport = null);
 		restoreConfirmDialog.addEventListener('command',      (event) => this.#confirmDialogCommands(event));
 		this.#instrumentsDialog.addEventListener('command',   (event) => this.#instrumentsDialogCommands(event));
 	}

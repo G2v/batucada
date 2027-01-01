@@ -29,9 +29,7 @@ export default class InterfaceAnimation {
 		}
 		for (const [trackIndex, items] of animations) {
 			let steps = this.#animationQueue.get(trackIndex);
-			// La piste rejoue avant la fin prévue : on retire le repère de fin
 			if (steps?.at(-1).end) steps.pop();
-			// step fictif pour gérer la première animation
 			if (!steps) {
 				steps = [{ step: null, stepIndex: -1, time: 0 }];
 				this.#animationQueue.set(trackIndex, steps);
@@ -39,7 +37,6 @@ export default class InterfaceAnimation {
 			for (const { stepIndex, time, stroke } of items) {
 				steps.push({ step: this.#ui.steps[stepIndex], stepIndex, time, stroke });
 			}
-			// Évite l'accumulation d'animations non affichées (onglet inactif, latence)
 			if (steps.length > InterfaceAnimation.#queueLimit) this.#advance(trackIndex, steps, steps.length - InterfaceAnimation.#queueLimit);
 		}
 		this.#startLoop();
@@ -81,7 +78,6 @@ export default class InterfaceAnimation {
 			const { step, stepIndex, stroke } = steps[i];
 			step?.classList.remove(InterfaceAnimation.#currentClass);
 			if (stroke > 0) step?.classList.add(InterfaceAnimation.#playedClass);
-			// La case suivante revient en arrière : nouveau tour, les cases jouées sont effacées
 			if (steps[i + 1].stepIndex <= stepIndex) this.#clearPlayed(trackIndex);
 		}
 

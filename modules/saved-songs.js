@@ -134,7 +134,7 @@ export class SavedSongs extends EventTarget {
 	}
 
 	#load(fallback = null) {
-		return readData(storage.songsFile, true, response => this.#read(response))
+		return readData(storage.songsFile, response => this.#read(response))
 			.catch(() => { if (fallback !== null) this.#update({ savedSongs: fallback }); });
 	}
 
