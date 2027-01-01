@@ -40,7 +40,7 @@ export function encodeSong({ names, song, searchParams }) {
 
 export function decodeSong(searchParams, order = Array.from({ length: config.tracksLength }, (_, id) => id)) {
 	const { tracksLength, resolution } = config;
-	const param = (key, fallback) => searchParams.get(key) ?? fallback;
+	const param = (key, fallback) => searchParams.get(key) || fallback;
 	const song  = {
 		tempo:   decodeTempo(param(urlParams.tempo, config.tempo.default)),
 		title:   decodeTitle(searchParams),
@@ -54,7 +54,7 @@ export function decodeSong(searchParams, order = Array.from({ length: config.tra
 }
 
 export function normalizeName(name) {
-	return String(name).replace(/[\s\u200B-\u200D]+/g, ' ').trim();
+	return String(name).normalize('NFC').replace(/[\s\u200B-\u200D]+/g, ' ').trim();
 }
 
 export function decodeTitle(searchParams) {

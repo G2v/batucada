@@ -89,10 +89,11 @@ export class SavedSongs extends EventTarget {
 	}
 
 	async deleteAll() {
+		const title = this.has(this.#current.name) ? '' : null;
 		await writeData(storage.songsFile, [], false);
 		this.#lastModified = null;
 		this.#lastAction   = null;
-		this.#update({ savedSongs: [], title: '' });
+		this.#update({ savedSongs: [], title });
 	}
 
 	async import(data) {

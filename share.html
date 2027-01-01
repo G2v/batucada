@@ -3,7 +3,7 @@
 <script>
 const url     = new URL('./', location.href)
 const params  = new URLSearchParams(location.search);
-const shared  = params.get('url') || params.get('text');
+const shared  = `${params.get('url') ?? ''} ${params.get('text') ?? ''}`.match(/https?:\/\/\S+/)?.[0];
 if (shared && URL.canParse(shared)) {
 	url.search = new URL(shared).search;
 }

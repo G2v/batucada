@@ -116,16 +116,10 @@ export class Navigation {
 			return;
 		}
 
-		if (isDraft && !this.#isDraft(previous)) {
-			if (action === 'encoded' && this.#isSameSavedSong(previous)) {
-				navigation.back({ info: { keepState: true } }).finished
-					.then(() => this.#navigate(action, true), () => {});
-				return;
-			}
-			if (previous?.url === nextUrl || (action === 'decodeAll' && this.#isSameSavedSong(previous))) {
-				navigation.back();
-				return;
-			}
+		if (isDraft && !this.#isDraft(previous) && this.#isSameSavedSong(previous)) {
+			if (action === 'decodeAll' && previous.url === nextUrl) navigation.back();
+			else navigation.back({ info: { keepState: true } }).finished.then(() => this.#navigate(action, true), () => {});
+			return;
 		}
 
 		navigation.navigate(nextUrl, { history: isDraft ? 'replace' : 'push', info: { action } });
